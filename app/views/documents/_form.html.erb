@@ -1,0 +1,180 @@
+<%= javascript_include_tag 'documents_form' %>
+
+<% if @document.new_record? %>
+  <% permit_type = params[:Permit_Type].presence || (@permit ? permit_dashboard_type(@permit) : nil) %>
+  <% property_street = [@assessor&.STREET_NUMBER, @assessor&.STREET_NAME].compact_blank.join(" ") %>
+  <% @document.assign_attributes(
+        Permit: @permit&.Permit,
+        Street_Name: @permit&.Street_Name || @assessor&.STREET_NAME,
+        Street_Number: @permit&.Street_Number || @assessor&.STREET_NUMBER,
+        Unit: @permit.try(:Unit),
+        Parcel: @permit.try(:Parcel) || @assessor&.ACCOUNT_NO,
+        Owner: @assessor&.owner_line.presence || @permit.try(:Owner),
+        Permit_Type: permit_type || "Ticket",
+        Owner_Address: @assessor&.mailing_street.presence || property_street.presence,
+        Owner_City: @assessor&.CITY,
+        Owner_State: @assessor&.STATE_OR_COUNTRY,
+        Owner_Zip: @assessor&.ZIP_CODE
+      ) %>
+<% end %>
+
+<% @document.Inspector ||= current_user.name %>
+
+<% if can?(:read, @document) %>
+  <div class="document-form-container">
+    <%= f.hidden_field :Permit_Type %>
+    <%= f.hidden_field :Permit %>
+
+    <% if @document.errors.any? %>
+      <div class="error-messages">
+        <h3><%= pluralize(@document.errors.count, "error") %> prohibited this document from being saved:</h3>
+        <ul>
+          <% @document.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <!-- Recipient Information Section -->
+    <div class="form-section">
+      <div class="section-header">
+        <h3>📧 Recipient Information</h3>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :Owner, "Send To" %>
+          <%= f.text_field :Owner, class: "form-input", disabled: edit %>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group span-2">
+          <%= f.label :Owner_Address, "Address" %>
+          <%= f.text_field :Owner_Address, class: "form-input", disabled: edit %>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :Owner_City, "City" %>
+          <%= f.text_field :Owner_City, class: "form-input", disabled: edit %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :Owner_State, "State" %>
+          <%= f.text_field :Owner_State, class: "form-input", disabled: edit %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :Owner_Zip, "ZIP Code" %>
+          <%= f.text_field :Owner_Zip, class: "form-input", disabled: edit %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Document Details Section -->
+    <div class="form-section">
+      <div class="section-header">
+        <h3>📋 Document Details</h3>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <%= f.label :Entry_Date, "Entry Date" %>
+          <%= f.text_field :Entry_Date, class: "form-input", disabled: edit %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :Parcel, "Parcel Number" %>
+          <%= f.text_field :Parcel, class: "form-input", disabled: edit %>
+        </div>
+
+        <div class="form-group">
+          <label><%= f.object.Permit_Type %> Permit</label>
+          <div class="form-input disabled-field"><%= f.object.Permit %></div>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :Due_Date, "Due Date" %>
+          <%= f.text_field :Due_Date, class: "form-input", disabled: edit %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :Date_of_Notice, "Date of Notice" %>
+          <%= f.text_field :Date_of_Notice, class: "form-input", disabled: edit %>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <%= f.label :Final do %>
+            <%= f.check_box :Final, disabled: edit %>
+            <span>Final Notice</span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Property Information Section -->
+    <div class="form-section">
+      <div class="section-header">
+        <h3>🏠 Property Information</h3>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group span-2">
+          <%= f.label :Street_Name, "Street Name" %>
+          <%= f.text_field :Street_Name, class: "form-input", disabled: edit %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :Street_Number, "Street Number" %>
+          <%= f.text_field :Street_Number, class: "form-input", disabled: edit %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :Unit, "Space/Lot/Unit" %>
+          <%= f.text_field :Unit, class: "form-input", disabled: edit %>
+        </div>
+
+        <div class="form-group">
+          <%= f.label :DocType, "Document Template" %>
+          <%= f.collection_select :DocType, @doctypes, :Document, :Document, { include_blank: "Select Template" }, { class: "form-input", disabled: edit, data: { edit: edit } } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Letter Content Section -->
+    <div class="form-section">
+      <div class="section-header">
+        <h3>📝 Letter Content</h3>
+        <p class="section-description">The letter content will be automatically populated when you select a document template above.</p>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :Body, "Letter Text" %>
+        <%= f.text_area :Body, class: "form-textarea", rows: 20, disabled: edit, placeholder: "Select a document template to populate this field..." %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :Inspector, "Inspector" %>
+        <%= f.text_field :Inspector, class: "form-input", disabled: edit %>
+      </div>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <% if can?(:update, @document) && !edit %>
+        <%= f.submit 'Save Document', class: "btn btn-primary" %>
+        <%= link_to 'Cancel', @document, class: "btn btn-secondary" %>
+      <% end %>
+    </div>
+  </div>
+
+<% else %>
+  <div class="unauthorized-message">
+    <h2>Access Denied</h2>
+    <p>You are not authorized to manage this section.</p>
+    <p>If this is in error, please contact the system administrator.</p>
+  </div>
+<% end %>

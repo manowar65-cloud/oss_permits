@@ -1,0 +1,9 @@
+# Use environment variables. Do not commit live Google Maps keys.
+development:
+  <%= ENV['GOOGLE_MAPS_API_KEY'] %>
+
+test:
+  <%= ENV['GOOGLE_MAPS_API_KEY'] %>
+
+production:
+  <%= ENV['GOOGLE_MAPS_API_KEY'] %>

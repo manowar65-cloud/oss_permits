@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+      <% if content_for?(:title) %>
+        <%= yield(:title) %>
+      <% else %>
+        Permits Application
+      <% end %>
+    </title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application", media: "all", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "search", media: "all", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "pagination", media: "all", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "sessions", media: "all", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "documents", media: "all", "data-turbo-track": "reload" %>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="<%= asset_path('leaflet_fallback.js') %>"></script>
+     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+     <!-- Bootstrap 5 CSS -->
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+     <!-- jQuery and jQuery UI for legacy compatibility (needed by FullCalendar) -->
+     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+     <script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js"></script>
+     <link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/themes/smoothness/jquery-ui.css">
+
+    <!-- FullCalendar for inspections calendar functionality -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.18/index.global.min.js"></script>
+
+    <!-- Turbo for dynamic interactions -->
+    <%= javascript_include_tag "turbo.min" %>
+
+
+
+     <%= yield(:head) %>
+    <%= stylesheet_link_tag 'layouts_application' %>
+    <%= stylesheet_link_tag 'portal' %>
+   </head>
+   <body>
+     <header class="app-header">
+        <div class="header-content" style="position: relative; min-height: 56px;">
+         <div class="logo-section" style="position: relative; text-align: center; padding: 8px 0;">
+
+           <h1 class="app-title" style="margin: 0; font-size: 1.45rem;">Permits Management System</h1>
+           <span class="subtitle" style="font-size: 0.85rem;">Local Government Inspection Services</span>
+         </div>
+
+
+          <!-- Authentication Links -->
+          <% unless user_signed_in? || contractor_signed_in? %>
+            <div class="auth-links">
+              <%= link_to "User Login", new_user_session_path, class: "user-login-btn" %>
+              <%= link_to "Contractor Login", new_contractor_session_path, class: "contractor-login-btn" %>
+            </div>
+            <style>
+              .auth-links {
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                display: flex;
+                gap: 10px;
+              }
+              .user-login-btn {
+                background: #007bff;
+                color: white;
+                padding: 8px 16px;
+                border-radius: 5px;
+                text-decoration: none;
+                font-weight: 500;
+                transition: background-color 0.3s;
+              }
+              .user-login-btn:hover {
+                background: #0056b3;
+                color: white;
+                text-decoration: none;
+              }
+              .contractor-login-btn {
+                background: #28a745;
+                color: white;
+                padding: 8px 16px;
+                border-radius: 5px;
+                text-decoration: none;
+                font-weight: 500;
+                transition: background-color 0.3s;
+              }
+              .contractor-login-btn:hover {
+                background: #218838;
+                color: white;
+                text-decoration: none;
+              }
+            </style>
+          <% end %>
+
+          <% if user_signed_in? || contractor_signed_in? %>
+            <nav class="main-nav">
+             <ul class="nav-links menu">
+              <!-- Home Button -->
+                <li class="nav-link top home-nav-item">
+                  <a href="<%= contractor_signed_in? ? contractor_dashboard_path : root_path %>" class="top_link home-link" data-turbo="false" title="<%= contractor_signed_in? ? 'Go to Contractor Dashboard' : "Go to Today's Dashboard" %>" style="background: #f8f9fa; color: #6c757d; font-weight: 500;">
+                    <i class="fas fa-home" style="margin-right: 4px;"></i> <span>Home</span>
+                  </a>
+                </li>
+              <li class="nav-link top">
+                <%= link_to permits_path, class: "top_link" do %>
+                  <i class="fas fa-file-alt"></i> <span>Permits</span>
+                <% end %>
+                <ul class="sub">
+                  <%# Building menu      %>
+                  <% if   controller.action_name == 'index' || (controller.action_name != 'index' and @permit_type == 'Building') || (controller.action_name != 'index' and @cofo )|| (controller.action_name != 'index' and @certinspection ) || (controller.action_name != 'index' and @assessor  )%>
+                    <% if   controller.action_name == 'index'%>
+                      <li > <%= link_to '<b>Building Index</b>'.html_safe, {:Permit_Type => "Building", :controller => '/permits', :action => 'index'} %></li>
+                      <%if (can?(:read, Certinspection) rescue false) || contractor_signed_in? %>
+                        <li > <%= link_to '<b>CI Index</b>'.html_safe, {:Permit_Type => "Building", :controller => '/certinspections',:action => 'index'} %></li>
+                      <%end%>
+                      <%if (can?(:read, Cofo) rescue false) || contractor_signed_in? %>
+                        <li > <%= link_to '<b>CO Index</b>'.html_safe, {:Permit_Type => "Building", :controller => '/cofos',:action => 'index'} %></li>
+                      <%end%>
+                    <%end%>
+                    <%if @permit and @permit_type == 'Building' and controller.action_name == 'show'  %>
+                      <%if can?(:create, Cofo)  %>
+                        <li> <%= link_to '<b>New Cert. of Occ</b>'.html_safe, {:building_id => @permit.id,:MyPermit => @permit.Permit, :Permit_Type => "CofO" ,:controller => '/cofos', :action => 'new'} , {:class => 'cofo_popup'}%> </li>
+                      <%end%>
+                      <% if staff_new_inspection_menu? %>
+                        <li> <%= link_to '<b>New Inspection</b>'.html_safe, {:MyPermit => @permit.Permit, :Permit_Type => "Building" ,:controller => '/inspections', :action => 'new'}, {:class => 'inspection_popup'} %> </li>
+                      <% end %>
+                      <%if permit_edit_menu?(@permit) %>
+                        <li ><%= link_to '<b>Edit Permit </b> '.html_safe, {:Permit_Type => "Building",:id => @permit, :action => 'edit'}, {:class => 'ci_popup', data: { turbo: false }}%></li>
+                      <%end%>
+                      <%if can?(:manage, @permit) || can?(:edit, @permit) %>
+                        <li ><%= link_to '<b>View Permit in PDF</b>'.html_safe, {:view => 'PDF',:id => @permit.id , :controller => '/permits', :type => 'application/pdf',:action => 'building_permit'}, {:class => 'view_popup'} %></li>
+                        <li ><%= link_to '<b>View App in PDF</b>'.html_safe, {:view => 'PDF',:id => @permit.id , :controller => '/permits', :type => 'building_application/pdf',:action => 'building_application'}, {:class => 'view_popup'} %></li>
+                        <% if (receipt_href = record_receipt_href(@permit)) %>
+                          <li ><%= link_to '<b>View Receipt</b>'.html_safe, receipt_href, class: 'receipt_popup', data: { turbo: false } %></li>
+                        <% end %>
+                        <li> <%= link_to '<b>Attach File</b>'.html_safe,{ :Permit_Type => "Building", :permit_id => @permit.id,:controller => '/attachments', :action => 'new'}, {:class => 'attach_popup'} %> </li>
+                      <%end%>
+                    <%end%>
+                    <%if @cofo and can?(:manage, Cofo) and controller.action_name == 'show' %>
+                      <li> <%= link_to '<b>Edit CO</b>'.html_safe, {:view => 'PDF',:id => @cofo.id ,:controller => '/cofos', :action => 'edit'}, {:class => 'cofo_popup'} %> </li>
+                      <li ><%= link_to '<b>View CO PDF</b>'.html_safe, {:view => 'PDF',:building_id => @building_permit.id,:id => @cofo.id , :controller => '/cofos', :type => 'application/pdf',:action => 'certificate'}, {:class => 'view_popup'}%></li>
+                      <li ><%= link_to '<b>View Receipt in PDF</b>'.html_safe, {:view => 'PDF',:id => @cofo.id , :controller => '/cofos',:type => 'application/pdf', :action => 'receipt'}, {:class => 'view_popup'}%></li>
+                    <%end%>
+                    <% if @certinspection && controller.action_name == "show" && staff_new_inspection_menu? && @certinspection.inspection_allowed? %>
+                      <li><%= link_to '<b>New CI Inspection</b>'.html_safe, {:MyPermit => @certinspection.Permit, :Permit_Type => "CI" ,:controller => '/inspections', :action => 'new'}, {:class => 'inspection_popup'} %> </li>
+                    <% end %>
+                    <%if @certinspection and can?(:manage, Certinspection) and controller.action_name == 'show' %>
+                      <li><%= link_to '<b>Edit CI </b> '.html_safe, {:id => @certinspection, :action => 'edit'}, {:class => 'certinspection_popup'}%></li>
+                      <li><%= link_to '<b>Clone CI </b> '.html_safe, {:Old_CI => @certinspection, :action => 'new'}, {:class => 'certinspection_popup'}%></li>
+                    <%end%>
+                    <% if @certinspection && controller.action_name == "show" && @certinspection.inactive? && can?(:reactivate, @certinspection) %>
+                      <li><%= button_to "Reactivate CI", reactivate_certinspection_path(@certinspection), method: :post, form: { data: { turbo: false } } %></li>
+                    <% elsif @certinspection && controller.action_name == "show" && can?(:deactivate, @certinspection) %>
+                      <li><%= link_to "Close / Deactivate CI", "#{certinspection_path(@certinspection)}#ci-deactivate" %></li>
+                    <% end %>
+                    <% if @certinspection && can?(:read, @certinspection) && controller.action_name == "show" %>
+                      <%if @certinspection.LiqEntLicense == "YES" %>
+                        <li ><%= link_to '<b>View ABC CI PDF</b>'.html_safe, {:view => 'PDF',:certtype => "ABC",:id => @certinspection.id , :controller => '/certinspections', :type => 'application/pdf',:action => 'certificate'}, {:class => 'view_popup'}%></li>
+                      <%end%>
+                      <% if !@certinspection.Temp_Conditions.blank?  %>
+                        <li ><%= link_to '<b>View Temp CI PDF</b>'.html_safe, {:view => 'PDF',:certtype => "TEMP",:id => @certinspection.id , :controller => '/certinspections', :type => 'application/pdf',:action => 'certificate'} , {:class => 'view_popup'}%></li>
+                      <%end%>
+                      <%   if @certinspection.LiqEntLicense != "YES" and @certinspection.Temp_Conditions.blank?  %>
+                        <li ><%= link_to '<b>View CI PDF</b>'.html_safe, {:view => 'PDF',:certtype => "CI",:id => @certinspection.id , :controller => '/certinspections', :type => 'application/pdf',:action => 'certificate'}, {:class => 'view_popup'}%></li>
+                        <li ><%= link_to '<b>Print Receipt</b>'.html_safe, { :view => 'PDF',:id => @certinspection.id , :controller => '/certinspections',:type => 'application/pdf', :action => 'receipt'}, {:class => 'view_popup'}%></li>
+                      <%end%>
+                    <%end%>
+                    <%if @assessor  and controller.action_name == 'show'%>
+                      <%if can?(:manage, Certinspection)%>
+                        <li> <%= link_to '<b>New CI</b>'.html_safe,{:Parcel => @assessor.ACCOUNT_NO, :Permit_Type => "CI"  ,:controller => '/certinspections', :action => 'new'}, {:class => 'certinspection_popup'}%> </li>
+                      <%end%>
+                      <% @wetland = Wetland.where("Map_Lot = ?", @assessor.ACCOUNT_NO).first%>
+                      <%if  @wetland  and can?(:create, Building)  %>
+                        <li> <%= link_to '<b>New Building Permit In Wetland</b>'.html_safe,{:parcel => @assessor.ACCOUNT_NO, :Permit_Type => "Building"  ,:controller => '/permits', :action => 'new'}, {:confirm =>'Are you sure this Lot is in a Wetland district?', :class => 'permit_popup'} %> </li>
+                      <%end%>
+                       <%if can?(:create, Building)  %>
+                         <li> <%= link_to '<b>New Building Permit</b>'.html_safe,{:parcel => @assessor.ACCOUNT_NO, :Permit_Type => "Building"  ,:controller => '/permits', :action => 'new'}, {:class => 'permit_popup'} %></li>
+                       <% end %>
+                       <% end %>
+                   <%end%>
+                   <%# Electric menu      %>
+                    <% if   controller.action_name == 'index' || (controller.action_name != 'index' and @permit_type == 'Electric') || (controller.action_name != 'index' and @assessor )|| (controller.action_name != 'index' and  @permit_type == "Building") || (controller.action_name != 'index' and contractor_signed_in? and current_contractor && ['A', 'AA', 'E', 'EE', 'JR', 'MR', 'C', 'D'].include?(current_contractor.LicenseClass))%>
+                      <% if   controller.action_name == 'index'%>
+                        <li > <%= link_to '<b>Electric Index</b>'.html_safe, {:Permit_Type => "Electric", :controller => '/permits', :action => 'index'} %></li>
+                      <%end%>
+                       <% if @permit and controller.action_name == 'show' and @permit_type == "Building" %>
+                         <li > <%= link_to '<b>New Electric Permit</b>'.html_safe, {:Permit_Type => "Electric",:BldPermit => @permit.id ,:controller => '/permits', :action => 'new'}, {:class => 'permit_popup'}%> </li>
+                       <%end%>
+                      <% if @permit && controller.action_name == "show" && @permit_type == "Electric" && staff_new_inspection_menu? %>
+                       <li ><%= link_to '<b>New Inspection</b>'.html_safe, {:MyPermit => @permit.Permit, :Permit_Type => "Electric" ,:controller => '/inspections', :action => 'new'}, {:class => 'inspection_popup' }%> </li>
+                      <% end %>
+                      <% if @permit and (can?(:manage, @permit) || can?(:edit, @permit)) and controller.action_name == 'show' and  @permit_type == "Electric" %>
+                        <% if permit_edit_menu?(@permit) %>
+                        <li ><%= link_to '<b>Edit Permit</b>'.html_safe, {:Permit_Type => "Electric",:id => @permit, :action => 'edit'} , {:class => 'ci_popup', data: { turbo: false }} %></li>
+                        <% end %>
+                       <li ><%= link_to '<b>View App in PDF</b>'.html_safe, {:view => 'PDF',:Permit_Type => "Electric",:id => @permit.id , :controller => '/permits', :type => 'application/pdf',:action => 'electric_application'}, {:class => 'view_popup'} %></li>
+                       <% if (receipt_href = record_receipt_href(@permit)) %>
+                         <li ><%= link_to '<b>View Receipt</b>'.html_safe, receipt_href, class: 'receipt_popup', data: { turbo: false } %></li>
+                       <% end %>
+                       <li> <%= link_to '<b>Attach File</b>'.html_safe,{ :Permit_Type => "Electric", :permit_id => @permit.id,:controller => '/attachments', :action => 'new'}, {:class => 'attach_popup'} %> </li>
+                     <%end%>
+                     <%if @assessor and can?(:create, Electric) %>
+                       <li> <%= link_to '<b>New Electric Permit</b>'.html_safe,{:parcel => @assessor.ACCOUNT_NO, :Permit_Type => "Electric"  ,:controller => '/permits', :action => 'new'}, {:class => 'permit_popup'}%> </li>
+                     <% end
+                     %>
+                   <%end%>
+                    <%# Plumbing Gas menu      %>
+                     <% if   controller.action_name == 'index' || (controller.action_name != 'index' and (@permit_type == 'Plumbing' || @permit_type == 'Gas' || @permit_type == 'Plumbing/Gas'))|| (controller.action_name != 'index' and @assessor) || (controller.action_name != 'index' and contractor_signed_in? and current_contractor&.pulls_plumbing?)%>
+                       <% if   controller.action_name == 'index'%>
+                         <li > <%= link_to '<b>Plumbing Index</b>'.html_safe, {:Permit_Type => "Plumbing", :controller => '/permits', :action => 'index'} %></li>
+                         <li > <%= link_to '<b>Gas Index</b>'.html_safe, {:Permit_Type => "Gas", :controller => '/permits', :action => 'index'} %></li>
+                       <%end%>
+                       <% if @permit and controller.action_name == 'show' and @permit_type == "Building" %>
+                         <li> <%= link_to '<b>New Plumbing Permit</b>'.html_safe, {:BldPermit => @permit.id, :Permit_Type => "Plumbing"  ,:controller => '/permits', :action => 'new'},{ :class => 'permit_popup' }%> </li>
+                         <li> <%= link_to '<b>New Gas Permit</b>'.html_safe, {:BldPermit => @permit.id, :Permit_Type => "Gas"  ,:controller => '/permits', :action => 'new'},{ :class => 'permit_popup' }%> </li>
+                      <%end%>
+                       <% if @permit && controller.action_name == "show" && %w[Plumbing Gas Plumbing/Gas].include?(@permit_type.to_s) && staff_new_inspection_menu? %>
+                        <li><%= link_to '<b>New Inspection</b>'.html_safe, {:MyPermit => @permit.Permit, :Permit_Type => @permit.Permit_Type ,:controller => '/inspections', :action => 'new'},{ :class => 'inspection_popup' } %> </li>
+                       <% end %>
+                       <% if @permit and (can?(:manage, @permit) || can?(:edit, @permit)) and controller.action_name == 'show' and  (@permit_type == "Plumbing" || @permit_type == "Gas" || @permit_type == "Plumbing/Gas") %>
+                         <% if permit_edit_menu?(@permit) %>
+                         <li><%= link_to '<b>Edit Permit</b>'.html_safe, {:Permit_Type => @permit.Permit_Type,:id => @permit, :action => 'edit'}, {:class => 'ci_popup', data: { turbo: false }} %></li>
+                         <% end %>
+                        <%if @permit.Permit_Type == "Plumbing" || @permit.Permit_Type == "Plumbing/Gas"%>
+                          <li ><%= link_to '<b>View App in PDF</b>'.html_safe, {:view => 'PDF',:Permit_Type => "Plumbing",:id => @permit.id , :controller => '/permits', :type => 'application/pdf',:action => 'plumbing_application'}, {:class => 'view_popup'} %></li>
+                        <%elsif @permit.Permit_Type == "Gas"%>
+                          <li ><%= link_to '<b>View App in PDF</b>'.html_safe, {:view => 'PDF',:Permit_Type => "Gas",:id => @permit.id , :controller => '/permits', :type => 'application/pdf',:action => 'gas_application'}, {:class => 'view_popup'} %></li>
+                        <%end%>
+                        <% if (receipt_href = record_receipt_href(@permit)) %>
+                          <li><%= link_to '<b>View Receipt</b>'.html_safe, receipt_href, class: 'receipt_popup', data: { turbo: false } %></li>
+                        <% end %>
+                        <li> <%= link_to '<b>Attach File</b>'.html_safe,{ :Permit_Type => @permit.Permit_Type, :permit_id => @permit.id,:controller => '/attachments', :action => 'new'}, {:class => 'attach_popup'} %> </li>
+                      <%end%>
+                      <%if @assessor and can?(:create, Plumbing) %>
+                        <li> <%= link_to '<b>New Plumbing Permit</b>'.html_safe,{:parcel => @assessor.ACCOUNT_NO, :Permit_Type => "Plumbing" ,:controller => '/permits', :action => 'new'},{ :class => 'permit_popup' } %> </li>
+                        <li> <%= link_to '<b>New Gas Permit</b>'.html_safe,{:parcel => @assessor.ACCOUNT_NO, :Permit_Type => "Gas" ,:controller => '/permits', :action => 'new'},{ :class => 'permit_popup' } %> </li>
+                      <% end %>
+                   <%end%>
+
+                </ul>
+              </li>
+              <li class="nav-link top">
+                <%= link_to inspections_path, class: "top_link" do %>
+                  <i class="fas fa-calendar-check"></i> <span>Inspections</span>
+                <% end %>
+                <ul class="sub">
+                   <%# Inspections menu      %>
+                   <% if can?(:manage, Inspection) %>
+                       <li><%= link_to '<b>Inspections Index</b>'.html_safe,  inspections_path %></li>
+                       <% if @assessor && controller.action_name == 'show' && staff_new_inspection_menu? %>
+                         <li><%= link_to '<b>New Inspection</b>'.html_safe, { Parcel: @assessor.ACCOUNT_NO, controller: '/inspections', action: 'new' }, class: 'inspection_popup' %></li>
+                       <% end %>
+                       <% if @ticket && controller.action_name == "show" && staff_new_inspection_menu? %>
+                         <li><%= link_to '<b>New Inspection</b>'.html_safe, { MyPermit: @ticket.Permit, Permit_Type: "Ticket", controller: "inspections", action: "new" }, class: "inspection_popup" %></li>
+                       <% end %>
+                       <% if current_user && (current_user.admin? || current_user.has_role?('Manager') || current_user.inspector?) %>
+                         <% if controller_name == 'inspections' && action_name == 'show' && @inspection && @inspection.is_a?(Inspection) %>
+                           <li><%= link_to '<b>Edit Inspection</b>'.html_safe, edit_inspection_path(@inspection), {:class => 'inspection_popup'} %></li>
+                           <li><%= link_to '<b>Attach File</b>'.html_safe, new_attachment_path(Permit_Type: "Inspection", permit_id: @inspection.id), {:class => 'attach_popup'} %></li>
+                           <li><%= link_to '<b>Export to Outlook</b>'.html_safe, export_event_inspections_path(id: @inspection.id), {:class => 'view_popup'} %></li>
+                         <% end %>
+                         <li><%= link_to '<b>Calendar</b>'.html_safe, calendar_inspections_path, {:class => 'inspection_popup'} %></li>
+                         <li><%= link_to '<b>Today\'s Inspections</b>'.html_safe, today_inspections_path, {:class => 'today_popup'} %></li>
+                          <li><%= link_to '<b>Subscribe to iCal/Outlook</b>'.html_safe, inspections_ics_feed_path_for(current_user), 'data-turbo' => 'false', :class => 'view_popup' %></li>
+                     <% end %>
+                   <%end%>
+                </ul>
+              </li>
+              <% if can? :manage, User %>
+                <li class="nav-link top">
+                  <%= link_to users_path, class: "top_link" do %>
+                    <i class="fas fa-cog"></i> <span>Admin</span>
+                  <% end %>
+                  <ul class="sub">
+                    <%# Admin/Print menu      %>
+                    <% if current_user && !current_user.roles.include?("Public") %>
+                        <%if current_user.admin? and controller.action_name == 'index'%>
+                          <li> <%= link_to '<b>Admin Users</b>'.html_safe,users_path,{:class => 'admin_popup'}%> </li>
+                          <li><%= link_to '<b>Preferences</b>'.html_safe,edit_appsetting_path(1),{:class => 'admin_popup'}%> </li>
+                        <%end%>
+                        <% if current_user && (current_user.admin? || current_user.has_role?("Manager")) %>
+                          <li><%= link_to "<b>License Classes</b>".html_safe, settings_licenseclasses_path %></li>
+                        <% end %>
+                        <% if controller.action_name == 'index' and can?(:manage , Contractor)%>
+                          <li> <%= link_to '<b>Contractors</b>'.html_safe,{:controller => '/contractors', :action => 'index'}%> </li>
+                        <%end%>
+                        <% if controller.action_name == 'index' and can?(:manage , Ticket)%>
+                          <li > <%= link_to '<b>Calls Index</b>'.html_safe, {controller: '/tickets', action: 'index'} %></li>
+                        <%end%>
+                        <% if controller.action_name == 'index' and current_user && current_user.title.include?('Inspector') %>
+                          <li> <%= link_to '<b>Today at a glance</b>'.html_safe, {:controller => '/today', :action => 'index'}, {:class => 'today_popup'} %></li>
+                        <%end%>
+                        <%if can?(:create, Ticket)%>
+                          <%if @assessor and controller.action_name == 'show' %>
+                            <li> <%= link_to '<b>New Call</b>'.html_safe,{:Parcel => @assessor.ACCOUNT_NO,:controller => '/tickets', :action => 'new'},{:class => 'ticket_popup'}%> </li>
+                          <%end%>
+                          <%if @ticket and controller.action_name == 'show' and current_user && (current_user.name == @ticket.Inspector || can?(:manage, Ticket) || current_user.title == "Building Comissioner") %>
+                            <li> <%= link_to '<b>Edit Call</b>'.html_safe,{:id => @ticket.id ,:controller => '/tickets', :action => 'edit'},{:class => 'ticket_popup'}%> </li>
+                            <li> <%= link_to '<b>New Call Inspection</b>'.html_safe, {:MyPermit => @ticket.Permit, :Permit_Type => "Ticket" ,:controller => '/inspections', :action => 'new'},{:class => 'inspection_popup'} %> </li>
+                            <li> <%= link_to '<b>Attach File to Ticket</b>'.html_safe,{ :Permit_Type => "Ticket", :permit_id => @ticket.id,:controller => '/attachments', :action => 'new'}, {:class => 'attach_popup'} %> </li>
+                          <%end%>
+                        <%end%>
+                        <li> <a href="#" onclick="window.print();return false;"><b>Print Page</b> </a> </li>
+                        <% if controller.action_name == 'index' and current_user && current_user.roles.include?('Clerk') %>
+                          <li> <%= link_to '<b>Payments/Misc Receipts</b>'.html_safe, {:controller => '/reports', :action => 'index'}, {:class => 'report_popup'} %></li>
+                        <%end%>
+                        <%if can?(:manage, Cofo) %>
+                          <li> <%= link_to '<b>CO Expired Report</b>'.html_safe, expired_co_report_reports_path, data: { turbo: false } %></li>
+                        <%end%>
+                        <%if can?(:manage, Certinspection) %>
+                          <li> <%= link_to '<b>CI Report</b>'.html_safe,  due_ci_report_reports_path, class: 'ci_due_check ci_due_download', data: { turbo: false } %></li>
+                          <li> <%= link_to '<b>CI Due Letters</b>'.html_safe,  ci_letters_reports_path, class: 'ci_due_check'%></li>
+                          <li> <%= link_to '<b>CI Due Envelopes</b>'.html_safe, ci_envelopes_reports_path, class: 'ci_due_check'%></li>
+                        <%end%>
+                        <% if can?(:create, Certinspection) && ci_due_this_month? %>
+                          <li><%= link_to "<b>Create this month's CIs</b>".html_safe, certinspections_path %></li>
+                        <% end %>
+                    <%end%>
+                  </ul>
+                </li>
+              <% end %>
+              <li class="nav-link top">
+                <a href="#" class="top_link"><i class="fas fa-building"></i> <span>Parcels</span></a>
+                 <ul class="sub">
+                   <%# Parcels menu      %>
+                   <% if can?(:read, Assessor) %>
+                      <% if controller.action_name == 'index' %>
+                        <li > <%= link_to '<b>Parcels Index</b>'.html_safe, { :controller => '/assessors',:action => 'index'} %></li>
+                        <% if can?(:read, Ticket) %>
+                          <li><%= link_to '<b>Calls Index</b>'.html_safe, tickets_path %></li>
+                        <% end %>
+                      <% end %>
+                      <% if @assessor && controller.action_name == 'show' && can?(:create, Ticket) %>
+                        <li><%= link_to '<b>New Call</b>'.html_safe, { Parcel: @assessor.ACCOUNT_NO, controller: "tickets", action: "new" }, class: "ticket_popup" %></li>
+                      <% end %>
+                     <%if @assessor and  controller.action_name == 'show' and can?(:create, Attachment)%>
+                       <li> <%= link_to '<b>Attach File</b>'.html_safe,{ :Permit_Type => "Parcel",:Parcel => @assessor.ACCOUNT_NO,:controller => '/attachments', :action => 'new'}, {:class => 'attach_popup'}%> </li>
+                     <%end%>
+                   <%end%>
+                 </ul>
+              </li>
+              <li class="nav-link top">
+                <a href="#" class="top_link"><i class="fas fa-book"></i> <span>Docs</span></a>
+                <ul class="sub">
+                   <%# Documents menu      %>
+                   <% if   controller.action_name == 'index' || (controller.action_name != 'index' and @ticket) || (controller.action_name != 'index' and @permit)  || (controller.action_name != 'index' and @document) || (controller.action_name != 'index' and @assessor) %>
+                      <% if   controller.action_name == 'index' and can?(:read, Document) %>
+                        <li > <%= link_to '<b>Documents Index</b>'.html_safe, { :controller => '/documents',:action => 'index'}  %></li>
+                      <%end%>
+                      <% if   controller.action_name == 'index' and can?(:read, Doctype) %>
+                        <li > <%= link_to '<b>Templates Index</b>'.html_safe, { :controller => '/doctypes',:action => 'index'}  %></li>
+                      <%end%>
+                     <% if can?(:create, Doctype)%>
+                       <li>  <%= link_to '<b>New Template</b>'.html_safe,{:controller => '/doctypes', :action => 'new'}, {:class => 'doctype_popup'}  %> </li>
+                     <%end%>
+                      <% if @document && @document.persisted? %>
+                        <% if @document.Parcel && @document.Document_Location %>
+                          <% if FileTest.exist?("#{ @document.Document_Location}") %>
+                            <li> <%= link_to '<b>View Document</b>'.html_safe,{ :id => @document.id , :controller => '/documents', :action => 'view_doc'}, {:class => 'document_popup'}  %> </li>
+                          <% end %>
+                        <% end %>
+                         <% if can?(:manage, @document) %>
+                          <li ><%= link_to '<b>Edit Document </b> '.html_safe, edit_document_path(@document), {:class => 'document_popup'}  %></li>
+                        <% end %>
+                      <% end %>
+                     <%if (@assessor and  controller.action_name == 'show' )  and can?(:create, Document)%>
+                       <li> <%= link_to '<b>New Document</b>'.html_safe,{:Parcel => @assessor.ACCOUNT_NO,:controller => '/documents', :action => 'new'}, {:class => 'document_popup'} %> </li>
+                     <%end%>
+                     <%if @permit and  can?(:create, Document) and controller.action_name == 'show' %>
+                       <li> <%= link_to '<b>New Document</b>'.html_safe,{ :Permit_Type => @permit_type, :Permit_No => @permit.Permit,:controller => '/documents', :action => 'new'}, {:class => 'document_popup'}  %> </li>
+                     <%end%>
+                     <%if @ticket and current_user && (current_user.name == @ticket.Inspector || can?(:manage, Ticket))%>
+                       <li> <%= link_to '<b>Send Letter for Ticket</b>'.html_safe,{ :Permit_Type => "Ticket", :TicketPermit => @ticket.Permit,:controller => '/documents', :action => 'new'}, {:class => 'document_popup'} %> </li>
+                     <%end%>
+                   <%end%>
+                </ul>
+              </li>
+            </ul>
+
+             <div class="user-menu profile-menu">
+               <button type="button" class="user-info profile-menu-toggle" aria-haspopup="true" aria-label="Profile menu">
+                 <i class="fas fa-user-circle" aria-hidden="true"></i>
+               </button>
+               <div class="user-actions">
+                 <% if contractor_signed_in? %>
+                   <%= link_to "My Account", contractor_account_path, class: "user-action" %>
+                   <%= button_to "Logout", destroy_contractor_session_path, method: :delete, data: { turbo: false }, class: "user-action logout" %>
+                 <% else %>
+                   <%= link_to "My Account", edit_user_path(current_user), class: "user-action" %>
+                   <% if current_user.inspector? %>
+                     <%= link_to "Preferences", preferences_path, class: "user-action" %>
+                   <% end %>
+                   <%= button_to "Logout", destroy_user_session_path, method: :delete, data: { turbo: false }, class: "user-action logout" %>
+                 <% end %>
+               </div>
+             </div>
+
+            <button class="mobile-menu-toggle" aria-label="Toggle menu">
+              <i class="fas fa-bars"></i>
+            </button>
+          </nav>
+
+
+        <% end %>
+      </div>
+    </header>
+
+    <div class="flash-container">
+      <% flash.each do |name, msg| %>
+        <%= content_tag :div, msg, class: "flash flash-#{name}" %>
+      <% end %>
+    </div>
+
+    <main class="main-content">
+      <% if content_for?(:title) && show_title? %>
+        <div class="page-header">
+          <h1><%= yield :title %></h1>
+        </div>
+      <% end %>
+      <%= yield %>
+    </main>
+
+    <!-- Bootstrap 5 JS Bundle (includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <%= javascript_include_tag 'timepicker-addon' %>
+     <%= javascript_include_tag 'application' %>
+     <%= javascript_include_tag 'layouts_application' %>
+     <%= javascript_include_tag 'payments' %>
+
+    <% if controller_name == 'inspections' %>
+    <%= javascript_include_tag 'layouts_application_inspections.js' %>
+    <% end %>
+
+    <div class="modal fade" id="appNoticeModal" tabindex="-1" aria-labelledby="appNoticeModalTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="appNoticeModalTitle">Notice</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body" id="appNoticeModalBody"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%# Manual payment modal only for staff - contractors use online payment %>
+    <%= render 'payments/payment_modal' if user_signed_in? %>
+   </body>
+</html>

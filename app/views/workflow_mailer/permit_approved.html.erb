@@ -1,0 +1,37 @@
+<% content_for :title, "Permit Approved" %>
+
+<p>Hello <%= @user.name %>,</p>
+
+<p>Congratulations! Your <%= @permit_type %> permit has been <strong>approved</strong>.</p>
+
+<div class="permit-info">
+  <table>
+    <tr>
+      <td>Permit Number:</td>
+      <td><%= @permit_number %></td>
+    </tr>
+    <tr>
+      <td>Permit Type:</td>
+      <td><%= @permit_type %></td>
+    </tr>
+    <tr>
+      <td>Address:</td>
+      <td><%= @address %></td>
+    </tr>
+    <% if @fees && @fees > 0 %>
+    <tr>
+      <td>Total Fees:</td>
+      <td><%= number_to_currency(@fees) %></td>
+    </tr>
+    <% end %>
+  </table>
+</div>
+
+<div class="alert alert-success">
+  <strong>Next Steps:</strong>
+  <p>Please complete the payment process to receive your permit.</p>
+</div>
+
+<p style="margin-top: 30px;">
+  <em>This is an automated notification. Please do not reply to this email.</em>
+</p>

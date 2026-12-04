@@ -1,0 +1,44 @@
+<% content_for :title, "Permit Issued" %>
+
+<p>Hello <%= @user.name %>,</p>
+
+<p>Great news! Your <%= @permit_type %> permit has been <strong>issued</strong>.</p>
+
+<div class="permit-info">
+  <table>
+    <tr>
+      <td>Permit Number:</td>
+      <td><strong style="font-size: 18px;"><%= @permit_number %></strong></td>
+    </tr>
+    <tr>
+      <td>Permit Type:</td>
+      <td><%= @permit_type %></td>
+    </tr>
+    <tr>
+      <td>Address:</td>
+      <td><%= @address %></td>
+    </tr>
+    <tr>
+      <td>Issue Date:</td>
+      <td><%= @issue_date.strftime("%B %d, %Y") %></td>
+    </tr>
+  </table>
+</div>
+
+<div class="alert alert-success">
+  <strong>Your Permit is Ready!</strong>
+  <p>You may now proceed with your project in accordance with the permit conditions.</p>
+</div>
+
+<div class="alert alert-info">
+  <strong>Remember:</strong>
+  <ul>
+    <li>Post the permit in a visible location at the job site</li>
+    <li>Schedule required inspections before proceeding to next phases</li>
+    <li>Comply with all permit conditions and building codes</li>
+  </ul>
+</div>
+
+<p style="margin-top: 30px;">
+  <em>This is an automated notification. Please do not reply to this email.</em>
+</p>

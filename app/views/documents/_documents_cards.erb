@@ -1,0 +1,46 @@
+<% if documents.any? %>
+  <% documents.each do |i| %>
+    <% ticket = i.Permit_Type == "Ticket" ? Ticket.where(Final_Co: 1, Permit: i.Permit).order(:Due_Date).first : nil %>
+    <% if !ticket || type == 'Ticket' %>
+      <div class="permit-dashboard-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; margin-bottom: 10px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; transition: background-color 0.2s ease;">
+        <div style="flex: 1;">
+          <div style="font-weight: 500; color: #1e293b; font-size: 0.85rem; margin-bottom: 4px;">
+            <%= h i['DocType'] %>
+            <span style="background: #e2e8f0; color: #475569; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 6px;">
+              Permit: <%= h i['Permit'] %>
+            </span>
+          </div>
+          <div style="color: #64748b; font-size: 0.75rem;">
+            Owner: <%= h i['Owner']&.truncate(25) || 'N/A' %>
+          </div>
+          <div style="color: #64748b; font-size: 0.7rem;">
+            Entry Date: <%= h i['Entry_Date']&.strftime('%m/%d/%Y') if i['Entry_Date'] %>
+          </div>
+          <% if i.Date_of_Notice %>
+            <div style="color: #64748b; font-size: 0.7rem;">
+              Notice Date: <%= h i.Date_of_Notice.strftime('%m/%d/%Y') %>
+            </div>
+          <% end %>
+          <% if i.Due_Date %>
+            <div style="color: <%= i.Due_Date < Date.today ? '#ef4444' : '#64748b' %>; font-size: 0.7rem;">
+              Due: <%= h i.Due_Date.strftime('%m/%d/%Y') %>
+              <%= i.Due_Date < Date.today ? '(Overdue)' : '' %>
+            </div>
+          <% end %>
+        </div>
+        <div style="text-align: right;">
+          <div style="margin-bottom: 4px;">
+            <%= link_to 'View Details', { id: i['id'], controller: 'documents', action: 'show' }, class: 'permit-view-link doc_popup', style: "color: #8b5cf6; font-size: 0.75rem; text-decoration: none; font-weight: 500; padding: 4px 8px; border-radius: 4px; transition: background-color 0.2s ease;" %>
+          </div>
+          <% if can?(:edit, i) %>
+            <div>
+              <%= link_to 'Edit', { id: i['id'], controller: 'documents', action: 'edit' }, class: 'permit-view-link doc_popup', style: "color: #f59e0b; font-size: 0.75rem; text-decoration: none; font-weight: 500; padding: 4px 8px; border-radius: 4px; transition: background-color 0.2s ease;" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+<% else %>
+  <p>No documents found.</p>
+<% end %>

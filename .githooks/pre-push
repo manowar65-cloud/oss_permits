@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Runs the production-bar suite before every push.
+# Bypass once: SKIP_CI=1 git push
+set -euo pipefail
+
+if [ "${SKIP_CI:-}" = "1" ]; then
+  echo "SKIP_CI=1: not running bin/ci"
+  exit 0
+fi
+
+remote_name="${1:-}"
+root="$(git rev-parse --show-toplevel)"
+echo "pre-push ($remote_name): bin/ci"
+exec "$root/bin/ci"

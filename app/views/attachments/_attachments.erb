@@ -1,0 +1,43 @@
+
+<%if attachment
+if attachment[0]%>
+
+
+<table  id="gradient-style">
+ 
+<th width="20" class="nav"></th> <th width="20" class="nav"></th> <th width="20" class="nav"> </th> 
+ <th> Date </th> <th> Type </th><th>Description</th> <th> File Name  </th> <th> Download</th>
+   <% for i in attachment %>
+      
+       <tr id="<%= (attachment.object_id) %>">
+    
+    
+    <div id="Menu">
+
+    <td  width="20" class="nav">
+
+      <%= link_to image_tag("show.png"), i,{ :class => 'attach_popup' } %>
+
+     </td><td  width="20" class="nav">
+	  <%= link_to_if(can?(:edit,attachment),image_tag("edit.png"), {:id => i['id'], :controller => 'attachments', :action => 'edit'},{ :class => 'attach_popup' } )%>
+
+    </td> <td  width="20" class="nav">
+  <% if can?(:delete, attachment) %>
+  <%= link_to image_tag("delete.png"), attachment_path(i.id), data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+  <% end %>
+     </td>
+    </div>
+    <td> <%=h i.updated_at   %></td>
+    <td>  <%=h i.content_type %> </td>
+     <td>  <%=h i.description  %> </td>
+    <td >  <%=h i.name   %> </td>
+    <td > <%#= link_to  "Download File", i.data, :class => 'view_popup'%></td>
+    
+  </tr>
+<%end%>
+
+</table>
+<%    
+      end
+    end
+  %>

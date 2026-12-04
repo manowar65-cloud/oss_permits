@@ -1,0 +1,73 @@
+
+
+<%
+
+
+if inspection
+if inspection[0]
+%>
+
+   <%  control = case type
+
+   when "Building" then  "permits"
+   when "Electric" then  "permits"
+   when "Plumbing/Gas" then "permits"
+ 
+   when "CI"  then "certinspections"
+   end
+ if type == "Plumbing/Gas" and permit
+   permit_type = permit.Permit_Type
+ else
+   permit_type = type
+ end
+
+
+ %>
+
+<table id="gradient-style">
+
+ <th width="20" class="nav"></th> <th width="20" class="nav"></th> <th width="20" class="nav"></th>
+
+   <th style="font-size: 0.85em; font-weight: 600;">Area</th>  <th style="font-size: 0.85em; font-weight: 600;">Date</th> <th style="font-size: 0.85em; font-weight: 600;">Type</th><th style="font-size: 0.85em; font-weight: 600;">Notes</th>
+
+       <%if type != "Ticket"%>
+         <th style="font-size: 0.85em; font-weight: 600;">Pass</th> <th style="font-size: 0.85em; font-weight: 600;">Fail</th>
+       <%end%>
+  <% for i in inspection %>
+      
+   <tr id="<%= (inspection.object_id) %>">
+ 
+     <div class="nav">
+       	<td width="20" class="nav">
+             <%= link_to  image_tag("show.png"),  {:id => i['id'], :controller => 'inspections',:action => 'show'},{ :class => 'inspection_popup' } %>
+         </td>
+         <td width="20" class="nav">
+	          <%= link_to_if(can?(:edit,i),image_tag("edit.png"), {:id => i['id'], :controller => 'inspections', :action => 'edit'},{ :class => 'inspection_popup' } )%>
+         </td>
+         <td width="20" class="nav">
+               <% if can?(:delete,i) %>
+               <%= link_to image_tag("delete.png"), {:controller => 'inspections', :action => 'destroy', :id => i['id']}, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+               <% end %>
+         </td>
+      </div>
+    
+         <td>  <%=h i['Street_Number']   %> <%=h i['ApptLocation']    %> Un#<%=h i['Unit']   %> </td>
+         <td>  <%=h i.ApptStart unless i.ApptStart.nil? %> </td>
+         <td>  <%=h i['InspectionType']  %> </td>
+         <td> <%=h i['ApptNotes']   %> </td>
+    
+           <%if type != "Ticket"%>
+    
+          <td>  <%= check_box_tag  "pass",'i.Pass', i.Pass, :disabled => true  %></td>
+          <td> <%= check_box_tag  "fail",'i.Fail',i.Fail, :disabled => true  %></td>
+           <%end%>
+    </tr>
+
+  <%end%>
+ </table>
+<%
+  end 
+end%>
+
+
+

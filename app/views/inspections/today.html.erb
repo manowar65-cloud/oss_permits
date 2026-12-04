@@ -1,0 +1,225 @@
+<%# BEAUTIFY_START - These style changes can be removed by deleting between BEAUTIFY_START and BEAUTIFY_END %>
+<!-- Today's Inspections Header -->
+<div class="permit-type-header" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 15px 20px; margin: 15px 0; border-radius: 8px; border-left: 4px solid #17a2b8; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+  <h2 style="margin: 0 0 5px 0; color: #495057; font-weight: 600; font-size: 1.1rem;">
+    📅 Today's Inspections
+  </h2>
+  <p style="margin: 0; color: #6c757d; font-size: 13px;">
+    View inspections scheduled for today
+    <% if @inspections && @inspections.respond_to?(:count) %>
+      <span style="font-weight: 500;">(<%= @inspections.count %> inspections)</span>
+    <% end %>
+  </p>
+</div>
+
+<div class="inspections-table-container" style="background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden; margin-bottom: 20px;">
+<table id="gradient-style" summary="Inspections" style="width: 100%; border-collapse: collapse;">
+   <thead>
+     <tr style="background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%); color: white; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+       <th style="background: transparent; border: none; padding: 12px 8px;">Permit</th>
+       <th style="background: transparent; border: none; padding: 12px 8px;">Address</th>
+       <th class="date" style="background: transparent; border: none; padding: 12px 8px;">Time</th>
+       <th style="background: transparent; border: none; padding: 12px 8px;">Inspection</th>
+       <th style="background: transparent; border: none; padding: 12px 8px;">Area</th>
+       <th style="background: transparent; border: none; padding: 12px 8px;">Pass</th>
+       <th style="background: transparent; border: none; padding: 12px 8px;">Fail</th>
+       <th style="background: transparent; border: none; padding: 12px 8px;"></th>
+     </tr>
+   </thead>
+<% if @inspections.present? %>
+  <% for inspection in @inspections -%>
+     <tr bgcolor="ivory">
+    <td><%=h inspection.Permit %></td>
+   <td><%=h inspection.ApptLocation %></td>
+  <%#  @map.overlay_init(GMarker.new([loc.latitude, loc.longitude],:title => inspection.ApptLocation, :info_window => inspection.InspectionType + " at " + inspection.ApptLocation + " for " + inspection.PermitDescription + " Area (" + inspection.Floor_Wing + ")" )) %>
+</td>
+    <td><%=h inspection.ApptStart.to_s %></td>
+  
+  
+    <td><%=h inspection.InspectionType %></td>
+    <td><%=h inspection.Floor_Wing %></td>
+   
+    <td><%= check_box_tag  "pass",'inspection.Pass',inspection.Pass, :disabled => true  %></td>
+    <td><%= check_box_tag  "fail",'inspection.Fail',inspection.Fail, :disabled => true  %></td>
+   
+     <td><%= link_to 'Show', inspection %></td>
+   </tr>
+  <% end %>
+<% else %>
+  <tr>
+    <td colspan="8" style="text-align: center; padding: 20px; color: #666;">
+      No inspections scheduled for today.
+    </td>
+  </tr>
+<% end %>
+
+
+  <tr> <td colspan="8">
+      <% mapped = Array(@inspections).find { |i| i.coordinates_valid? }
+         lat = mapped&.latitude || 42.5279
+         lng = mapped&.longitude || -70.9281 %>
+
+<div id="today-inspections-map" style="height: 400px; margin: 20px 0; border: 1px solid #ddd; border-radius: 4px;"></div>
+<script nonce="<%= content_security_policy_nonce %>">
+// Enhanced map initialization for both regular and popup windows
+function initializeInspectionMap() {
+    console.log('Initializing inspection map...');
+    console.log('Window type - Popup:', window.opener ? 'Yes' : 'No');
+    console.log('Window dimensions:', window.innerWidth, 'x', window.innerHeight);
+
+    var mapContainer = document.getElementById('today-inspections-map');
+    if (!mapContainer) {
+        console.error('Map container not found');
+        return;
+    }
+
+    // Ensure container has proper dimensions
+    if (mapContainer.offsetWidth === 0 || mapContainer.offsetHeight === 0) {
+        console.log('Setting container dimensions');
+        mapContainer.style.width = '100%';
+        mapContainer.style.height = '400px';
+    }
+
+    // Wait for Leaflet to load
+    var checkLeaflet = function() {
+        if (typeof L !== 'undefined') {
+            console.log('Leaflet loaded, creating map...');
+
+            try {
+                if (window.todayInspectionsMap) {
+                    window.todayInspectionsMap.remove();
+                    window.todayInspectionsMap = null;
+                }
+
+                // Create map with options suitable for popups
+                var map = L.map('today-inspections-map', {
+                    center: [<%= lat %>, <%= lng %>],
+                    zoom: 12,
+                    zoomControl: true,
+                    attributionControl: true,
+                    scrollWheelZoom: window.opener ? false : true, // Disable scroll zoom in popups
+                    doubleClickZoom: true,
+                    boxZoom: true,
+                    keyboard: true,
+                    dragging: true,
+                    touchZoom: true
+                });
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+
+                var markerCount = 0;
+
+                <% @inspections.each do |inspection| %>
+                    <% if inspection.latitude.present? && inspection.longitude.present? && inspection.latitude != 0 && inspection.longitude != 0 %>
+                        L.marker([<%= inspection.latitude %>, <%= inspection.longitude %>]).addTo(map)
+                        .bindPopup('<%= escape_javascript(inspection.InspectionType) %> inspection at <%= escape_javascript(inspection.ApptLocation) %>')
+                        .openPopup();
+                        markerCount++;
+                    <% end %>
+                <% end %>
+
+                console.log('Added ' + markerCount + ' inspection markers');
+
+                // If no inspections have valid coordinates, show the default address
+                if (markerCount === 0) {
+                    <% appsetting = Appsetting.first %>
+                    <% if appsetting&.address.present? && appsetting.city.present? %>
+                        <% default_address = "#{appsetting.address}, #{appsetting.city}" %>
+                        <% if appsetting.state.present? %>
+                            <% default_address += ", #{appsetting.state}" %>
+                        <% end %>
+                        <% if appsetting.zip_code.present? %>
+                            <% default_address += " #{appsetting.zip_code}" %>
+                        <% end %>
+
+                        console.log('Geocoding default address:', '<%= escape_javascript(default_address) %>');
+
+                        // Use a simple geocoding approach
+                        fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=<%= escape_javascript(default_address) %>')
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data && data.length > 0) {
+                                    var lat = parseFloat(data[0].lat);
+                                    var lng = parseFloat(data[0].lon);
+                                    console.log('Default address found at:', lat, lng);
+
+                                    map.setView([lat, lng], 12);
+                                    L.marker([lat, lng]).addTo(map)
+                                        .bindPopup('<%= escape_javascript(city_town) %> - <%= escape_javascript(default_address) %>')
+                                        .openPopup();
+                                } else {
+                                    console.log('No geocoding results for default address');
+                                }
+                            })
+                            .catch(error => {
+                                console.log('Geocoding error:', error);
+                            });
+                    <% else %>
+                        console.log('No default address configured');
+                    <% end %>
+                }
+
+                // Handle window resize (important for popups)
+                window.addEventListener('resize', function() {
+                    console.log('Window resized, invalidating map size');
+                    map.invalidateSize();
+                });
+
+                window.todayInspectionsMap = map;
+                console.log('Map initialization complete');
+            } catch (error) {
+                console.error('Map initialization error:', error);
+            }
+        } else {
+            console.log('Leaflet not loaded yet, retrying...');
+            setTimeout(checkLeaflet, 200);
+        }
+    };
+
+    checkLeaflet();
+}
+
+// Initialize based on context
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeInspectionMap);
+} else {
+    initializeInspectionMap();
+}
+document.addEventListener('turbo:load', initializeInspectionMap);
+
+// Additional initialization for popup windows
+if (window.opener) {
+    console.log('Popup window detected, adding additional listeners');
+
+    // Handle popup-specific events
+    window.addEventListener('load', function() {
+        console.log('Popup window load event');
+        setTimeout(initializeInspectionMap, 100);
+    });
+
+    // Handle focus events (when popup gains focus)
+    window.addEventListener('focus', function() {
+        console.log('Popup window focused');
+        var mapContainer = document.getElementById('today-inspections-map');
+        if (mapContainer && mapContainer._leaflet_id) {
+            console.log('Invalidating existing map size');
+            // If map already exists, just invalidate size
+            var map = mapContainer._leaflet_id;
+            if (window.L && window.L.map && typeof window.L.map.invalidateSize === 'function') {
+                // Find the map instance
+                for (var i in window.L.map._leaflet_id) {
+                    if (window.L.map._leaflet_id[i] === map) {
+                        window.L.map._leaflet_id[i].invalidateSize();
+                        break;
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+
+</table>
+

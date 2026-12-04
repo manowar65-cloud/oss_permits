@@ -1,0 +1,197 @@
+/* Dashboard Styles */
+
+.dashboard-container {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+.dashboard-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  margin-bottom: 0.75rem;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.workflow-overview,
+.recent-activity,
+.my-tasks,
+.quick-actions,
+.admin-section {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  transition: box-shadow 0.2s ease;
+}
+
+.workflow-overview:hover,
+.recent-activity:hover,
+.my-tasks:hover,
+.quick-actions:hover,
+.admin-section:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.status-breakdown {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.status-item {
+  transition: background-color 0.2s ease;
+}
+
+.status-item:hover {
+  background-color: #f8f9fa;
+}
+
+.activity-timeline {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.activity-item {
+  transition: background-color 0.2s ease;
+}
+
+.activity-item:hover {
+  background-color: #f8f9fa;
+}
+
+.tasks-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.task-item {
+  transition: box-shadow 0.2s ease;
+}
+
+.task-item:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.action-btn {
+  display: block;
+  padding: 12px 15px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  text-decoration: none;
+  text-align: center;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.btn-block {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .stats-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-header {
+    padding: 20px !important;
+  }
+
+  .dashboard-header h1 {
+    font-size: 1.8rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .stat-card {
+    padding: 20px !important;
+  }
+
+  .workflow-overview,
+  .recent-activity,
+  .my-tasks,
+  .quick-actions,
+  .admin-section {
+    padding: 20px !important;
+  }
+}
+
+/* Custom Scrollbar */
+.status-breakdown::-webkit-scrollbar,
+.activity-timeline::-webkit-scrollbar,
+.tasks-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.status-breakdown::-webkit-scrollbar-track,
+.activity-timeline::-webkit-scrollbar-track,
+.tasks-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.status-breakdown::-webkit-scrollbar-thumb,
+.activity-timeline::-webkit-scrollbar-thumb,
+.tasks-list::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.status-breakdown::-webkit-scrollbar-thumb:hover,
+.activity-timeline::-webkit-scrollbar-thumb:hover,
+.tasks-list::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Animation for loading states */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stat-card,
+.workflow-overview,
+.recent-activity,
+.my-tasks,
+.quick-actions,
+.admin-section {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Status indicator animations */
+.status-indicator {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}

@@ -1,0 +1,41 @@
+<body>
+     <div id="nav">
+        <table id="gradient-style"  summary="Search">
+        <%= form_tag permits_path, :method => 'get', :format => "pdf" do %>
+  <tr><th>  <% content_tag :label  %> Search:
+         <%= select_tag  :search_by,"<option value=\"Street_Name\">Street</option><option>Parcel</option><option>Owner</option><option>Permit</option><option>Description</option>".html_safe %>
+         <%= text_field_tag :search, params[:search] , :size => 13 %>
+</th><th>
+       <%= select_tag  :search_by2, "<option>Street_Number</option><option>Parcel</option><option>Owner</option><option>Permit</option><option>Description</option>".html_safe %>
+</th><th>
+       <%= text_field_tag :search2, params[:search2] , :size => 13%>
+</th>
+<th>
+ Space/Lot/Unit:
+
+   <%= text_field_tag :search3, params[:search3] , :size => 4%> </th>
+    <%=hidden_field_tag :Permit_Type, @permit_type, :value => @permit_type%>
+ <th>   <%= select_tag  :view, "<option>Screen</option><option>PDF</option><option>CSV</option>".html_safe %>
+    </th>
+     </tr> 
+     </table>
+      <table id="gradient-style"  summary="Search">
+     <tr>
+     <th> <%= select_tag  :sort, "<option>Sort_By</option><option value=\"Street_Name\">Street</option><option>Parcel</option><option>Owner</option><option>Permit</option><option>Description</option>".html_safe%>
+        
+       
+           <th colspan ="2">
+            From:   <%=select_date(Date.current, :prefix => 'from', :start_year => 1985, :order => [:month,:day,:year]) %></th>
+           <th colspan ="2" align="center">   To:   <%= select_date Date.current, :prefix => 'to', :start_year => 1985, :order => [:month,:day,:year] %> </th>
+   
+  
+   
+  <th>
+   <%= submit_tag("View") %> </th></tr>
+    
+    <% end %>
+     <%if params[:view] != "PDF" %>
+        <th colspan ="7">   <%=  pagy_nav(pagy) if pagy.pages > 1 %> </th>
+        <%end%>
+    </table>
+     </div>

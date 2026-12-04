@@ -1,0 +1,120 @@
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>Edit Parcel</h2>
+    <p><%= @assessor.ACCOUNT_NO %></p>
+  </div>
+
+  <%= form_for(@assessor) do |f| %>
+    <% if @assessor.errors.any? %>
+      <div class="error-messages">
+        <h2><%= pluralize(@assessor.errors.count, "error") %> prohibited this parcel from being saved:</h2>
+        <ul>
+          <% @assessor.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-section">
+      <h3>Owner</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :ACCOUNT_NO, "Parcel" %>
+          <%= f.text_field :ACCOUNT_NO, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :OWNER_NAME_1, "Owner" %>
+          <%= f.text_field :OWNER_NAME_1, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :OWNER_NAME_2, "Owner 2" %>
+          <%= f.text_field :OWNER_NAME_2, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :OWNER_NAME_3, "Owner 3" %>
+          <%= f.text_field :OWNER_NAME_3, class: "form-input" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Property</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :STREET_NUMBER, "Street number" %>
+          <%= f.text_field :STREET_NUMBER, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :STREET_NAME, "Street name" %>
+          <%= f.text_field :STREET_NAME, class: "form-input" %>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :ZONING, "Zoning" %>
+          <%= f.text_field :ZONING, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :LIVING_UNITS, "Units" %>
+          <%= f.text_field :LIVING_UNITS, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :CLASS, "Class" %>
+          <%= f.text_field :CLASS, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :STATE_CLASS, "State class" %>
+          <%= f.text_field :STATE_CLASS, class: "form-input" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Mailing</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :MAILING_STREET_NUMBER, "Mailing number" %>
+          <%= f.text_field :MAILING_STREET_NUMBER, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :MAILING_STREET_NAME, "Mailing street" %>
+          <%= f.text_field :MAILING_STREET_NAME, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :MAILING_ADDRESS_1, "Extra line" %>
+          <%= f.text_field :MAILING_ADDRESS_1, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :MAILING_ADDRESS_2, "Extra line 2" %>
+          <%= f.text_field :MAILING_ADDRESS_2, class: "form-input" %>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :CITY, "City" %>
+          <%= f.text_field :CITY, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :STATE_OR_COUNTRY, "State" %>
+          <%= f.text_field :STATE_OR_COUNTRY, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :ZIP_CODE, "ZIP" %>
+          <%= f.text_field :ZIP_CODE, class: "form-input" %>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group span-2">
+          <%= f.label :NOTE_1, "Notes" %>
+          <%= f.text_field :NOTE_1, class: "form-input" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <%= f.submit "Update", class: "btn btn-primary" %>
+      <%= link_to "Cancel", @assessor, class: "btn btn-secondary" %>
+    </div>
+  <% end %>
+</div>

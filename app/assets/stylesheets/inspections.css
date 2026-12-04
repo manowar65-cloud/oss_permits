@@ -1,0 +1,130 @@
+/* Form Styles */
+.form-section {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+}
+
+.form-section h3 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  color: #495057;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.form-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.form-table td {
+  padding: 0.25rem 0.5rem;
+  vertical-align: top;
+}
+
+.form-table td.label-cell {
+  width: 100px;
+  white-space: nowrap;
+  font-weight: 500;
+  color: #495057;
+  font-size: 0.85rem;
+  padding-top: 0.4rem;
+}
+
+.form-table td.input-cell {
+  width: auto;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.4rem;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  background: white;
+  box-sizing: border-box;
+}
+
+.form-control:focus {
+  border-color: #0f4c81;
+  box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.15);
+}
+
+.form-control:disabled {
+  background: #e9ecef;
+  cursor: not-allowed;
+}
+
+.form-note {
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  background: #e7f3ff;
+  border-left: 4px solid #007bff;
+  color: #004085;
+  font-size: 0.8rem;
+}
+
+#Inspections { border: solid 1px #000; height: 27em; margin: 2ex; padding: 2ex; position: relative;}
+
+.inspection { clear: both; position:relative;}
+.inspection a {display: block}
+.inspection div, #headers div, .inspection a { float:left; padding: 1ex; }
+
+
+.ID {width: 15.0ex;}
+
+.Permit {width: 75.0ex;}
+
+.InspectionType {width: 75.0ex;}
+
+.Pass {width: 15.0ex;}
+
+.Fail {width: 15.0ex;}
+
+.ApptNotes {width: 3221225470.5ex;}
+
+.Inspector {width: 150.0ex;}
+
+.ApptDate {width: 15.0ex;}
+
+.ApptTime {width: 15.0ex;}
+
+.ApptLength {width: 15.0ex;}
+
+.ApptReminder {width: 15.0ex;}
+
+.ReminderMinutes {width: 15.0ex;}
+
+.AddedToOutlook {width: 15.0ex;}
+
+.ApptLocation {width: 150.0ex;}
+
+.PermitDescription {width: 3221225470.5ex;}
+
+.Map {width: 15.0ex;}
+
+.Lot {width: 15.0ex;}
+
+.permitType {width: 75.0ex;}
+
+.PMLPUtil_Number {width: 75.0ex;}
+
+.Meter_Qty {width: 15.0ex;}
+
+.Floor_Wing {width: 75.0ex;}
+
+.Gen_ApptNotes {width: 15.0ex;}
+
+.Gen_PermitDescription {width: 15.0ex;}
+
+.s_ColLineage {width: 25165822.5ex;}
+
+.s_Generation {width: 15.0ex;}
+
+.s_GUID {width: 382.5ex;}
+
+.s_Lineage {width: 25165822.5ex;}
+

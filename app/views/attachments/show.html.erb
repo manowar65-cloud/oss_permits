@@ -1,0 +1,54 @@
+<%#= render partial: 'header' %>
+
+
+<div class="attachment-details">
+  <p>
+    <strong>Attached to:</strong>
+    <%= @attachment.attachable_type %>
+  </p>
+
+  <p>
+    <strong>Name:</strong>
+    <%= @attachment.name %>
+  </p>
+
+  <p>
+    <strong>Description:</strong>
+    <%= @attachment.data_file_description %>
+  </p>
+
+  <p>
+    <strong>Type:</strong>
+    <%= @attachment.content_type %>
+  </p>
+
+  <p>
+    <strong>Thumbnail:</strong>
+<% if @attachment.data.attached? %>
+      <% if @attachment.data.image? %>
+        <%= link_to image_tag(@attachment.data.variant(resize_to_limit: [100, 100]).processed), rails_blob_path(@attachment.data, disposition: "inline") %>
+      <% elsif @attachment.data.content_type == 'application/pdf' %>
+        <%= link_to image_tag("pdf_icon.png", size: "100x100"), rails_blob_path(@attachment.data, disposition: "inline") %>  
+      <% else %>
+        No preview available
+      <% end %>
+    <% end %>
+  </p>
+
+  <p>
+    <strong>Updated by:</strong>
+    <%= @attachment.updated_by %>
+  </p>
+
+  <p>
+    <strong>Updated at:</strong>
+    <%= @attachment.updated_at %>
+  </p>
+
+  <p>
+    <strong>File:</strong>
+    <% if @attachment.data.attached? %>
+      <%= link_to "Download Full File", rails_blob_path(@attachment.data, disposition: "attachment") %>
+    <% end %>
+  </p>
+</div>

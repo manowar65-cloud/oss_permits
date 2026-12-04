@@ -1,0 +1,26 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+       "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+  
+  <head>
+  	   <%= csrf_meta_tag %>
+  <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
+  <title>PermitsOnline Reports : <%= controller.action_name %></title>
+<%= stylesheet_link_tag 'menu_style', media: :screen %> <!-- Updated syntax -->
+  <%= stylesheet_link_tag 'style', media: :screen %>     <!-- Updated syntax -->
+  <%= stylesheet_link_tag 'print', media: :print %>     <!-- Updated syntax -->
+  <%= javascript_include_tag 'application', 'data-turbolinks-track': 'reload', defer: true %>
+ <%= stylesheet_link_tag "http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.6/themes/redmond/jquery-ui.css"%>
+  <%= javascript_include_tag "http://ajax.googleapis.com/ajax/libs/jquery/1.4.3/jquery.min.js", "http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.6/jquery-ui.min.js", "application" %>
+   <%= javascript_include_tag "timepicker-addon.js", "application.js", "rails.js" %>
+  
+
+  </head>
+<body>
+
+
+<%= yield  %>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+<% content_for :title, "Permit Rejected" %>
+
+<p>Hello <%= @user.name %>,</p>
+
+<p>Unfortunately, your <%= @permit_type %> permit application has been <strong style="color: #e74c3c;">rejected</strong>.</p>
+
+<div class="permit-info">
+  <table>
+    <tr>
+      <td>Permit Number:</td>
+      <td><%= @permit_number %></td>
+    </tr>
+    <tr>
+      <td>Permit Type:</td>
+      <td><%= @permit_type %></td>
+    </tr>
+  </table>
+</div>
+
+<div class="alert alert-danger">
+  <strong>Rejection Reason:</strong>
+  <p><%= @rejection_reason %></p>
+</div>
+
+<p>If you believe this rejection was made in error or would like to discuss the decision, please contact the Permits Department.</p>
+
+<p>You may also submit a revised application addressing the concerns noted above.</p>
+
+<p style="margin-top: 30px;">
+  <em>This is an automated notification. Please do not reply to this email.</em>
+</p>

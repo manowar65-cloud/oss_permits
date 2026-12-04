@@ -1,0 +1,10 @@
+
+   <% if @contractor1
+       # @contractor1 = Contractor.find(:first, :conditions => "LicenseNumber= #{licensenumber1}" )
+      
+   %>
+
+  <%= render :partial => 'contractors/license1', :object => @contractor1, :locals => {:contractor_type => "Building"}%>
+  
+<%end%>
+     

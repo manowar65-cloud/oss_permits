@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+cmd="${1:-up}"
+compose=(docker compose -f docker-compose.stripe-mock.yml)
+
+case "$cmd" in
+  up|start)
+    "${compose[@]}" up -d
+    echo "stripe-mock listening on http://127.0.0.1:12111"
+    echo "Set STRIPE_MOCK_URL=http://127.0.0.1:12111 and restart Rails."
+    ;;
+  down|stop)
+    "${compose[@]}" down
+    ;;
+  status)
+    "${compose[@]}" ps
+    ;;
+  *)
+    echo "Usage: bin/stripe-mock [up|down|status]" >&2
+    exit 1
+    ;;
+esac

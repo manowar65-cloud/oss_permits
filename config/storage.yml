@@ -1,0 +1,12 @@
+local:
+  service: Disk
+  root: <%= Rails.root.join("storage") %>
+
+test:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>
+
+# Active Storage test service for in-memory testing
+test_memory:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>

@@ -1,0 +1,142 @@
+<%#= render :partial => "header" %>
+
+  <% if @inspection %>
+  <!-- Inspection Details Heading -->
+  <div class="page-type-header" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 12px 15px; margin: 15px 0; border-radius: 6px; border-left: 3px solid #17a2b8; box-shadow: 0 1px 4px rgba(0,0,0,0.1);">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h2 style="margin: 0; color: #495057; font-weight: 600; font-size: 1.4rem;">
+          🔍 Inspection Details
+        </h2>
+        <p style="margin: 4px 0 0 0; color: #6c757d; font-size: 14px;">
+          <% if @inspection.Permit %>
+           <%=  @inspection.permitType %>  Permit #<%= @inspection.Permit %> - <%= @inspection.InspectionType || 'Inspection' %>
+          <% else %>
+            <%= @inspection.InspectionType || 'Inspection' %> Details
+          <% end %>
+        </p>
+      </div>
+      <% if user_signed_in? && (current_user.admin? || current_user.has_role?('Clerk') || current_user.has_role?('Manager') || current_user.has_role?('Inspector')) %>
+        <% if @inspection.Reinspection_Required && !@inspection.Reinspection_Paid %>
+          <button type="button" class="btn btn-success btn-sm payment-modal-btn" data-permit-type="Inspection" data-permit-id="<%= @inspection.id %>">
+            💰 Pay Reinspection Fee
+          </button>
+        <% elsif @inspection.Reinspection_Paid %>
+          <span class="badge bg-success">✓ Reinspection Paid</span>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+ <!-- Permit Workflow Status -->
+ <% if @inspection.Permit %>
+   <% permit = find_permit_for_inspection(@inspection) %>
+   <% if permit && permit.respond_to?(:aasm) %>
+   <div class="workflow-status" style="background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%); padding: 12px 15px; margin: 15px 0; border-radius: 6px; border-left: 3px solid #ffc107; box-shadow: 0 1px 4px rgba(0,0,0,0.1);">
+     <h4 style="margin: 0 0 8px 0; color: #856404; font-weight: 600;">
+       📋 Permit Workflow Status
+     </h4>
+     <p style="margin: 0; color: #856404; font-size: 14px;">
+       <strong>Current Status:</strong> <%= permit.aasm.current_state.to_s.humanize %>
+       <% if permit.aasm.current_state == 'inspection_scheduled' %>
+         <span style="color: #28a745; font-weight: 500;">✓ Ready for inspection completion</span>
+       <% elsif permit.aasm.current_state == 'inspection_completed' %>
+         <span style="color: #28a745; font-weight: 500;">✓ Inspection completed - permit ready for closure</span>
+       <% end %>
+     </p>
+   </div>
+   <% end %>
+ <% end %>
+ <% end %>
+
+<table id="newspaper-b" >
+ <tr><th>Show Inspection Detail<input type="button" value="-" id="toggleButton8" style="float:right;"> </th></tr>
+</table>
+<div id="inspections" >
+<%= form_for(@inspection) do |f| %>
+
+<%= render :partial => "form",:locals => {:f => f,:edit =>  true} %>
+
+  
+<% end %>
+</div>
+
+
+</th> </tr>
+</table>
+<table id="newspaper-b" >
+
+ <tr><th>Attachments<input type="button" value="+" id="toggleButton6" style="float:right;"> </th></tr>
+
+</table>
+ <% if @attachment%>
+  <div id="attachments" style="display:none">
+  <%= render :partial => 'attachments/attachments',
+    :locals => {:attachment    => @attachment} %>
+ </div>
+ <%end %>
+<%# loc = Geokit::Geocoders::GoogleGeocoder.geocode(@inspection.Street_Number.to_s + " " + @inspection.ApptLocation + ' Peabody MA 01960' )%>
+
+
+<div style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+    <h4 style="margin: 0 0 15px 0; color: #495057;">Inspection Location</h4>
+    <div id="inspection-map" style="height: 400px; width: 100%; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);"></div>
+  </div>
+
+<script nonce="<%= content_security_policy_nonce %>">
+function initializeInspectionMap() {
+    var mapContainer = document.getElementById('inspection-map');
+    if (!mapContainer) { return; }
+
+    if (typeof L === 'undefined') {
+        if (!window.pendingMapInitializations) { window.pendingMapInitializations = []; }
+        window.pendingMapInitializations.push(initializeInspectionMap);
+        return;
+    }
+
+    if (window.inspectionLeafletMap) {
+        window.inspectionLeafletMap.remove();
+        window.inspectionLeafletMap = null;
+    }
+
+    function placeMap(lat, lng, note) {
+        var map = L.map('inspection-map').setView([lat, lng], 16);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+        var popup = '<strong><%= escape_javascript(@inspection.InspectionType) %></strong><br><%= escape_javascript("#{@inspection.Street_Number} #{@inspection.ApptLocation}") %>';
+        if (note) { popup += '<br><em>' + note + '</em>'; }
+        L.marker([lat, lng]).addTo(map).bindPopup(popup).openPopup();
+        window.inspectionLeafletMap = map;
+        mapContainer.setAttribute('data-initialized', 'true');
+        setTimeout(function() { map.invalidateSize(); }, 100);
+    }
+
+    try {
+        <% if @inspection.coordinates_valid? %>
+            placeMap(<%= @inspection.latitude.to_f %>, <%= @inspection.longitude.to_f %>);
+        <% else %>
+            fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=<%= escape_javascript(@inspection.address) %>')
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    if (data && data.length > 0) {
+                        placeMap(parseFloat(data[0].lat), parseFloat(data[0].lon));
+                    } else {
+                        placeMap(42.3601, -71.0589, 'Location data not available');
+                    }
+                })
+                .catch(function() {
+                    placeMap(42.3601, -71.0589, 'Location data not available');
+                });
+        <% end %>
+    } catch (error) {
+        console.error('Map initialization failed:', error);
+        mapContainer.innerHTML = '<div style="padding: 20px; text-align: center; color: #dc3545;"><p>Map could not be loaded.</p></div>';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', initializeInspectionMap);
+document.addEventListener('turbo:load', initializeInspectionMap);
+window.addEventListener('load', function() { setTimeout(initializeInspectionMap, 100); });
+</script>
+
+
+

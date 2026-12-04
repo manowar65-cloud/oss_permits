@@ -1,0 +1,27 @@
+
+
+
+.mobile_form {
+	
+	 font-size: 20px;
+}
+
+.menu{
+    width:60%;
+    position:absolute;
+    z-index:1002;
+    top:75px;
+    left:75px;    
+    height:0px;
+    overflow-y:hidden;
+    transition: height 1s linear;
+    -moz-transition: height 1s linear; /* Firefox 4 */
+    -webkit-transition: height 1s linear; /* Safari and Chrome */
+    -o-transition: height 1s linear; /* Opera */    
+}
+
+
+.menu.displayed {
+    
+    height:500px;
+}​

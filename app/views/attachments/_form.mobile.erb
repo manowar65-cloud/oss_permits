@@ -1,0 +1,40 @@
+
+
+
+<%
+if !@attachment.data_updated_by
+@attachment.data_updated_by = current_user.name
+end
+
+%>
+
+  <%= f.error_messages %>
+
+<div data-role="fieldcontain">
+
+ 
+      <%=f.text_field :data_file_attach_type, :disabled => edit  %> 
+      <%= f.hidden_field :data_file_attach_id %>
+         
+      <%=f.text_field :data_file_name , :disabled => edit %> 
+  
+     
+     <%=f.text_field :data_file_description, :disabled => edit %> 
+     <%=f.text_field :data_content_type, :disabled => edit %> 
+  
+ 
+     <%#= image_tag @attachment.data.url(:small)%>
+     <%=f.text_field :data_updated_by, :disabled => edit%>
+   
+  
+  
+     <%=f.text_field :data_updated_at, :disabled => edit%>
+
+                
+      <%= f.file_field :data, :multiple => true  %> 
+  
+</div> 
+
+
+
+

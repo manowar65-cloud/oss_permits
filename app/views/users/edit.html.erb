@@ -1,0 +1,10 @@
+<% title "Edit User" %>
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>Edit User</h2>
+    <p><%= @user.name %></p>
+  </div>
+  <%= form_for @user, url: user_path(@user) do |f| %>
+    <%= render partial: 'form', locals: { f: f } %>
+  <% end %>
+</div>

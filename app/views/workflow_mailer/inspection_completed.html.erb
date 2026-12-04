@@ -1,0 +1,46 @@
+<% content_for :title, "Inspection Completed" %>
+
+<p>Hello,</p>
+
+<p>The inspection for your permit has been completed.</p>
+
+<div class="permit-info">
+  <table>
+    <tr>
+      <td>Permit Number:</td>
+      <td><%= @permit_number %></td>
+    </tr>
+    <tr>
+      <td>Permit Type:</td>
+      <td><%= @permit_type %></td>
+    </tr>
+    <tr>
+      <td>Address:</td>
+      <td><%= @address %></td>
+    </tr>
+    <% if @inspection_result %>
+    <tr>
+      <td>Result:</td>
+      <td><span class="status-badge <%= @inspection_result == 'passed' ? 'status-approved' : 'status-rejected' %>">
+        <%= @inspection_result.titleize %>
+      </span></td>
+    </tr>
+    <% end %>
+  </table>
+</div>
+
+<% if @inspection_result == 'passed' %>
+<div class="alert alert-success">
+  <strong>Inspection Passed!</strong>
+  <p>Your inspection was successful. The permit workflow will continue automatically.</p>
+</div>
+<% else %>
+<div class="alert alert-danger">
+  <strong>Inspection Failed</strong>
+  <p>Please address the issues noted during the inspection and schedule a re-inspection.</p>
+</div>
+<% end %>
+
+<p style="margin-top: 30px;">
+  <em>This is an automated notification. Please do not reply to this email.</em>
+</p>

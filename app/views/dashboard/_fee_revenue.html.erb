@@ -1,0 +1,60 @@
+<% if @fee_revenue %>
+  <% rev = @fee_revenue %>
+  <% max = [rev[:bars].map { |bar| [bar[:current], bar[:previous]].max }.max, 1].max %>
+  <% change = rev[:previous_total].to_d.zero? ? nil : ((rev[:current_total] - rev[:previous_total]) / rev[:previous_total] * 100) %>
+  <% noun = rev[:grain] %>
+  <div class="fee-revenue-card" style="background: white; padding: 12px 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px;">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-2">
+      <h3 class="h6 mb-0" style="color: #495057;">Fee revenue</h3>
+      <div class="btn-group btn-group-sm" role="group" aria-label="Compare by">
+        <% %w[week month year].each do |grain| %>
+          <%= link_to grain.titleize, url_for(fees: grain, fees_on: rev[:current_start], fees_vs: rev[:previous_start]), class: "btn #{rev[:grain] == grain ? "btn-primary" : "btn-outline-primary"} py-0 px-2", style: "font-size: 0.75rem;", data: { turbo: false } %>
+        <% end %>
+      </div>
+    </div>
+    <p class="text-muted mb-1" style="font-size: 0.75rem;">Compare two <%= noun.pluralize %>. Navy is the first <%= noun %>, gray is the second.</p>
+    <%= form_tag url_for, method: :get, data: { turbo: false }, class: "mb-2" do %>
+      <%= hidden_field_tag :fees, rev[:grain] %>
+      <label class="form-label small mb-0" for="fees_on"><%= noun.titleize %></label>
+      <% if noun == "year" %>
+        <%= number_field_tag :fees_on, rev[:current_start].year, min: 1980, max: Date.current.year, class: "form-control form-control-sm mb-1", placeholder: "2010" %>
+      <% else %>
+        <%= select_tag :fees_on, options_for_select(rev[:current_choices], rev[:current_start].iso8601), class: "form-select form-select-sm mb-1" %>
+      <% end %>
+      <div class="text-muted mb-1" style="font-size: 0.7rem;"><%= rev[:current_range_text] %></div>
+      <label class="form-label small mb-0" for="fees_vs">Compared with</label>
+      <% if noun == "year" %>
+        <%= number_field_tag :fees_vs, rev[:previous_start].year, min: 1980, max: Date.current.year, class: "form-control form-control-sm mb-1", placeholder: "2009" %>
+      <% else %>
+        <%= select_tag :fees_vs, options_for_select(rev[:previous_choices], rev[:previous_start].iso8601), class: "form-select form-select-sm mb-1" %>
+      <% end %>
+      <div class="text-muted mb-1" style="font-size: 0.7rem;"><%= rev[:previous_range_text] %></div>
+      <%= submit_tag "Update", class: "btn btn-sm btn-outline-secondary w-100 py-0", style: "font-size: 0.75rem;" %>
+    <% end %>
+    <div class="d-flex justify-content-between gap-2 mb-1">
+      <div>
+        <div class="text-muted" style="font-size: 0.7rem;"><%= rev[:current_label] %></div>
+        <div class="fw-semibold" style="font-size: 1.1rem;"><%= number_to_currency(rev[:current_total]) %></div>
+      </div>
+      <div class="text-end">
+        <div class="text-muted" style="font-size: 0.7rem;"><%= rev[:previous_label] %></div>
+        <div style="font-size: 0.9rem;"><%= number_to_currency(rev[:previous_total]) %>
+          <% if change %>
+            <span class="<%= change >= 0 ? "text-success" : "text-danger" %>" style="font-size: 0.7rem;">(<%= format("%+.0f", change) %>%)</span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <svg viewBox="0 0 <%= [rev[:bars].size * 16, 120].max %> 90" width="100%" height="90" role="img" aria-label="Fee revenue <%= noun %> comparison">
+      <% rev[:bars].each_with_index do |bar, index| %>
+        <% x = index * 16 + 2 %>
+        <% ch = (bar[:current].to_f / max * 68).round(1) %>
+        <% ph = (bar[:previous].to_f / max * 68).round(1) %>
+        <rect x="<%= x %>" y="<%= 72 - ph %>" width="5" height="<%= ph %>" fill="#c5d0da"></rect>
+        <rect x="<%= x + 6 %>" y="<%= 72 - ch %>" width="5" height="<%= ch %>" fill="#0f2744"></rect>
+      <% end %>
+    </svg>
+    <p class="text-muted mb-0" style="font-size: 0.7rem;"><span style="display:inline-block;width:8px;height:8px;background:#0f2744;margin-right:4px;"></span><%= rev[:current_label] %>
+      <span style="display:inline-block;width:8px;height:8px;background:#c5d0da;margin-left:10px;margin-right:4px;"></span><%= rev[:previous_label] %></p>
+  </div>
+<% end %>

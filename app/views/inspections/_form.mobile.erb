@@ -1,0 +1,112 @@
+ <%
+  if params[:MyPermit]
+
+     @inspection.permitType = params[:Permit_Type]
+     @inspection.ApptLocation = @permit.Street_Name
+     @inspection.Street_Number = @permit.Street_Number
+     @inspection.Unit = @permit.Unit
+     @inspection.Parcel  = @permit.Parcel
+     @inspection.Permit  = @permit.Permit
+     @inspection.PermitDescription = @permit.Description
+     @inspection.Inspector = current_user.name
+    
+
+@inspection.ApptStart = Time.now
+@inspection.ApptEnd = Time.now
+end
+%>
+  <% zone = ActiveSupport::TimeZone.new("Eastern Time (US & Canada)")%>
+
+
+  <%= f.error_messages %>
+
+<%= render :partial => "header" %>
+
+	
+	 <div data-role="fieldcontain">
+	 	
+     <%= f.label :InspectionType, "Inspection" %>   	
+     <%= f.collection_select :InspectionType ,@inspectiontypes, :Type, :Type,{}, {:disabled => edit}%> 
+	
+	 
+	 
+    <%= f.label :ApptStart, "Start" %>   
+    <%=  f.text_field  :ApptStart, :value => f.object.ApptStart.in_time_zone(zone).strftime('%Y-%m-%d %I:%M %P'),  :disabled => edit  %>
+
+      
+    <%= f.label :ApptEnd, "End" %>    
+    <%= f.text_field  :ApptEnd, :value => f.object.ApptEnd.in_time_zone(zone).strftime('%Y-%m-%d %I:%M %P'),  :disabled => edit  %>
+
+   
+    <%= f.label :Parcel, "Parcel" %>    
+    <%= f.text_field :Parcel,  :disabled => edit %>
+    
+
+
+ 
+ 
+  <%= f.hidden_field :permitType %>
+ 
+   	
+   <%= f.label :Floor_Wing, "Area" %>  
+    <%=f.text_field :Floor_Wing ,  :disabled => edit%>
+  
+  
+   <%= f.label :Permit, h(@inspection.permitType + ' Permit#')  %> 
+     
+    <%= f.text_field :Permit,  :disabled => edit%>
+   
+  
+    <a href="<%="http://maps.google.com/maps?q=#{@inspection.Street_Number.to_s} #{@inspection.ApptLocation.to_s} Peabody Ma 01960"%>" data-role="button" data-icon="grid" data-mini="true">Map</a>
+    <%= f.label :Street_Number, "Street No." %>  
+    <%= f.text_field :Street_Number, :disabled => edit %>
+    
+    <%= f.label :ApptLocation,    " Street" %>
+     
+    <%= f.text_field :ApptLocation ,:disabled => edit%>
+    
+      <%= f.label :Unit ,    "Unit" %>
+    <%= f.text_field :Unit ,  :disabled => edit%>
+  
+
+
+
+ 
+ 
+     <% if current_user && current_user.roles.include?("Electric") and  current_user.name == @inspection.Inspector %>
+
+   <%= f.label :Meter_Qty,    "Meters Approved" %>
+    <%= f.text_field :Meter_Qty,  :disabled => edit%>
+
+  <%end%>
+
+     <%= f.label :Inspector ,    "Inspector" %>
+    <%= f.text_field :Inspector, :disabled => edit %>
+
+
+   
+    <%= f.check_box :Pass , :disabled => edit %> 
+    <%= f.label :Pass, "Pass" %>
+ 
+    <%= f.check_box :Fail, :disabled => edit %>
+    <%= f.label :Fail	, "Fail" %>
+ 
+
+
+    <%= f.label :PermitDescription ,    "Description" %>
+    <%= f.text_area :PermitDescription , :rows => 3, :disabled => edit%>
+    
+    <%= f.label :ApptNotes ,    "Notes" %>
+    <%= f.text_area :ApptNotes , :rows => 3, :disabled => edit%>
+
+
+  <%unless @inspection.EmailSent.nil? %>
+    
+ Electric Utility Notice Sent by email with Util#<%=f.object.PMLPUtil_Number%>
+ 
+ <%end%>
+  <%  if !edit %> 
+ <%= f.submit('Save', :onclick => "return confirm('Are you sure you want to Save?')", "data-ajax" => "false" ) %>
+ <%end%>
+
+</div>

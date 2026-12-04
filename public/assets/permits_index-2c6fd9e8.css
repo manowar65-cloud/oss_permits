@@ -1,0 +1,20 @@
+/* Permit type header styling */
+.permit-type-header {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.permit-type-header h2 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 8px;
+}
+
+.permit-type-header p {
+  color: #6c757d;
+  font-size: 16px;
+  margin: 0;
+}

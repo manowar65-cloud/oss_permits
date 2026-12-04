@@ -1,0 +1,74 @@
+<div class="portal-index">
+  <div class="permit-type-header portal-heading">
+    <h2>Document Management</h2>
+    <p>
+      Document records
+      <% if @pagy %>
+        <span>(<%= @pagy.count %> documents)</span>
+      <% elsif @documents && @documents.respond_to?(:count) %>
+        <span>(<%= @documents.count %> documents)</span>
+      <% end %>
+    </p>
+  </div>
+
+  <%= form_tag documents_path, method: 'get' do %>
+    <%= render partial: 'layouts/search', locals: { mytable: @documents } %>
+  <% end %>
+
+  <% if @documents.present? %>
+    <div class="table-wrap">
+      <table id="gradient-style" class="portal-table" summary="Documents">
+        <thead>
+          <tr>
+            <th colspan="9">
+              <div class="modern-pagination">
+                <%== pagy_nav(@pagy) if @pagy && @pagy.pages > 1 %>
+              </div>
+            </th>
+          </tr>
+          <tr class="portal-thead">
+            <th id="nav"></th>
+            <th id="nav"></th>
+            <th id="nav"></th>
+            <th class="parcel"><%= link_to "Permit", documents_path(sort: "Permit", direction: toggle_direction("Permit")) %></th>
+            <th class="parcel"><%= link_to "Parcel", documents_path(sort: "Parcel", direction: toggle_direction("Parcel")) %></th>
+            <th class="date"><%= link_to "Date", documents_path(sort: "Entry_Date", direction: toggle_direction("Entry_Date")) %></th>
+            <th><%= link_to "Street", documents_path(sort: "Street_Name", direction: toggle_direction("Street_Name")) %></th>
+            <th>Type</th>
+            <th>Due Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @documents.each do |document| %>
+            <tr>
+              <td id="nav"><%= link_to image_tag("show.png"), document, class: 'doc_popup' %></td>
+              <td id="nav">
+                <%= link_to_if can?(:edit, document), image_tag("edit.png"), edit_document_path(document), class: 'doc_popup' do %>
+                <% end %>
+              </td>
+              <td id="nav">
+                <% if can?(:delete, document) %>
+                  <%= link_to image_tag("delete.png"), document, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+                <% end %>
+              </td>
+              <td><%= h document.Permit %></td>
+              <td><%= h document.Parcel %></td>
+              <td><%= h document.Entry_Date if document.Entry_Date %></td>
+              <td><%= h document.Street_Name %></td>
+              <td><%= h document.DocType %></td>
+              <td><%= h document.Due_Date if document.Due_Date %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="table-wrap">
+      <table id="gradient-style" class="portal-table">
+        <tbody>
+          <tr><td class="portal-empty">No documents found.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,66 @@
+<div class="portal-index">
+  <div class="permit-type-header portal-heading">
+    <h2>Inspections</h2>
+    <p>
+      Inspection records
+      <% if @pagy %>
+        <span>(<%= @pagy.count %> records)</span>
+      <% elsif @inspections && @inspections.respond_to?(:count) %>
+        <span>(<%= @inspections.count %> records)</span>
+      <% end %>
+    </p>
+  </div>
+
+  <div class="portal-search">
+    <%= form_tag inspections_path, method: 'get' do %>
+      <%= label_tag :search, 'Search' %>
+      <%= select_tag :search_by, options_for_select([['ApptDate', 1], ['Parcel', 2], ['Address', 3], ['Permit', 4], ['Description', 5]], @selected.to_i) %>
+      <%= text_field_tag :search, params[:search] %>
+      <%= submit_tag "Search" %>
+    <% end %>
+    <div class="modern-pagination">
+      <%== pagy_nav(@pagy) if @pagy && @pagy.pages > 1 %>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="gradient-style" class="portal-table" summary="Inspections">
+      <thead>
+        <tr class="portal-thead">
+          <th><%= link_to "Permit", inspections_path(sort: "Permit", direction: toggle_direction("Permit")) %></th>
+          <th class="address"><%= link_to "Address", inspections_path(sort: "ApptLocation", direction: toggle_direction("ApptLocation")) %></th>
+          <th class="date"><%= link_to "Date", inspections_path(sort: "ApptStart", direction: toggle_direction("ApptStart")) %></th>
+          <th>Inspection</th>
+          <th><%= link_to "Inspector", inspections_path(sort: "Inspector", direction: toggle_direction("Inspector")) %></th>
+          <th>Notes</th>
+          <th>Pass</th>
+          <th>Fail</th>
+          <th></th>
+          <th></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @inspections.each do |inspection| %>
+          <tr>
+            <td><%= h inspection.Permit %></td>
+            <td><%= h inspection.ApptLocation %></td>
+            <td><%= h inspection.ApptStart if inspection.ApptStart %></td>
+            <td><%= h inspection.InspectionType %></td>
+            <td><%= h inspection.Inspector %></td>
+            <td><%= h inspection.ApptNotes %></td>
+            <td><%= check_box_tag "pass", 'inspection.Pass', inspection.Pass, disabled: true %></td>
+            <td><%= check_box_tag "fail", 'inspection.Fail', inspection.Fail, disabled: true %></td>
+            <td><%= link_to image_tag("show.png"), inspection, class: 'inspection_popup' %></td>
+            <td><%= link_to_if(can?(:edit, inspection), image_tag("edit.png"), edit_inspection_path(inspection), class: 'inspection_popup') %></td>
+            <td>
+              <% if can?(:delete, inspection) %>
+                <%= link_to image_tag("delete.png"), inspection, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

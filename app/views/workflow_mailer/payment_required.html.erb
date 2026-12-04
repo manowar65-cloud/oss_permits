@@ -1,0 +1,33 @@
+<% content_for :title, "Payment Required" %>
+
+<p>Hello <%= @user.name %>,</p>
+
+<p>Payment is required to finalize your <%= @permit_type %> permit.</p>
+
+<div class="permit-info">
+  <table>
+    <tr>
+      <td>Permit Number:</td>
+      <td><%= @permit_number %></td>
+    </tr>
+    <tr>
+      <td>Permit Type:</td>
+      <td><%= @permit_type %></td>
+    </tr>
+    <% if @amount_due %>
+    <tr>
+      <td>Amount Due:</td>
+      <td><strong style="font-size: 18px; color: #e74c3c;"><%= number_to_currency(@amount_due) %></strong></td>
+    </tr>
+    <% end %>
+  </table>
+</div>
+
+<div class="alert alert-warning">
+  <strong>Important:</strong>
+  <p>Your permit will not be issued until payment is received. Please make payment at your earliest convenience.</p>
+</div>
+
+<p style="margin-top: 30px;">
+  <em>This is an automated notification. Please do not reply to this email.</em>
+</p>

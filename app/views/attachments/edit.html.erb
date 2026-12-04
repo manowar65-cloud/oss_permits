@@ -1,0 +1,7 @@
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>Edit Attachment</h2>
+    <p><%= @attachment.name.presence || "File" %></p>
+  </div>
+  <%= render 'form', attachment: @attachment, edit: true %>
+</div>

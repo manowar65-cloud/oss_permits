@@ -1,0 +1,25 @@
+<% return if licensee.blank? %>
+<% edit ||= false %>
+<div class="contractor-card" data-business-class="<%= licensee.try(:BusinessLicenseClass) %>" data-business-number="<%= licensee.try(:BusinessLicenseNumber) %>">
+  <div class="contractor-card-head">
+    <strong><%= licensee.Name %></strong>
+    <% if licensee.Firm.present? %>
+      <span><%= licensee.Firm %></span>
+    <% end %>
+  </div>
+  <div class="contractor-card-meta">
+    <%= [licensee.LicenseClass, licensee.LicenseNumber].compact.join(" ") %>
+    <% if licensee.try(:BusinessLicenseNumber).present? %>
+      · <%= licensee.BusinessLicenseClass %> <%= licensee.BusinessLicenseNumber %>
+    <% end %>
+    <% if licensee.Phone.present? %> · <%= licensee.Phone %><% end %>
+    <% city = [licensee.City, licensee.State].compact.reject(&:blank?).join(", ") %>
+    <% if city.present? %> · <%= city %><% end %>
+  </div>
+  <% if licensee.Flag %>
+    <div class="flag">This contractor has been red flagged: <%= licensee.Problem %></div>
+  <% end %>
+  <% if licensee.Expiration_Date && licensee.Expiration_Date < Date.today %>
+    <div class="flag">License expired <%= licensee.Expiration_Date %>. Provide a new date to the inspector.</div>
+  <% end %>
+</div>

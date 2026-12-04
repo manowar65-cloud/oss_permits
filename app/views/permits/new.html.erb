@@ -1,0 +1,38 @@
+<% permit_class = @permit.class %>
+<% if can?(:create, permit_class)  %>
+<%@permit.created_by = current_user&.name || current_contractor&.Name%>
+<% permit_label = params[:Permit_Type].presence || @permit_type %>
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>New <%= permit_label %> Permit</h2>
+    <p>Massachusetts uniform application</p>
+  </div>
+
+  <%= form_for @permit, :url => {:Permit_Type => params[:Permit_Type],:controller => 'permits', :action => 'create',:id => @permit.id}, :html => {:multipart => true, :id => "permit_edit" } do |f| %>
+    <%= f.hidden_field :created_by  %>
+    <% if params[:building_id].present? %>
+      <%= hidden_field_tag :building_id, params[:building_id] %>
+    <% end %>
+
+    <%if params[:Permit_Type] == "Electric"  %>
+      <%= render :partial => 'electric_form', :locals => {:f => f, :edit => false} %>
+    <%end%>
+
+    <% if params[:Permit_Type] == "Building"  %>
+      <%= render :partial => 'building_form', :locals => {:f => f, :edit => false} %>
+    <%end%>
+    <% if @permit_type == "Plumbing" || @permit_type == "Gas" || @permit_type == "Plumbing/Gas"  %>
+      <%= render :partial => 'plumbing_form', :locals => {:f => f, :edit => false} %>
+    <%end%>
+
+    <div class="form-actions">
+      <%= f.submit('Save', class: "btn btn-primary", :onclick => "return confirm('Are you sure you want to Save?')") %>
+      <%= link_to 'Cancel', 'javascript: window.opener.location.reload(); javascript: self.close()', class: "btn btn-secondary" %>
+    </div>
+  <% end %>
+</div>
+<%else%>
+<h2 id= "header-style"> You are not authorized to manage this section. <p>
+If this is in error please contact system administrator!
+</h2>
+     <%end%>

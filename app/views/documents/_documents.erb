@@ -1,0 +1,51 @@
+<% if documents.any? %>
+  <table id="gradient-style">
+    <% if paginate %>
+      <tr>
+        <th colspan="9" id="rounded_tab_top">
+          <div class="modern-pagination">
+            <%= pagy_nav(@pagy_documents) if @pagy_documents.pages > 1 %>
+          </div>
+        </th>
+      </tr>
+    <% end %>
+    <tr>
+      <th width="20" class="nav"></th>
+      <th width="20" class="nav"></th>
+      <th width="20" class="nav"></th>
+      <th>Permit</th>
+      <th>Entry Date</th>
+      <th>Type</th>
+      <th>Owner</th>
+      <th>Notice Date</th>
+      <th>Due Date</th>
+    </tr>
+    <% documents.each do |i| %>
+      <% ticket = i.Permit_Type == "Ticket" ? Ticket.where(Final_Co: 1, Permit: i.Permit).order(:Due_Date).first : nil %>
+      <% if !ticket || type == 'Ticket' %>
+        <tr id="<%= i.object_id %>">
+          <td id="nav" width="20">
+            <%= link_to image_tag("show.png"), { id: i['id'], controller: 'documents', action: 'show' }, class: 'doc_popup' %>
+          </td>
+          <td id="nav" width="20">
+            <%= link_to_if can?(:edit, i), image_tag("edit.png"), { id: i['id'], controller: 'documents', action: 'edit' }, class: 'doc_popup' do %>
+            <% end %>
+          </td>
+            <td id="nav" width="20">
+              <% if can?(:delete, Document) %>
+              <%= link_to image_tag("delete.png"), { id: i['id'], controller: 'documents', action: 'destroy' }, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+              <% end %>
+            </td>
+          <td><%= h i['Permit'] %></td>
+          <td><%= h i['Entry_Date'] if i['Entry_Date'] %></td>
+          <td><%= h i['DocType'] %></td>
+          <td width="25%"><%= h i['Owner'] %></td>
+          <td><%= h i.Date_of_Notice if i.Date_of_Notice %></td>
+          <td><%= h i.Due_Date if i.Due_Date %></td>
+        </tr>
+      <% end %>
+    <% end %>
+  </table>
+<% else %>
+  <p>No documents found.</p>
+<% end %>

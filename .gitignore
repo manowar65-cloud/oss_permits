@@ -1,0 +1,46 @@
+.env
+.env.*
+!.env.example
+/Logins
+
+# Secrets and local dumps
+/password
+/cookies.txt
+/config/master.key
+/config/credentials/*.key
+/*.sql
+/users.sql
+/assessors.sql
+/cofos.sql
+/contractors.sql
+/inspections.sql
+/BASE.sql
+/Permits_be.sql
+/public/docs
+/public/data
+
+# Logs and temp
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/tmp/storage
+
+# Uploads and coverage
+/storage/*
+!/storage/.keep
+/coverage
+/spec/examples.txt
+/node_modules
+/vendor/bundle
+/.bundle
+
+# OS / editor
+.DS_Store
+*.swp
+*~
+
+# Other local junk
+*.log
+*.sqlite3
+.byebug_history

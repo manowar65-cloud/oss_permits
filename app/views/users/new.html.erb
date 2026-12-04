@@ -1,0 +1,10 @@
+<% title "New User" %>
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>New User</h2>
+    <p>Staff account</p>
+  </div>
+  <%= form_for @user, url: admin_users_path do |f| %>
+    <%= render partial: 'form', locals: { f: f } %>
+  <% end %>
+</div>

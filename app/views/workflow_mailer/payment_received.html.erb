@@ -1,0 +1,37 @@
+<% content_for :title, "Payment Received" %>
+
+<p>Hello <%= @user.name %>,</p>
+
+<p>We have received your payment. Thank you!</p>
+
+<div class="permit-info">
+  <table>
+    <tr>
+      <td>Permit Number:</td>
+      <td><%= @permit_number %></td>
+    </tr>
+    <tr>
+      <td>Permit Type:</td>
+      <td><%= @permit_type %></td>
+    </tr>
+    <% if @payment_amount %>
+    <tr>
+      <td>Payment Amount:</td>
+      <td><%= number_to_currency(@payment_amount) %></td>
+    </tr>
+    <% end %>
+    <tr>
+      <td>Payment Date:</td>
+      <td><%= Time.current.strftime("%B %d, %Y") %></td>
+    </tr>
+  </table>
+</div>
+
+<div class="alert alert-success">
+  <strong>Payment Confirmed!</strong>
+  <p>Your permit will be issued shortly. You will receive another notification when your permit is ready.</p>
+</div>
+
+<p style="margin-top: 30px;">
+  <em>This is an automated notification. Please do not reply to this email.</em>
+</p>

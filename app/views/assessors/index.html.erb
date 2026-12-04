@@ -1,0 +1,65 @@
+<div class="portal-index">
+  <div class="permit-type-header portal-heading">
+    <h2>Parcels & Property Records</h2>
+    <p>
+      Search and manage property parcel information
+      <% if @pagy %>
+        <span>(<%= @pagy.count %> records)</span>
+      <% end %>
+    </p>
+  </div>
+
+  <div class="portal-search">
+    <%= form_tag assessors_path, method: 'get', data: { turbo_frame: "_top" } do %>
+      <%= label_tag :parcel, 'Parcel' %>
+      <%= text_field_tag :parcel, params[:parcel], size: 15 %>
+      <%= label_tag :street_name, 'Street Name' %>
+      <%= text_field_tag :street_name, params[:street_name], size: 20 %>
+      <%= label_tag :street_number, 'Street Number' %>
+      <%= text_field_tag :street_number, params[:street_number], size: 7 %>
+      <%= submit_tag 'Search' %>
+    <% end %>
+    <div class="modern-pagination">
+      <%== pagy_nav(@pagy) if @pagy && @pagy.pages > 1 %>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="gradient-style" class="portal-table">
+      <thead>
+        <tr class="portal-thead">
+          <th scope="col" id="nav"></th>
+          <th scope="col" id="nav"></th>
+          <th scope="col" id="nav"></th>
+          <th scope="col" class="parcel"><%= link_to "Parcel", assessors_path(sort: "ACCOUNT_NO", direction: toggle_direction("ACCOUNT_NO")) %></th>
+          <th scope="col"><%= link_to "Owner", assessors_path(sort: "OWNER_NAME_1", direction: toggle_direction("OWNER_NAME_1")) %></th>
+          <th scope="col"><%= link_to "Owner 2", assessors_path(sort: "OWNER_NAME_2", direction: toggle_direction("OWNER_NAME_2")) %></th>
+          <th scope="col"><%= link_to "Address", assessors_path(sort: "STREET_NAME", direction: toggle_direction("STREET_NAME")) %></th>
+          <th scope="col">Zoning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @assessors.each do |assessor| %>
+          <tr>
+            <td id="nav"><%= link_to image_tag("show.png"), assessor, class: 'permit_popup' %></td>
+            <% if can?(:edit, Assessor) %>
+              <td id="nav"><%= link_to image_tag("edit.png"), edit_assessor_path(assessor), class: 'permit_popup', data: { turbo: false } %></td>
+            <% else %>
+              <td id="nav"></td>
+            <% end %>
+            <% if can?(:delete, Assessor) %>
+              <td id="nav"><%= link_to image_tag("delete.png"), assessor, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %></td>
+            <% else %>
+              <td id="nav"></td>
+            <% end %>
+            <td><%= h assessor.ACCOUNT_NO %></td>
+            <td><%= h assessor.OWNER_NAME_1 %></td>
+            <td><%= h assessor.OWNER_NAME_2 %></td>
+            <td><%= h [assessor.STREET_NUMBER, assessor.STREET_NAME].compact_blank.join(" ") %></td>
+            <td><%= h assessor.ZONING %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

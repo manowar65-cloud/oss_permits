@@ -1,0 +1,116 @@
+
+<div id ="header">
+<div id="flash" class="flash_html">
+<% unless flash[:notice].blank? %>
+<%= flash[:notice]%>
+<% end %>
+<% unless flash[:error].blank? %>
+<%= flash[:error]%>
+<% end %></div>
+<table id="header-style">
+<tr>
+<td><img  height ="60" width="60"  src="../../images/logo.jpg" alt="Logo" /> </td>
+<td >  <%= city_town  %> -> Inspections </td>
+
+<th align = "right">
+<% if user_signed_in? %>
+  You are logged in as <%= h current_user.name %>
+ <%= link_to "Logout", destroy_user_session_path, data: { turbo_method: :delete } %>
+<% else %>
+  You are currently not logged in.
+  <%= link_to 'Login', new_user_session_path %>
+<% end %>
+
+<p>
+    <% if mobile_device? %>
+      <%= link_to "Full Site", :mobile => 0 %>
+    <% else %>
+      <%= link_to "Mobile Site", :mobile => 1 %>
+    <% end %>
+  </p>
+
+ </tr>
+
+</table>
+
+</div>
+
+<div id = "nav">
+<table id="header-style" >
+  <td>  <ul class="menu">
+  	  <% if  can?(:read,@inspection)%>
+     
+	  <li class="top"> <%= link_to '<span><b>Inspections</b></span>'.html_safe, {:controller => 'inspections', :action => 'index'}, {:class => "top_link"} %> 
+ 
+      <% end%>
+     <ul class="sub">  
+
+    <%if @inspection %>
+     <%if can?(:read,@inspection)%>   
+    <li>  <%= link_to '<b>Export to Ical</b>'.html_safe,:method => 'UPDATE',:id => @inspection.id, :controller => 'inspections', :action => 'export_event'%></li>
+    <li>  <%= link_to '<b>Export to Outlook</b>'.html_safe,:method => 'REQUEST',:id => @inspection.id, :controller => 'inspections', :action => 'export_event'%></li>
+     <%end%>
+
+  <%if can?(:edit,@inspection)%>      
+         <%if action_name == 'show'%>
+           <li> <%= link_to '<b>Attach File</b>'.html_safe,{:Permit_Type => 'Inspection', :permit_id => @inspection.id,:controller => 'attachments', :action => 'new'}, {:class => 'attach_popup'}%> </li>
+       
+           <li>  <%= link_to '<b>Edit Inspection</b>'.html_safe,:id => @inspection.id, :controller => 'inspections', :action => 'edit'%>
+         <%end %>
+  <%end%>
+      </ul> </li>
+  <%if can?(:edit,@inspection)%>
+     <li class="top"> <%= link_to "<span><b>Today\'s Inspections </b></span>".html_safe,{ :export => '',:controller => 'inspections', :action => 'today'}, {:class => "top_link"} %> 
+           
+     </li>
+
+      <li class="top"> <%= link_to '<span><b>Calendar</b></span>'.html_safe, {:controller => 'inspections', :action => 'calendar'}, {:class => "top_link"} %>
+   
+      <ul class="sub">
+          <li> <%= link_to "<span><b>Subscribe Ical/Outlook</b></span>".html_safe, inspections_ics_webcal_url_for(current_user), { 'data-turbo' => 'false' } %>
+      </ul>
+      </li>
+   <%end%>
+         <li class="top"> <a href=""  class="top_link"><span>Utility Menu</span></a>
+
+   <ul class="sub">
+    
+   <li> <a href="#" onclick="window.print();return false;"><b>Print Page<b> </a> </li> 
+ 
+   <%if @building and can?(:manage, Building) %>
+   <li ><%= link_to '<b>Receipt</b>'.html_safe, {:id => @building.id , :controller => 'buildings',:type => 'application/pdf', :action => 'receipt'}, :popup => ['Print_Receipt', 'height = 650, width = 750, top = 20, left = 500, scrollbars = 0, toolbar = 0, status = 0, menubar = 0, location = 0']%></li>
+   <li ><%= link_to '<b>App</b>'.html_safe, {:id => @building.id , :controller => 'buildings',:type => 'application/pdf',:action => 'application'}, :popup => ['Print_Application', 'height = 650, width = 750, top = 20, left = 550, scrollbars = 0, toolbar = 0, status = 0, menubar = 0, location = 0'] %></li>
+   <li ><%= link_to '<b>Permit</b>'.html_safe, {:id => @building.id , :controller => 'buildings', :type => 'application/pdf',:action => 'permit'}, :popup => ['Print_Permit', 'height = 650, width = 750, top = 20, left = 600, scrollbars = 0, toolbar = 0, status = 0, menubar = 0, location = 0'] %></li>
+   <%end%>
+         <% if @inspection and @permit and current_user && current_user.roles.include?("Electric") %>
+        <% if @inspection.EmailSent  %>
+         <li ><%= link_to '<b>Send to Electric Utility</b>'.html_safe, {:menu => "email",:id=> @inspection.id, :controller => 'inspections', :action => 'send_service_request'},:confirm => "Email has been sent. Send Again?"%></li>
+          <%else%>
+         <li ><%= link_to '<b>Send to Electric Utility</b>'.html_safe, {:menu => "email",:id=> @inspection.id, :controller => 'inspections', :action => 'send_service_request'}%></li>
+         <%end%>
+         <li ><%= link_to '<b>Print Utility Form</b>'.html_safe, {:menu => "print",:id=> @inspection.id, :controller => 'inspections', :action => 'send_service_request'}%></li>
+         <%end%>
+             <% if @plumbing and can?(:manage, Plumbing)%>
+             <li ><%= link_to '<b>Receipt</b>'.html_safe, {:id => @plumbing.id , :controller => 'plumbings',:type => 'application/pdf', :action => 'receipt'}, :popup => ['Print_Receipt', 'height = 650, width = 750, top = 20, left = 500, scrollbars = 0, toolbar = 0, status = 0, menubar = 0, location = 0']%></li>
+             <li ><%= link_to '<b>App</b>'.html_safe, {:id => @plumbing.id , :controller => 'plumbings',:type => 'application/pdf',:action => 'receipt'}, :popup => ['Print_Application', 'height = 650, width = 750, top = 20, left = 550, scrollbars = 0, toolbar = 0, status = 0, menubar = 0, location = 0'] %></li>
+             <li ><%= link_to '<b>Permit</b>'.html_safe, {:id => @plumbing.id , :controller => 'plumbings', :type => 'application/pdf',:action => 'receipt'}, :popup => ['Print_Permit', 'height = 650, width = 750, top = 20, left = 600, scrollbars = 0, toolbar = 0, status = 0, menubar = 0, location = 0'] %></li>
+             <%end%>
+
+                 <%if @cofo and can?(:manage, Cofo) %>
+                 <li ><%= link_to '<b>Receipt</b>'.html_safe, {:building_id => @building_permit.id, :id => @cofo.id , :controller => 'cofos',:type => 'application/pdf', :action => 'receipt'}, :popup => ['Print_Receipt', 'height = 650, width = 750, top = 20, left = 500, scrollbars = 0, toolbar = 0, status = 0, menubar = 0, location = 0']%></li>
+                 <li ><%= link_to '<b>Certificate</b>'.html_safe, {:building_id => @building_permit.id,:id => @cofo.id , :controller => 'cofos', :type => 'application/pdf',:action => 'certificate'}, :popup => ['Print_Permit', 'height = 650, width = 750, top = 20, left = 600, scrollbars = 0, toolbar = 0, status = 0, menubar = 0, location = 0'] %></li>
+                 <%end%>
+   </ul> </li>
+   <%end%>
+   
+             	<li class="top"> <%=link_to ' <span><b>Close this window</b></span> '.html_safe,'javascript: window.opener.location.reload(); javascript: self.close()',{:class=>"top_link"}%>  </li>
+
+   
+    </ul>
+  
+</td>
+
+
+ 
+</table>
+</div>

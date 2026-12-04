@@ -1,0 +1,64 @@
+<%# BEAUTIFY_START - These style changes can be removed by deleting between BEAUTIFY_START and BEAUTIFY_END %>
+<%# 
+# To change this template, choose Tools | Templates
+# and open the template in the editor.
+%>
+
+<% 
+  # Get work hours from user preferences or fall back to app settings
+  work_start = current_user.work_start_hour
+  work_end = current_user.work_end_hour
+  slot_duration = current_user.slot_duration_minutes
+  work_days = current_user.work_days
+%>
+
+<div class="calendar-wrapper-inside" style="background: #fff; border-radius: 8px; overflow: hidden;">
+  <div id='loading' style='display:none; padding: 10px; text-align: center; background: #e9ecef;'>
+    <span style="color: #495057;">⏳ Loading inspections...</span>
+  </div>
+  <div id='calendar' 
+       data-events-url="<%= get_inspections_inspections_path(format: :json) %>"
+       data-work-start="<%= work_start %>"
+       data-work-end="<%= work_end %>"
+       data-slot-duration="<%= slot_duration %>"
+       data-work-days="<%= work_days %>"
+       style="padding: 10px;">
+  </div>
+</div>
+
+<%= javascript_include_tag 'inspections_form', 'data-turbolinks-track': 'reload' %>
+
+<style>
+  /* Calendar styling within the wrapper */
+  .calendar-wrapper-inside .fc {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  .calendar-wrapper-inside .fc-toolbar-title {
+    font-size: 1.2rem !important;
+    color: #495057;
+  }
+  .calendar-wrapper-inside .fc-button-primary {
+    background-color: #17a2b8 !important;
+    border-color: #17a2b8 !important;
+  }
+  .calendar-wrapper-inside .fc-button-primary:hover {
+    background-color: #138496 !important;
+    border-color: #117a8b !important;
+  }
+  .calendar-wrapper-inside .fc-event {
+    border-radius: 4px;
+    padding: 2px 4px;
+  }
+  .calendar-wrapper-inside .fc-day-today {
+    background-color: rgba(23, 162, 184, 0.1) !important;
+  }
+  .calendar-wrapper-inside .fc-timegrid-slot {
+    height: 2.5em;
+  }
+  .calendar-wrapper-inside .fc-col-header-cell-cushion {
+    color: #495057;
+    font-weight: 600;
+  }
+</style>
+
+<%# BEAUTIFY_END %>

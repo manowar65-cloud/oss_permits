@@ -1,0 +1,42 @@
+<div class="portal-card portal-card--open status-card">
+  <div class="portal-card-head">
+    <h3>Inspections</h3>
+    <div class="portal-card-count"><%= @scheduled_inspections_total || 0 %></div>
+    <small>Today, next 3 days, and completed in last 2 days</small>
+  </div>
+  <% if @scheduled_inspections&.any? %>
+    <div class="portal-permit-list permit-list">
+      <% @scheduled_inspections.each do |inspection| %>
+        <% status = dashboard_inspection_status(inspection) %>
+        <div class="portal-permit-row permit-item">
+          <div>
+            <strong><%= inspection.permitType %> #<%= inspection.Permit %></strong>
+            <div class="portal-permit-desc">
+              <%= inspection.InspectionType %>
+              <% if inspection.ApptStart %>
+                — <%= l(inspection.ApptStart, format: :short) rescue inspection.ApptStart.strftime("%b %d, %Y %I:%M %p") %>
+              <% end %>
+              <% if inspection.PermitDescription.present? %>
+                · <%= inspection.PermitDescription.to_s.truncate(40) %>
+              <% end %>
+            </div>
+          </div>
+          <div class="insp-link">
+            <span class="insp-status insp-status--<%= status.downcase %>"><%= status %></span>
+            <%= link_to "View",
+                        dashboard_inspection_view_path(inspection),
+                        class: "btn btn-sm btn-info inspection_popup",
+                        data: { turbo: false } %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+    <% if user_signed_in? && @scheduled_inspections_total.to_i > DashboardInspectionQuery::PREVIEW %>
+      <div class="portal-view-all">
+        <%= link_to "View all inspections (#{@scheduled_inspections_total})", inspections_path, class: "btn btn-sm btn-outline-primary" %>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="portal-empty">No inspections today or in the next 3 days</div>
+  <% end %>
+</div>

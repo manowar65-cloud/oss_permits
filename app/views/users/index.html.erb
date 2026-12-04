@@ -1,0 +1,26 @@
+<% title "Users" %>
+<div class="portal-index">
+<% if can? :manage, @users %>
+  <div class="permit-type-header portal-heading">
+    <h2>Users</h2>
+    <p>Staff accounts</p>
+  </div>
+  <div class="table-wrap">
+  <table class="portal-table">
+    <% @users.each do |user| %>
+      <tr>
+        <td><%= user.name %></td>
+        <td><%= user.email %></td>
+        <td><%= link_to "Edit User", edit_user_path(user) %></td>
+         <td><%= link_to "Delete User", user, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %></td>
+      </tr>
+    <% end %>
+  </table>
+  </div>
+   <div class="modern-pagination">
+     <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+   </div>
+<% else %>
+  <p>Hello, you are not an Admin</p>
+<% end %>
+</div>

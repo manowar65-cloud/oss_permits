@@ -1,0 +1,30 @@
+# Solid Queue recurring tasks. Loaded when a supervisor / `bin/jobs` is running.
+# These replace the whenever crontab in config/schedule.rb.
+
+development:
+  workflow_scheduler:
+    class: WorkflowSchedulerJob
+    queue: workflow
+    schedule: every hour
+  permit_expiration:
+    class: PermitExpirationJob
+    queue: workflow
+    schedule: at 1am every day
+  process_paid_permits:
+    class: ProcessPaidPermitsJob
+    queue: workflow
+    schedule: every 15 minutes
+
+production:
+  workflow_scheduler:
+    class: WorkflowSchedulerJob
+    queue: workflow
+    schedule: every hour
+  permit_expiration:
+    class: PermitExpirationJob
+    queue: workflow
+    schedule: at 1am every day
+  process_paid_permits:
+    class: ProcessPaidPermitsJob
+    queue: workflow
+    schedule: every 15 minutes

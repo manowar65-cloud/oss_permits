@@ -1,0 +1,60 @@
+<div class="modern-search-container">
+  <div class="search-card compact">
+    <div class="search-form-compact">
+      <!-- Row 1: Main Search Fields -->
+      <div class="search-row compact">
+        <div class="search-field compact">
+          <%= select_tag :search_by,
+                        options_for_select(@model.column_names.map { |col| [col, col] }, params[:search_by]),
+                        class: "modern-select compact",
+                        aria_label: "Select first search field" %>
+        </div>
+        <div class="search-field compact">
+          <%= text_field_tag :search, params[:search], class: "modern-input compact", placeholder: "Search term...", aria_label: "Enter first search term" %>
+        </div>
+        <div class="search-field compact">
+          <%= select_tag :search_by2,
+                        options_for_select(@model.column_names.map { |col| [col, col] }, params[:search_by2]),
+                        class: "modern-select compact",
+                        aria_label: "Select second search field" %>
+        </div>
+        <div class="search-field compact">
+          <%= text_field_tag :search2, params[:search2], class: "modern-input compact", placeholder: "Search term...", aria_label: "Enter second search term" %>
+        </div>
+      </div>
+
+      <!-- Row 2: Filters and Dates -->
+      <div class="search-row compact">
+        <div class="search-field compact small">
+          <%= text_field_tag :search3, params[:search3], class: "modern-input compact small", placeholder: "Lot/Unit", aria_label: "Enter space, lot, or unit" %>
+          <%= hidden_field_tag :Permit_Type, @permit_type %>
+          <%= hidden_field_tag :open, params[:open] if params[:open].present? %>
+          <%= hidden_field_tag :status, params[:status] if params[:status].present? %>
+          <%= hidden_field_tag :start, start_trade_permit_type if start_trade_permit_type %>
+        </div>
+        <div class="search-field compact">
+          <%= select_tag :sort_2,
+                        options_for_select(@model.column_names.map { |col| [col, col] }, params[:sort_2]),
+                        class: "modern-select compact",
+                        aria_label: "Select sort field" %>
+        </div>
+        <div class="search-field compact">
+          <%= text_field_tag :from, params[:from], class: "modern-input compact", placeholder: "From date", aria_label: "Enter start date" %>
+        </div>
+        <div class="search-field compact">
+          <%= text_field_tag :to, params[:to], class: "modern-input compact", placeholder: "To date", aria_label: "Enter end date" %>
+        </div>
+        <div class="search-field compact">
+          <%= select_tag :view,
+                        options_for_select(["Screen", "PDF", "CSV"], params[:view]),
+                        class: "modern-select compact",
+                        aria_label: "Select output format" %>
+        </div>
+        <div class="search-field compact submit">
+          <%= submit_tag "🔍", class: "modern-submit-btn compact", data: { turbo: false }, title: "Search" %>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

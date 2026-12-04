@@ -1,0 +1,19 @@
+<% if can?(:edit, @ticket)%>
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>Edit Ticket</h2>
+    <p><%= @ticket.Permit.present? ? "Ticket ##{@ticket.Permit}" : "Service request" %></p>
+  </div>
+  <%= form_for @ticket, :html => {:id => "ticket_edit" } do |f| %>
+    <%= render :partial => 'form', :locals => {:f => f, :edit => false} %>
+    <div class="form-actions">
+      <%= f.submit('Update', class: "btn btn-primary", :onclick => "return confirm('Are you sure you want to Update?')") %>
+      <%= link_to 'Cancel', ticket_path(@ticket), class: "btn btn-secondary" %>
+    </div>
+  <% end %>
+</div>
+<%else%>
+<h2 id= "header-style"> You are not authorized to manage this section. <p>
+If this is in error please contact system administrator!
+</h2>
+<%end%>

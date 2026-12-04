@@ -1,0 +1,25 @@
+<% if @permit || @assessor || @document %>
+  <% if can?(:create, @document) %>
+    <div class="portal-page portal-form">
+      <div class="page-type-header portal-heading">
+        <h2>New Document</h2>
+        <p><%= @permit ? "#{permit_dashboard_type(@permit)} Permit ##{@permit.Permit}" : "New Document" %></p>
+      </div>
+
+      <%= form_with model: @document, local: true, multipart: true, id: "document_edit" do |f| %>
+        <%= render partial: 'form', locals: { f: f, edit: false } %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="unauthorized-message">
+      <h2>Access Denied</h2>
+      <p>You are not authorized to create documents.</p>
+      <p>If this is in error, please contact the system administrator.</p>
+    </div>
+  <% end %>
+<% else %>
+  <div class="error-message">
+    <h2>Invalid Access</h2>
+    <p>You cannot access this page directly. Please navigate from a permit or parcel page.</p>
+  </div>
+<% end %>

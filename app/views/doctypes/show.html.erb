@@ -1,0 +1,30 @@
+<%#= render :partial => 'layouts/header' %>
+
+<% if can?(:read, @doctype) %>
+  <% if @doctype %>
+  <!-- Document Template Details Heading -->
+  <div class="page-type-header" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 20px; margin: 20px 0; border-radius: 8px; border-left: 4px solid #007bff; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+    <h2 style="margin: 0; color: #495057; font-weight: 600; font-size: 1.8rem;">
+      📝 Template Details
+    </h2>
+    <p style="margin: 8px 0 0 0; color: #6c757d; font-size: 16px;">
+      <% if @doctype.Document %>
+        <%= @doctype.Document %> Template
+      <% else %>
+        Document Template Information
+      <% end %>
+    </p>
+  </div>
+  <% end %>
+
+  <body>
+      <table>
+          <%= form_for( @doctype) do |f| %>
+          <%= render :partial => 'form', :locals => {:f => f, :edit => true} %>
+     </table>
+   <%end%>
+<% else %>
+  <h2 id="header-style"> You are not authorized to manage this section. <p>
+  If this is in error please contact system administrator!
+  </h2>
+<% end %>

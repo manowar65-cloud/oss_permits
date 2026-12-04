@@ -1,0 +1,47 @@
+<div class="portal-index">
+  <div class="permit-type-header portal-heading">
+    <div class="portal-heading-row">
+      <h2>Reinspection Fees</h2>
+      <%= link_to 'New Reinspection Fee', new_settings_reinspection_fee_path, class: 'btn btn-primary' %>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+      <table class="table table-striped portal-table">
+        <thead>
+          <tr>
+            <th>Inspection Type</th>
+            <th>Permit Type</th>
+            <th>First Fee</th>
+            <th>Second Fee</th>
+            <th>Third+ Fee</th>
+            <th>Active</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @reinspection_fees.each do |fee| %>
+            <tr>
+              <td><%= fee.inspection_type %></td>
+              <td><%= fee.permit_type %></td>
+              <td><%= number_to_currency(fee.base_fee) %></td>
+              <td><%= number_to_currency(fee.second_fee) %></td>
+              <td><%= number_to_currency(fee.third_fee) %></td>
+              <td><%= fee.is_active ? '✓' : '✗' %></td>
+              <td>
+                <%= link_to 'Edit', edit_settings_reinspection_fee_path(fee), class: 'btn btn-sm btn-secondary' %>
+                <%= link_to 'Delete', settings_reinspection_fee_path(fee), method: :delete,
+                            data: { confirm: 'Are you sure?' }, class: 'btn btn-sm btn-danger' %>
+              </td>
+            </tr>
+          <% end %>
+          <% if @reinspection_fees.empty? %>
+            <tr>
+              <td colspan="7" class="text-center text-muted">No reinspection fees configured.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

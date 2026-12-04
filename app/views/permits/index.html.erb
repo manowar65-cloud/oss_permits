@@ -1,0 +1,125 @@
+<div class="portal-index">
+   <!-- Permit Type Heading -->
+   <div class="permit-type-header portal-heading">
+     <h2>
+       <% case @permit_type %>
+       <% when "Electric" %>
+         Electric Permits
+       <% when "Building" %>
+         Building Permits
+       <% when "Plumbing" %>
+         Plumbing Permits
+       <% when "Gas" %>
+         Gas Permits
+       <% when "Plumbing/Gas" %>
+         Plumbing & Gas Permits
+       <% else %>
+         Permits
+       <% end %>
+     </h2>
+     <p>
+       Viewing <%= @permit_type %> permit records
+       <% if start_trade_permit_type && @permit_type == "Building" %>
+         — choose a building permit to start a <%= start_trade_permit_type.downcase %> permit
+       <% elsif params[:open].to_s == "1" %>
+         — open permits
+       <% elsif params[:status].present? %>
+         — <%= params[:status].to_s.humanize.downcase %>
+       <% end %>
+       <% if @pagy %>
+         <span>(<%= @pagy.count %> records)</span>
+       <% elsif @permits && @permits.respond_to?(:count) %>
+         <span>(<%= @permits.count %> records)</span>
+       <% end %>
+     </p>
+   </div>
+
+   <%= stylesheet_link_tag 'permits_index' %>
+
+   <%= form_with url: permits_path, method: :get, local: true do |f| %>
+     <%= render partial: 'layouts/search', locals: { mytable: @permits, pagy: @pagy } %>
+   <% end %>
+
+  <% if @permits.any? %>
+    <div class="table-wrap">
+      <table id="gradient-style" class="portal-table" summary="<%= @permit_type %> Permit Records">
+       <thead>
+         <tr>
+            <th colspan="10">
+              <div class="modern-pagination">
+                <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+              </div>
+            </th>
+         </tr>
+         <tr style="background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%); color: white; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+           <th id="nav" style="background: transparent; border: none;"></th>
+           <th id="nav" style="background: transparent; border: none;"></th>
+           <th id="nav" style="background: transparent; border: none;"></th>
+           <th scope="col" class="parcel" style="background: transparent; border: none; padding: 12px 8px;">
+             <%= link_to "Permit", permits_path(permits_index_params(sort_2: "Permit", direction: toggle_direction("Permit"))), style: "color: white; text-decoration: none; font-weight: bold;" %>
+           </th>
+           <th scope="col" class="parcel" style="background: transparent; border: none; padding: 12px 8px;">
+             <%= link_to "Parcel", permits_path(permits_index_params(sort_2: "Parcel", direction: toggle_direction("Parcel"))), style: "color: white; text-decoration: none; font-weight: bold;" %>
+           </th>
+           <th scope="col" class="date" style="background: transparent; border: none; padding: 12px 8px;">
+             <%= link_to "Date", permits_path(permits_index_params(sort_2: "Entry_Date", direction: toggle_direction("Entry_Date"))), style: "color: white; text-decoration: none; font-weight: bold;" %>
+           </th>
+           <th scope="col" style="background: transparent; border: none; padding: 12px 8px;">
+             <%= link_to "Street", permits_path(permits_index_params(sort_2: "Street_Name", direction: toggle_direction("Street_Name"))), style: "color: white; text-decoration: none; font-weight: bold;" %>
+           </th>
+           <th colspan="2" scope="col" style="background: transparent; border: none; padding: 12px 8px;">Description</th>
+           <th scope="col" style="background: transparent; border: none; padding: 12px 8px;">
+             <%= link_to "Owner", permits_path(permits_index_params(sort_2: "Owner", direction: toggle_direction("Owner"))), style: "color: white; text-decoration: none; font-weight: bold;" %>
+           </th>
+         </tr>
+      </thead>
+      <tbody>
+        <% @permits.each do |permit| %>
+      
+          <tr style="background-color: ivory;">
+            <td id="nav">
+              <%= link_to image_tag("show.png"), permit_path(permit, Permit_Type: @permit_type), class: 'ci_popup', data: { turbo: false } %>
+            </td>
+             <td id="nav">
+               <% if can? :edit, permit && !permit.approved_or_issued? %>
+                 <%= link_to image_tag("edit.png"), edit_permit_path(permit, Permit_Type: @permit_type), class: 'ci_popup', data: { turbo: false } %>
+               <% else %>
+                 <span></span>
+               <% end %>
+               <% if permit.approved_or_issued? %>
+                 <span style="color: #28a745; font-weight: bold; font-size: 10px; margin-left: 5px;">✓</span>
+               <% end %>
+             </td>
+            <td id="nav">
+               <% if can? :delete, permit %>
+                 <%= link_to image_tag("delete.png"), permit_path(permit, Permit_Type: @permit_type), data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+               <% else %>
+                <span></span>
+              <% end %>
+            </td>
+            <td>
+              <%= h permit.Permit || 'N/A' %>
+              <% if start_trade_permit_type && @permit_type == "Building" %>
+                <div>
+                  <%= link_to "New #{start_trade_permit_type} Permit",
+                        new_permit_path(Permit_Type: start_trade_permit_type, BldPermit: permit.id),
+                        class: "btn btn-sm btn-primary permit_popup",
+                        data: { turbo: false } %>
+                </div>
+              <% end %>
+            </td>
+            <td><%= h permit.Parcel || 'N/A' %></td>
+            <td><%= h permit.Entry_Date || 'N/A' %></td>
+            <td><%= h "#{permit.Street_Name} #{permit.Street_Number}".strip.presence || 'N/A' %></td>
+            <td colspan="2"><%= h permit.Description || 'N/A' %></td>
+            <td><%= h permit.Owner || 'N/A' %></td>
+          </tr>
+        <% end %>
+    
+      </tbody>
+    </table>
+    </div>
+  <% else %>
+    <div class="portal-empty">No permits found for <%= @permit_type %>.</div>
+  <% end %>
+</div>

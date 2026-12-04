@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Point this clone at .githooks so pre-push runs bin/ci.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+chmod +x bin/ci bin/setup-hooks .githooks/pre-push
+git config core.hooksPath .githooks
+echo "hooksPath=$(git config --get core.hooksPath)"
+echo "pre-push will run bin/ci (SKIP_CI=1 to bypass)."

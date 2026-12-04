@@ -1,0 +1,49 @@
+<div class="portal-index">
+  <div class="permit-type-header portal-heading">
+    <div class="portal-heading-row">
+      <h2>Violation Fees</h2>
+      <%= link_to 'New Violation Fee', new_settings_violation_fee_path, class: 'btn btn-primary' %>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+      <table class="table table-striped portal-table">
+        <thead>
+          <tr>
+            <th>Issue Name</th>
+            <th>First Offense</th>
+            <th>Recurrence</th>
+            <th>Recurrence Fee</th>
+            <th>Max Daily</th>
+            <th>Max Monthly</th>
+            <th>Active</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @violation_fees.each do |fee| %>
+            <tr>
+              <td><%= fee.issue_name %></td>
+              <td><%= number_to_currency(fee.first_offense_fee) %></td>
+              <td><%= fee.recurrence || 'None' %></td>
+              <td><%= fee.recurrence_fee ? number_to_currency(fee.recurrence_fee) : '-' %></td>
+              <td><%= fee.max_daily_fee ? number_to_currency(fee.max_daily_fee) : '-' %></td>
+              <td><%= fee.max_monthly_fee ? number_to_currency(fee.max_monthly_fee) : '-' %></td>
+              <td><%= fee.is_active ? '✓' : '✗' %></td>
+              <td>
+                <%= link_to 'Edit', edit_settings_violation_fee_path(fee), class: 'btn btn-sm btn-secondary' %>
+                <%= link_to 'Delete', settings_violation_fee_path(fee), method: :delete,
+                            data: { confirm: 'Are you sure?' }, class: 'btn btn-sm btn-danger' %>
+              </td>
+            </tr>
+          <% end %>
+          <% if @violation_fees.empty? %>
+            <tr>
+              <td colspan="8" class="text-center text-muted">No violation fees configured.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,159 @@
+
+<% if params[:Parcel]
+
+  @certinspection.Street_Name =  @assessor.STREET_NAME
+  @certinspection.Street_Number = @assessor.STREET_NUMBER
+  @certinspection.Parcel =  @assessor.ACCOUNT_NO
+  @certinspection.Owner   =  @assessor.OWNER_NAME_1
+  @certinspection.City  = city_town
+  @certinspection.State = "MA"
+  @certinspection.Zip = "01960"
+
+  parcel =  @assessor.ACCOUNT_NO
+end
+%>
+
+  <%= f.error_messages %>
+  <% if not @certinspection.Permit
+
+     checkyear
+  
+   @certinspection.Permit = newpermit("ci")
+          
+     end
+  %>
+ 
+
+  <table id="newspaper-a" >
+  <tr>
+   <th > <%= f.label :Date_Issued , "Date Issued", :size => 25 %> </th>
+   <th > <%= f.label :Permit,"Permit", :size => 6 %> </th>
+   <th> <%= f.label :Parcel,"Parcel", :size => 6 %> </th>
+    <th >  <%= f.label :Fee ,"Fee", :size => 8%> </th>
+   <th  colspan="2"> <%= f.label :Date_Expires , "Date Expires", :size =>25%> </th>
+  </tr>
+
+  <tr>
+   <td >  <%= f.text_field :Date_Issued, :size => 35 ,  :disabled => edit%></td>
+   <td > <%= f.text_field :Permit,:size => 6, :disabled => edit %> </td>
+   <td>  <%= f.text_field :Parcel, :size => 6  , :disabled => edit%> </td>
+   <td >  <%= f.text_field :Fee, :size => 8 , :disabled => edit%></td>
+   <td colspan="2">  <%= f.text_field :Date_Expires, :size => 35 ,  :disabled => edit%></td>
+
+
+ 
+  </tr>
+  <tr>                                         
+    <th  > Address  </th>
+    <th> City </th>
+    <th> State </th>
+    <th>Zip</th>
+    <th colspan="2">  <%= f.label :InspectionDtae, "InspectionDate" %> </th>
+  </tr>
+  <tr>
+    <td><%= f.text_field :Street_Number, :size => 3, :disabled => edit %>
+    <%= f.text_field :Street_Name, :size => 15, :disabled => edit %>
+    <%= f.text_field :Unit, :size => 3, :disabled => edit %>
+    </td>
+    <td>  <%= f.text_field :City, :size => 8, :disabled => edit %> </td>
+    <td> <%=f.text_field :State, :size => 8 , :disabled => edit%> </td>
+    <td>   <%=f.text_field :Zip, :size => 8 , :disabled => edit%> </td>
+    <td colspan="2">  <%=f.text_field :Inspection_Date, :size => 35 ,  :disabled => edit%> </td>
+   
+  </tr>
+
+ 
+   <tr>
+     <th  colspan="2">  <%= f.label :Owner, "Owner" %> </th>
+     <th colspan="2"> <%= f.label :Premises  %> </th>
+     <th colspan="2" > <%= f.label :Businesstye, "Business Type"  %> </th>
+   </tr>
+   <tr>
+     <td colspan="2" > <%= f.text_field :Owner , :size => 40 , :disabled => edit%>  </td>
+     <td colspan="2">  <%= f.text_field :Premises,:size => 30,  :disabled => edit %></td>
+     <td colspan="2" >  <%= f.text_field :Description  , :size => 30,:disabled => edit%>  </td>
+  </tr>
+   <tr>
+    
+     <th >  <%= f.label :LiqEntLicense,"Liquor License" %> </th>
+     <th colspan="2">  <%= f.label :Placeofassembly, "Place of Assembly" %> </th>
+   <th >  <%= f.label :Total_Load, "Total Load" %> </th>
+      <th >  <%= f.label :Notify_Month,"Notify Month" %> </th>
+     <th> <%=f.label :Notify_Year,"Notify Year" %> </th>
+   </tr>
+
+   <tr>
+    
+       <td> <%= f.select :LiqEntLicense , [['YES'],['NO']],{:include_blank => true,  :size => 5},{ :disabled => edit}%> </td>
+     <td colspan="2"> <%= f.collection_select :Placeofassembly ,@usegroups, :usegroup, :usegroup,{ :include_blank => true},{:disabled => edit} %> </td>
+     <td  > <%= f.text_field :Total_Load,:size => 10  , :disabled => edit%>  </td>
+     <td > 
+      <%= f.select :Notify_Month, Certinspection::MONTHS.map { |m| [m, m] }, { include_blank: true, size: 5 }, { disabled: edit } %>
+     </td>
+     <td><%= f.text_field :Notify_Year,:size => 6,:disabled => edit%></td>
+
+  
+    </tr>
+   <tr>
+     <th  colspan="6" >  Use Group Clarifications </th>
+   </tr><tr>
+   <th align="center" colspan="2"  >  <%=f.label :STORY1,"Basement" %> </th>
+   <th align="center" colspan="2" >  <%=f.label :STORY2,"1st Floor" %> </th>
+   <th align="center" colspan="2" >  <%=f.label :STORY3,"2nd Floor" %> </th>
+   </tr>
+   <tr>
+    
+   <td align="center" colspan="2">  <%= f.text_field:STORY1,:size =>30 , :disabled => edit%></td>
+   <td align="center" colspan="2" > <%=  f.text_field:STORY2,:size => 30 , :disabled => edit%> </td>
+   <td align="center" colspan="2">  <%= f.text_field:STORY3,:size => 30 , :disabled => edit%></td>
+   </tr>
+   <tr>
+  
+         <th align="center" colspan="2">  <%=f.label :STORY4,"3rd Floor" %> </th>
+           <th align="center"  colspan="2">  <%=f.label :STORY5,"4th Floor" %> </th>
+           <th  align="center" colspan="2">   <%=f.label :STORY6,"Other" %> </th>
+  </tr>
+  <tr>
+
+  <td align="center" colspan="2">  <%= f.text_field:STORY4,:size => 30 , :disabled => edit%></td>
+  <td align="center" colspan="2">  <%= f.text_field:STORY5,:size => 30 , :disabled => edit%> </td>
+  <td align="center" colspan="2">  <%= f.text_field:STORY6,:size => 30, :disabled => edit%></td>
+  </tr>
+
+   
+      <tr>
+        <th colspan="6">Allowable Occupant Load </th>
+      </tr>
+      <tr>
+       <th align="center" colspan="2" >  <%=f.label :STORY7,"Basement" %> </th>
+       <th align="center" colspan="2">  <%=f.label :STORY8,"1st Floor" %> </th>
+       <th align="center" colspan="2">  <%=f.label :STORY9,"2nd Floor" %> </th>
+
+       </tr>
+       <tr>
+        
+        <td align="center" colspan="2">  <%= f.text_area:STORY7,:cols =>24, :rows=>2 , :disabled => edit%></td>
+        <td align="center" colspan="2" > <%=  f.text_area:STORY8,:cols =>24, :rows=>2 , :disabled => edit%> </td>
+        <td align="center" colspan="2" >  <%= f.text_area:STORY9,:cols =>24, :rows=>2 , :disabled => edit%></td>
+      </tr>
+       <tr>
+        
+        <th align="center" colspan="2">  <%=f.label :STORY10,"3rd Floor" %> </th>
+        <th align="center" colspan="2">  <%=f.label :STORY11,"4th Floor" %> </th>
+        <th align="center" colspan="2">     <%=f.label :STORY12,"Other" %> </th>
+       </tr>
+    
+
+       <tr>
+         
+        <td align="center" colspan="2">  <%= f.text_area:STORY10,:cols =>24, :rows=>2 , :disabled => edit%></td>
+        <td align="center" colspan="2">  <%= f.text_area:STORY11,:cols =>24, :rows=>2 , :disabled => edit%> </td>
+        <td align="center" colspan="2">  <%= f.text_area:STORY12,:cols =>24, :rows=>2 , :disabled => edit%></td>
+       </tr>
+       <tr>
+         <th colspan="6" align ="center"> Temp Conditions</th>
+       </tr>
+       <tr>
+          <td align="center" colspan="6">  <%= f.text_area:Temp_Conditions,:cols =>80, :rows=>2 , :disabled => edit%></td>
+       </tr>
+</table>

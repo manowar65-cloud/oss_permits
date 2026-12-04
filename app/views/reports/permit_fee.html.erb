@@ -1,0 +1,9 @@
+<%#
+# To change this template, choose Tools | Templates
+# and open the template in the editor.
+%>
+
+  Permit Fee:
+  <% if @payment%>
+   <%=h number_to_currency(@payment.Fee) %>
+<%end%>

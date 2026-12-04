@@ -1,0 +1,37 @@
+<% content_for :title, "Permit Expired" %>
+
+<p>Hello <%= @user.name %>,</p>
+
+<p>Your <%= @permit_type %> permit has <strong style="color: #e74c3c;">expired</strong>.</p>
+
+<div class="permit-info">
+  <table>
+    <tr>
+      <td>Permit Number:</td>
+      <td><%= @permit_number %></td>
+    </tr>
+    <tr>
+      <td>Permit Type:</td>
+      <td><%= @permit_type %></td>
+    </tr>
+    <% if @expiration_date %>
+    <tr>
+      <td>Expiration Date:</td>
+      <td><%= @expiration_date.strftime("%B %d, %Y") %></td>
+    </tr>
+    <% end %>
+  </table>
+</div>
+
+<div class="alert alert-danger">
+  <strong>Important:</strong>
+  <p>You may no longer perform work under this permit as it has expired.</p>
+</div>
+
+<p>If you need to continue work on this project, you will need to apply for a new permit or request an extension.</p>
+
+<p>Please contact the Permits Department for information on how to proceed.</p>
+
+<p style="margin-top: 30px;">
+  <em>This is an automated notification. Please do not reply to this email.</em>
+</p>

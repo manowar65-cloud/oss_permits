@@ -1,0 +1,149 @@
+<div class="payment-page portal-page">
+  <div class="page-header">
+    <h1>Make Payment</h1>
+    <%= link_to 'Back to Permit', permit_path(@permit, Permit_Type: @payment.paymentable_type), class: 'btn btn-secondary' %>
+  </div>
+
+  <div class="payment-container">
+    <div class="permit-summary card">
+      <h3>Permit Information</h3>
+      <table class="table">
+        <tr>
+          <td><strong>Permit Number:</strong></td>
+          <td><%= @permit.try(:Permit) || @permit.try(:permit_number) %></td>
+        </tr>
+        <tr>
+          <td><strong>Permit Type:</strong></td>
+          <td><%= @payment.paymentable_type %></td>
+        </tr>
+        <tr>
+          <td><strong>Address:</strong></td>
+          <td><%= "#{@permit.try(:Street_Number)} #{@permit.try(:Street_Name)}".strip.presence || @permit.try(:Address) %></td>
+        </tr>
+        <tr>
+          <td><strong>Amount Due:</strong></td>
+          <td class="amount-due"><%= number_to_currency(@payment.amount) %></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="payment-form card">
+      <h3>Payment Details</h3>
+
+      <% if @stripe_intent.present? && StripePaymentService.mock? && @payment.persisted? %>
+        <div class="stripe-payment-form">
+          <div class="alert alert-info">
+            <strong>stripe-mock</strong> — no Stripe account, no real charge.
+            For a real Stripe card form (still free), add <code>pk_test_</code> / <code>sk_test_</code>
+            keys to <code>.env</code> and comment out <code>STRIPE_MOCK_URL</code>.
+          </div>
+          <p>This confirms the PaymentIntent on the local mock server.</p>
+          <%= button_to "Pay #{number_to_currency(@payment.amount)} (test)",
+                        confirm_mock_payment_path(@payment),
+                        method: :post,
+                        class: "btn btn-primary",
+                        data: { turbo: false } %>
+        </div>
+      <% elsif @stripe_intent.present? %>
+        <div class="stripe-payment-form">
+          <% if StripePaymentService.test_keys? %>
+            <div class="alert alert-info">
+              <strong>Stripe test mode (free — no real charges).</strong>
+              Use card <code>4242 4242 4242 4242</code>, any future expiry, any CVC, any ZIP.
+            </div>
+          <% end %>
+          <p>Enter your payment details below:</p>
+          <%= javascript_include_tag "https://js.stripe.com/v3/" %>
+          <div id="payment-form"
+               data-stripe-pk="<%= StripePaymentService.get_publishable_key %>"
+               data-client-secret="<%= @stripe_intent.client_secret %>"
+               data-return-url="<%= payment_url(@payment, only_path: false) %>">
+            <div id="payment-element"></div>
+            <div id="payment-message" class="message" role="alert"></div>
+            <div class="form-actions">
+              <button type="button" id="pay-button" class="btn btn-primary">Pay Now</button>
+              <%= link_to "Cancel", permit_path(@permit, Permit_Type: @payment.paymentable_type), class: "btn btn-secondary" %>
+            </div>
+          </div>
+        </div>
+      <% else %>
+        <div class="alert alert-warning">
+          <p>Online payment could not start.</p>
+          <% if flash[:alert].present? %>
+            <p><%= flash[:alert] %></p>
+          <% end %>
+          <p>
+            Stripe test keys must be in <code>.env</code> as <code>STRIPE_PUBLISHABLE_KEY</code>
+            and <code>STRIPE_SECRET_KEY</code> (values starting <code>pk_test_</code> / <code>sk_test_</code>).
+            Comment out <code>STRIPE_MOCK_URL</code> and restart Rails.
+          </p>
+        </div>
+      <% end %>
+
+      <% unless @stripe_intent.present? %>
+        <%= form_with model: @payment, local: true, html: { "data-turbo" => false } do |f| %>
+          <%= f.hidden_field :paymentable_type %>
+          <%= f.hidden_field :paymentable_id %>
+          <%= f.hidden_field :amount %>
+          <%= f.hidden_field :payment_method %>
+          <div class="form-actions">
+            <%= f.submit "Submit Payment Request", class: "btn btn-primary", disabled: true %>
+            <%= link_to "Cancel", permit_path(@permit, Permit_Type: @payment.paymentable_type), class: "btn btn-secondary" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<style>
+.payment-page {
+  padding: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.payment-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .payment-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+.permit-summary .amount-due {
+  font-size: 24px;
+  font-weight: bold;
+  color: #e74c3c;
+}
+
+#payment-element {
+  margin: 20px 0;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.message {
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 4px;
+}
+
+.message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+</style>

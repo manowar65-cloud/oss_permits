@@ -1,0 +1,45 @@
+name: Ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: permits_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      CI: "1"
+      # CI-only values. Never used outside the runner.
+      DATABASE_USERNAME: root
+      DATABASE_PASSWORD: root
+      SECRET_KEY_BASE: ci-only-key-base-not-used-outside-ci-0123456789abcdef
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Schema
+        run: bin/rails db:schema:load
+
+      - name: Production-bar suite
+        run: bin/ci

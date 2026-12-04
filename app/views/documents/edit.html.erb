@@ -1,0 +1,18 @@
+<% if can?(:edit, @document) %>
+  <div class="portal-page portal-form">
+    <div class="page-type-header portal-heading">
+      <h2>Edit Document</h2>
+      <p><%= @document.DocType.present? ? @document.DocType : "Document" %> - <%= @document.Parcel %></p>
+    </div>
+
+    <%= form_with model: @document, local: true, multipart: true, id: "document_edit" do |f| %>
+      <%= render :partial => 'form', :locals => {:f => f, :edit => false} %>
+    <% end %>
+  </div>
+<% else %>
+  <div class="unauthorized-message">
+    <h2>Access Denied</h2>
+    <p>You are not authorized to edit this document.</p>
+    <p>If this is in error, please contact the system administrator.</p>
+  </div>
+<% end %>

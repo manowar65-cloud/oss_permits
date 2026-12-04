@@ -1,0 +1,43 @@
+<% return if licensee.blank? %>
+<tr>
+  <td><%= licensee.LicenseClass %></td>
+  <td><%= licensee.LicenseNumber %></td>
+  <td>
+    <%= licensee.Name %>
+    <% if licensee.Flag %>
+      <div class="flag">Flagged: <%= licensee.Problem %></div>
+    <% end %>
+    <% if licensee.try(:BusinessLicenseNumber).present? %>
+      <div class="portal-permit-desc"><%= licensee.BusinessLicenseClass %> <%= licensee.BusinessLicenseNumber %></div>
+    <% end %>
+  </td>
+  <td><%= licensee.Firm %></td>
+  <td><%= licensee.Phone %></td>
+  <td><%= [licensee.City, licensee.State].compact.reject(&:blank?).join(", ") %></td>
+  <td>
+    <%= licensee.Expiration_Date %>
+    <% if licensee.Expiration_Date && licensee.Expiration_Date < Date.today %>
+      <div class="flag">Expired</div>
+    <% end %>
+  </td>
+  <% if @select_for_permit.present? %>
+    <td>
+      <button type="button"
+              class="btn btn-primary js-select-contractor"
+              data-slot="<%= @select_for_permit %>"
+              data-class="<%= licensee.LicenseClass %>"
+              data-number="<%= licensee.LicenseNumber %>"
+              data-business-class="<%= licensee.try(:BusinessLicenseClass) %>"
+              data-business-number="<%= licensee.try(:BusinessLicenseNumber) %>">Select</button>
+    </td>
+  <% end %>
+  <td class="portal-row-actions">
+    <%= link_to "View", licensee, class: "btn btn-sm btn-outline-info contractor_popup", data: { turbo: false } %>
+    <% if can?(:edit, Contractor) || can?(:manage, Contractor) %>
+      <%= link_to "Edit", edit_contractor_path(licensee), class: "btn btn-sm btn-outline-warning contractor_popup", data: { turbo: false } %>
+    <% end %>
+    <% if can?(:delete, Contractor) %>
+      <%= link_to "Delete", licensee, method: :delete, data: { confirm: "Delete this contractor?", turbo: false }, class: "btn btn-sm btn-outline-danger" %>
+    <% end %>
+  </td>
+</tr>

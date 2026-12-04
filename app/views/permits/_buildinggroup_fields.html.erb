@@ -1,0 +1,14 @@
+
+  <tr class="fields">
+
+   <td>  <%= f.collection_select :usegroup_id, @usegroups,:id,:usegroup, {:prompt => "Select Use Group" , :include_blank => true}, {:disabled => @disable} %></td>
+
+   <td>  <%= f.select :location, [['Sub Basement'], ['Basement'], ['1st Floor'], ['2nd Floor'], ['3rd Floor'], ['4th Floor'], ['5th Floor'], ['6th Floor'], ['7th Floor'], ['8th Floor']], {},{:disabled => @disable} %></td>
+
+   <td>  <%= f.text_field :load, {:size=>6,:disabled => @disable, :class=>"text"} %></td>
+   <%if @disable == false%>
+     <td> <%= link_to_remove_fields "X", f %></td>
+   <%end%>
+  </tr>
+
+  

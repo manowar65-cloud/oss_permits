@@ -1,0 +1,31 @@
+<% return if licensee.blank? %>
+<% edit ||= false %>
+<tr>
+  <td><%= licensee.Name %></td>
+  <td><%= licensee.Firm %></td>
+  <td><%= licensee.Address %> <%= licensee.City %> <%= licensee.State %> <%= licensee.Zip %></td>
+  <td><%= licensee.Phone %></td>
+  <td><%= licensee.Type %></td>
+  <td><%= licensee.Certificate %></td>
+  <td><%= licensee.Expiration_Date %></td>
+  <td><%= licensee.Email %></td>
+  <td><%= licensee.Security_License %></td>
+             <% if !(current_contractor && edit) %>
+            <td>
+              <div id="nav">
+                <%= link_to image_tag("show.png"), licensee, class: 'contractor_popup' %>
+              </div>
+            </td>
+             <!-- Edit and Delete buttons removed - use Contractor Index for management -->
+            <% end %>
+</tr>
+<% if licensee.Flag %>
+  <tr>
+    <th colspan="9" class="flag">This contractor has been red flagged please read the following: <%= licensee.Problem %></th>
+  </tr>
+<% end %>
+<% if licensee.Expiration_Date && licensee.Expiration_Date < Date.today %>
+  <tr>
+    <th colspan="9" class="flag">Your license has expired please provide new date to inspector.</th>
+  </tr>
+<% end %>

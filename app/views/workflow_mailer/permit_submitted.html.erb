@@ -1,0 +1,36 @@
+<% content_for :title, "New Permit Submitted" %>
+
+<p>Hello,</p>
+
+<p>A new <%= @permit_type %> permit has been submitted and requires your review.</p>
+
+<div class="permit-info">
+  <table>
+    <tr>
+      <td>Permit Number:</td>
+      <td><%= @permit_number %></td>
+    </tr>
+    <tr>
+      <td>Permit Type:</td>
+      <td><%= @permit_type %></td>
+    </tr>
+    <tr>
+      <td>Applicant:</td>
+      <td><%= @applicant %></td>
+    </tr>
+    <tr>
+      <td>Address:</td>
+      <td><%= @address %></td>
+    </tr>
+    <tr>
+      <td>Submitted:</td>
+      <td><%= Time.current.strftime("%B %d, %Y at %I:%M %p") %></td>
+    </tr>
+  </table>
+</div>
+
+<p>Please log in to the Permits Management System to review this application.</p>
+
+<p style="margin-top: 30px;">
+  <em>This is an automated notification. Please do not reply to this email.</em>
+</p>

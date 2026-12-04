@@ -1,0 +1,66 @@
+<div class="portal-index">
+  <div class="permit-type-header portal-heading">
+    <h2>Document Templates</h2>
+    <p>
+      Document templates and form types
+      <% if @pagy %>
+        <span>(<%= @pagy.count %> templates)</span>
+      <% elsif @doctypes && @doctypes.respond_to?(:count) %>
+        <span>(<%= @doctypes.count %> templates)</span>
+      <% end %>
+    </p>
+  </div>
+
+  <%= form_tag doctypes_path, method: 'get' do %>
+    <%= render partial: 'layouts/search', locals: { mytable: @doctypes } %>
+  <% end %>
+
+  <% if @doctypes.present? %>
+    <div class="table-wrap">
+      <table id="gradient-style" class="portal-table" summary="Doctype List">
+        <thead>
+          <tr>
+            <th colspan="5">
+              <div class="modern-pagination">
+                <%== pagy_nav(@pagy) if @pagy && @pagy.pages > 1 %>
+              </div>
+            </th>
+          </tr>
+          <tr class="portal-thead">
+            <th id="nav"></th>
+            <th id="nav"></th>
+            <th id="nav"></th>
+            <th>Document</th>
+            <th scope="col">Body</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @doctypes.each do |doctype| %>
+            <tr>
+              <td id="nav"><%= link_to image_tag("show.png"), doctype, class: 'doc-type_popup' %></td>
+              <td id="nav">
+                <%= link_to_if can?(:edit, doctype), image_tag("edit.png"), edit_doctype_path(doctype), class: 'doc-type_popup' do %>
+                <% end %>
+              </td>
+              <td id="nav">
+                <% if can?(:delete, doctype) %>
+                  <%= link_to image_tag("delete.png"), doctype, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+                <% end %>
+              </td>
+              <td><%= h doctype.Document %></td>
+              <td><%= h doctype.Body %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="table-wrap">
+      <table id="gradient-style" class="portal-table">
+        <tbody>
+          <tr><td class="portal-empty">No doctypes found.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

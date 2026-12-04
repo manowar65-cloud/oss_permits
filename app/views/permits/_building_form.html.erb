@@ -1,0 +1,597 @@
+<% identity_locked = edit || local_assigns.fetch(:puller_locked, false) %>
+<%= f.error_messages if f %>
+<%= javascript_include_tag "permits_building_form" %>
+	
+ <table id="newspaper-a">
+<tr>
+<td>
+ 	 &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp THE COMMONWEALTH OF MASSACHUSETTS
+
+ 	<br> &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp State Board of Building Regulations and Standards
+ 	<br>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp	Massachusetts State Building Code 780 CMR</td>
+      <%if can?(:manage, Building) and edit == false
+
+         	 disabled = false
+
+             else
+         disabled = true
+        end
+      %>
+
+     <td>Approved?  <%= f.check_box(:Approval, {:disabled => disabled})%>
+
+
+       Temp Co:  <%= f.check_box(:Temp_Co, {:disabled => true})%>
+      Final Co:   <%= f.check_box(:Final_Co , {:disabled => true})%>  </td>
+
+ 	 </tr>
+	<tr>
+	<td colspan="2" align="center">	APPLICATION TO CONSTRUCT, REPAIR, RENOVATE CHANGE THE USE OR OCCUPANCY OF, OR DEMOLISH ANY BUILDING</td>
+
+	 </tr>
+
+	<tr>
+	<th colspan="2" align="center">	This Section For Official Use Only</th>
+
+	 </tr>
+<tr>
+	<td  align="left">	Building Permit Number: <%= f.text_field :Permit,:size => 10,:disabled => edit, :class=>"text"%></td>
+        <td  align="center">	Date Applied: <%= f.text_field :Entry_Date,:size => 12,:disabled => edit, :class=>"text"%></td>
+	</tr>
+
+
+	</table>
+<table id="newspaper-a" >
+  <th > SECTION 1 - SITE INFORMATION </th>
+</table>
+
+  <table id="newspaper-a" >
+
+  <tr>
+    <th  > Address </th>
+    <th  > Street Number </th>
+    <th  > Space/Lot </th>
+    <th></th>
+   <th >   Parcel </th>
+
+  </tr>
+  <tr >
+     <td>  <%= f.text_field :Street_Name, :size => 20 , :disabled => edit, :class=>"text"%> </td>
+    <td>  <%= f.text_field :Street_Number, :size => 6, :disabled => edit , :class=>"text"%> </td>
+    <td>  <%= f.text_field :Unit, :size => 6 , :disabled => edit , :class=>"text"%> </td>
+    <td>  Accepted Street_Name: <%= f.check_box(:Final_Co , {:disabled => edit})%> </td>
+    <td > <%= f.text_field :Parcel, :size => 8 , :disabled => edit , :class=>"text"%>  </td>
+
+  </tr>
+
+  </table>
+
+
+<table  id="newspaper-a">
+  
+    <tr>
+         <th>   Zoning </th>
+         <th>   Use Group </th>
+         <th>   Proposed Use </th>
+         <th> Property Dimensions Area</th>
+         <th> Frontage </th>
+    </tr> <tr>
+
+   <td > <%= f.text_field :Zoning ,:size => 10 , :disabled => edit , :class=>"text"%> </td>
+   <td > <%= f.collection_select :Use_Group ,@usegroups, :usegroup, :usegroup,{ :include_blank => true},{:class => "js-building-fee", :disabled => edit} %></td>
+    
+
+
+
+    <td ><%= f.collection_select :Building_Type ,@constructiontypes, :Name, :Name, {:include_blank => true} , {:disabled => edit}%></td>
+    <td> <%= f.text_field :Lot_Area ,:size => 10 , :disabled => edit , :class=>"text"%> </td>
+    <td > <%= f.text_field :Frontage ,:size => 10 , :disabled => edit , :class=>"text"%> </td>
+  
+    </tr>
+</table>
+<table id="newspaper-a">
+
+      <tr>
+         <th colspan="2" align="center">  Front Yard Setbacks </th>
+
+
+         <th colspan="2" align="center">  Side Yard Setbacks </th>
+
+         <th colspan="2" align="center">  Rear Yard Setbacks</th>
+    </tr>
+
+        <tr>
+         <td align="center">   Required </td>
+         <td align="center">   Provided </td>
+         <td align="center">   Required </td>
+         <td align="center">   Provided </td>
+         <td align="center">   Required </td>
+         <td align="center">   Provided </td>
+    </tr> <tr>
+
+    <td  align="center"> <%= f.text_field :Front_Yard_Setback_Required ,:size => 10 , :disabled => edit , :class=>"text"%> </td>
+   
+    <td  align="center"> <%= f.text_field :Front_Yard_Setback_Provided ,:size => 10 , :disabled => edit , :class=>"text"%> </td>
+    <td  align="center"> <%= f.text_field :Side_Yard_Setback_Required ,:size => 10 , :disabled => edit , :class=>"text"%> </td>
+    <td  align="center"> <%= f.text_field :Side_Yard_Setback_Provided ,:size => 10 , :disabled => edit, :class=>"text"%> </td>
+
+    <td  align="center"> <%= f.text_field :Rear_Yard_Setback_Required ,:size => 10 , :disabled => edit, :class=>"text"%> </td>
+    <td  align="center"> <%= f.text_field :Rear_Yard_Setback_Provided, :size=> 10 , :disabled => edit, :class=>"text"%> </td>
+    </tr>
+ </table>
+<table id="newspaper-a" >
+
+    <tr>
+         <th align="center">   Water Supply </th>
+         <th align="center" >   Flood Zone Information </th>
+         <th align="center">   Outside Flood Zone?</th>
+         <th align="center">   Sewage Disposal System </th>
+    </tr>
+    <tr>
+         <td  align="center"> <%=  f.select :Water_Supply, [['Municipal'], ['Private']],{:include_blank => true} ,{:disabled => edit} %></td>
+          <td  align="center"> <%= f.text_field :Flood_Zone ,:size => 10 , :disabled => edit, :class=>"text"%> </td>
+          <td align="center" >  <%= f.check_box(:Outside_Flood_Zone, {:disabled => edit})%></td>
+         <td  align="center"> <%=  f.select :Sewage_Disposal_System, [['Municipal'], ['On Site']], {:include_blank => true},{:disabled => edit} %></td>
+    </tr>
+
+</table>
+
+  <table id="newspaper-a">
+     <tr>  &nbsp</tr>
+   </table>
+
+<%= hidden_field_tag( 'building_multiplier', @setting.BuildingCMultiplier )%>
+<%= hidden_field_tag( 'building_c_minimum', @setting.BuildingCMinimum )%>
+<%= hidden_field_tag( 'building_r_minimum', @setting.BuildingRMinimum )%>
+<%= hidden_field_tag( 'fire_multiplier', @setting.FireMultiplier )%>
+<%= hidden_field_tag( 'fire_c_minimum', @setting.FireCMinimum )%>
+<%= hidden_field_tag( 'fire_r_minimum', @setting.FireRMinimum )%>
+<table id="newspaper-a">
+
+  <tr>
+         <th  colspan="7" class="header">   SECTION 2 - PROPERTY OWNERSHIP/TENANT/AUTHORIZED AGENT </th>
+  </tr>
+      <tr>
+        <th align="center">    Name </th>
+        <th align="center">    Phone </th>
+        <th align="center">    Street No. </th>
+        <th align="center">    Street </th>
+        
+         <th align="center">   City</th>
+         <th align="center">   State </th>
+         <th align="center">   Zip </th>
+    </tr>
+    <tr>
+       <td  align="center"> <%= f.text_field :Owner ,:size => 20 , :disabled => identity_locked, :class=>"text"%> </td>
+    <td  align="center"> <%= f.text_field :Owner_Phone ,:size => 14 , :disabled => identity_locked, :class=>"text"%> </td>
+    <td  align="center"> <%= f.text_field :Owner_Street_Number ,:size => 4 , :disabled => edit, :class=>"text"%> </td>
+    <td  align="center"> <%= f.text_field :Owner_Street ,:size => 18 , :disabled => edit, :class=>"text"%> </td>
+  
+    <td  align="center"> <%= f.text_field :Owner_City ,:size => 12 , :disabled => edit, :class=>"text"%> </td>
+    <td  align="center"> <%= f.text_field :Owner_State ,:size => 6 , :disabled => edit, :class=>"text"%> </td>
+
+    <td  align="center"> <%= f.text_field :Owner_Zip ,:size => 8 , :disabled => edit, :class=>"text"%> </td>
+  
+    </tr>
+ </table>
+
+<table id="newspaper-a">
+
+  <tr>
+         <td align="center" colspan="7">   Authorized Agent </td>
+  </tr>
+     <tr>
+         <th align="center">    Name </th>
+         <th align="center">    Phone </th>
+         <th align="center">    Street No. </th>
+         <th align="center">    Street </th>
+         <th align="center">    City</th>
+         <th align="center">    State </th>
+         <th align="center">    Zip </th>
+    </tr>
+    <tr>
+    <td  align="center"> <%= f.text_field :Agent ,:size => 20 , :disabled => edit, :class=>"text"%> </td>
+    <td  align="center"> <%= f.text_field :Agent_Phone ,:size => 14 , :disabled => edit, :class=>"text"%> </td>
+    <td  align="center"> <%= f.text_field :Agent_Street_Number ,:size => 4 , :disabled => edit, :class=>"text"%> </td>
+    <td  align="center"> <%= f.text_field :Agent_Street ,:size => 18 , :disabled => edit, :class=>"text"%> </td>
+  
+    <td  align="center"> <%= f.text_field :Agent_City ,:size => 12 , :disabled => edit, :class=>"text"%> </td>
+    <td  align="center"> <%= f.text_field :Agent_State ,:size => 6 , :disabled => edit, :class=>"text"%> </td>
+
+    <td  align="center"> <%= f.text_field :Agent_Zip ,:size => 8 , :disabled => edit, :class=>"text"%> </td>
+  
+    </tr>
+ </table>
+  <table id="newspaper-a">
+     <tr>  &nbsp</tr>
+   </table>
+ <% unless identity_locked %>
+ <div id="nav">
+<table id="gradient-style" >
+  <tr>
+       <th colspan="1" ALIGN ="center" > <%= link_to('Add New Licensee', {:controller => 'contractors', :action => 'new'},{ :class => 'contractor_popup', data: { turbo: false }}) %></th>
+       <th colspan="1" ALIGN ="center" > <%= link_to('Search Licensee', contractors_path(select: 'building'), class: 'contractor_popup', data: { turbo: false }) %></th>
+
+      </tr>
+     </table>
+</div>
+<% end %>
+
+<%# Construction Supervisor License info%>
+
+   <table id="newspaper-a">
+   <tr>
+     <th> SECTION 3 - CONSTRUCTION SERVICES FOR PROJECTS LESS THAN 35,000 CUBIC FEET OF ENCLOSED SPACE</th>
+   </tr><tr>
+     <td  style = "color:brown">&nbsp&nbsp&nbsp&nbsp&nbsp  Construction Supervisor
+     <%= f.select :License_Class, Licenseclass.options_for(trade: "Building", current: "CS").select { |_, code| code.to_s.upcase == "CS" }.presence || [["CS — Construction Supervisor", "CS"]], { include_blank: "Select class", selected: Licenseclass.selected_code(f.object.License_Class.presence || (f.object.Contractor_License.present? ? "CS" : nil)) }, { disabled: identity_locked } %>
+     <%= f.text_field  :Contractor_License,:size => 10  , :disabled => identity_locked, :class=>"text"%></td>
+   
+     </tr>
+   </table>
+   <div class="contractor_update">
+   <% if @contractor %>
+   <%= render :partial => 'contractors/license1',:locals => {:licensee => @contractor, :edit => edit} %>
+   <%end%>
+   </div>
+<%# HIC License info%>
+
+ <table id="newspaper-a">
+   <tr>
+     <td  style = "color:brown" >&nbsp&nbsp&nbsp&nbsp HIC  &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
+     <%= f.text_field  :HIC,:size => 10  , :disabled => identity_locked,:class=>"text"%>  </td>
+     </tr>
+ </table>
+<table id="newspaper-a" class="hic_update">
+ <% if @hic %>
+   
+
+   <%= render :partial => 'contractors/license1',:locals => {:licensee => @hic, :edit => edit}  %>
+
+  <%end%>
+  </table>
+
+<table id="newspaper-a" >
+  <tr>
+    <th>  SECTION 4 - WORKERS’ COMPENSATION INSURANCE AFFIDAVIT (M.G.L. c. 152
+§ 25C (6) )</th>
+  </tr> <tr>
+    <td>Workers Compensation Insurance affidavit must be completed and submitted with this application. Failure to provide this affidavit will result in the denial of the issuance of the building permit.
+      </td></tr>
+     </table>
+
+
+<%# Architect License info%>
+
+<table id="newspaper-a">
+     <tr>
+       <th colspan="3">   SECTION 5 - PROFESSIONAL DESIGN AND CONSTRUCTION SERVICES FOR BUILDINGS AND STRUCTURES
+SUBJECT TO CONSTRUCTION CONTROL PURSUANT TO 780 CMR 116 (CONTAINING MORE THAN 35,000 C.F. OF
+ENCLOSED SPACE)</th></tr> <tr>
+     <td style = "color:brown">5.1 Architect &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp
+      <%= f.text_field :Architect_License,:size => 10 , :disabled => identity_locked , :class=>"text"%> </td>
+     <td align="center">  Not Applicable </td>
+     <td align="center" >  <%= f.check_box(:Architect_Not_Applicable, {:disabled => edit})%></td>
+   </tr>
+</table>
+
+ <table id="newspaper-a" class="architect_update">
+  <% if @architect %>
+ 
+
+   <%= render :partial => 'contractors/license1',:locals => {:licensee =>  @architect, :edit => edit} %>
+
+  <%end%>
+  </table>
+
+<%# Engineering License info%>
+
+ <table id="newspaper-a">
+
+   <tr>
+     <td style = "color:brown">5.2 Engineer &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp</td>
+     <td ><%= f.text_field  :Engineer_One,:size => 10  , :disabled => edit, :class=>"text"%>  </td>
+     <td align="center" >  Area of Responsibility</td>
+     <td align="center"><%= f.text_field  :Engineer_One_Resposibility,:size => 37   , :disabled => edit, :class=>"text"%>  </td>
+   </tr>
+ </table>
+  <table id="newspaper-a" class="engineer_one_update">
+  <% if @engineer_one %>
+     <%= render :partial => 'contractors/license1',:locals => {:licensee =>  @engineer_one, :edit => edit} %>
+  <%end%>
+  </table>
+ <table id="newspaper-a">
+   <tr>
+     <td style = "color:brown">&nbsp&nbsp&nbsp&nbsp&nbsp Engineer &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp </td>
+     <td > <%= f.text_field  :Engineer_Two,:size => 10  , :disabled => edit, :class=>"text"%>  </td>
+     <td align="center" >  Area of Responsibility</td>
+     <td align="center"><%= f.text_field  :Engineer_Two_Resposibility,:size => 37   , :disabled => edit, :class=>"text"%> </td>
+   </tr>
+</table>
+  <table id="newspaper-a" class="engineer_two_update">
+  <% if @engineer_two %>
+ 
+     <%= render :partial => 'contractors/license1',:locals => {:licensee =>  @engineer_two, :edit => edit} %>
+  <%end%>
+  </table>
+<table id="newspaper-a">
+   <tr>
+     <td style = "color:brown">&nbsp&nbsp&nbsp&nbsp&nbsp Engineer &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp</td>
+     <td ><%= f.text_field  :Engineer_Three,:size => 10  , :disabled => edit, :class=>"text"%> </td>
+     <td align="center" >  Area of Responsibility</td>
+     <td align="center"><%= f.text_field  :Engineer_Three_Resposibility,:size => 37   , :disabled => edit, :class=>"text"%>  </td>
+   </tr>
+ </table>
+  <table id="newspaper-a" class="engineer_three_update">
+  <% if @engineer_three %>
+    
+     <%= render :partial => 'contractors/license1',:locals => {:licensee =>  @engineer_three, :edit => edit}%>
+  <%end%>
+  </table>
+<table id="newspaper-a">
+   <tr>
+     <td style = "color:brown">&nbsp&nbsp&nbsp&nbsp&nbsp Engineer &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp </td>
+     <td ><%= f.text_field  :Engineer_Four,:size => 10  , :disabled => edit, :class=>"text"%>  </td>
+     <td align="center" >  Area of Responsibility</td>
+     <td align="center"><%= f.text_field  :Engineer_Four_Resposibility,:size => 37   , :disabled => edit, :class=>"text"%> </td>
+   </tr>
+  </table>
+  <table id="newspaper-a" class="engineer_four_update">
+  <% if @engineer_four %>
+ 
+     <%= render :partial => 'contractors/license1',:locals => {:licensee =>  @engineer_four, :edit => edit}%>
+  <%end%>
+  </table>
+  <table id="newspaper-a">
+
+   <tr>
+     <td style = "color:brown">&nbsp&nbsp&nbsp&nbsp&nbsp Engineer &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp </td>
+     <td ><%= f.text_field  :Engineer_Five,:size => 10  , :disabled => edit, :class=>"text"%>  </td>
+     <td align="center" >  Area of Responsibility</td>
+     <td align="center"><%= f.text_field  :Engineer_Five_Resposibility,:size => 37   , :disabled => edit, :class=>"text"%>  </td>
+   </tr>
+  </table>
+  <table id="newspaper-a" class="engineer_five_update">
+  <% if @engineer_five %>
+  
+     <%= render :partial => 'contractors/license1',:locals => {:licensee =>  @engineer_five, :edit => edit}%>
+  <%end%>
+  </table>
+  <table id="newspaper-a">
+   <tr>
+     <td style = "color:brown">&nbsp&nbsp&nbsp&nbsp&nbsp Engineer &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp </td>
+     <td ><%= f.text_field  :Engineer_Six,:size => 10  , :disabled => edit, :class=>"text"%>  </td>
+     <td align="center" >  Area of Responsibility</td>
+     <td align="center"><%= f.text_field  :Engineer_Six_Resposibility,:size => 37  , :disabled => edit, :class=>"text"%>  </td>
+   </tr>
+   </table>
+
+  <table id="newspaper-a" class="engineer_six_update">
+  <% if @engineer_six %>
+  
+     <%= render :partial => 'contractors/license1',:locals => {:licensee =>  @engineer_six, :edit => edit} %>
+  <%end%>
+  </table>
+<%# General Contractor License info%>
+
+<table id="newspaper-a">
+    <tr>
+     <td style = "color:brown">5.3 General Contractor &nbsp&nbsp
+     <%= f.text_field  :General_Contractor,:size => 10  , :disabled => edit, :class=>"text"%>  </td>
+     <td align="center">  Not Applicable </td>
+     <td align="center" >  <%= f.check_box(:General_Contractor_Not_Applicable, {:disabled => edit})%></td>
+    </tr>
+ </table>
+
+  <table id="newspaper-a" class="general_update">
+  <% if @general %>
+  
+     <%= render :partial => 'contractors/license1',:locals => {:licensee => @general, :edit => edit} %>
+  <%end%>
+ </table>
+
+
+
+  <table id="newspaper-a">
+     <tr>  &nbsp</tr>
+   </table>
+
+<table id="newspaper-a">
+    <tr>
+
+     <th  align="center">Section 6 - Description of proposed work. </th>
+
+   </tr>
+    <tr>
+    <th   rowspan ="2" align="center" >  <%= f.text_area :Description, :cols => 80, :rows => 4  , :disabled => edit, :class=>"text" %></th>
+   </tr>
+      </table>
+
+<table id="newspaper-a">
+
+   <tr>
+   <th>   Construction Type </th>
+   <th>   Permit Type </th>
+   </tr>
+   <tr>
+   <td  >   <%= f.collection_select :Construction_Type ,@constructiontypes, :Name, :Name, {:include_blank => true}, {:disabled => edit}%></td>
+
+  <td > <%= f.collection_select :Permit_Type ,@permittypes, :Name, :Name, {:include_blank => true} ,{ :disabled => edit}%></td>
+
+  </tr>
+ </table>
+
+
+<table id="newspaper-a">
+      <tr>  <th>Section 7 - Use Group</th> <th> Location</th><th> Load</th>
+     <%if @disable == false%>
+        <th></th>
+     <%end%>
+      </tr>
+
+<%= f.fields_for :buildinggroups do |builder| %>
+  <%= render 'buildinggroup_fields', f: builder, disable: @disable %>
+<% end %>
+
+  <%if @disable == false%>
+    </table>
+    <table id="newspaper-a">
+       <td>
+          <p ><%=link_to_add_fields "Add Use Group", f, :buildinggroups%></p>
+  <%end%>
+       </td>
+    </table>
+
+
+
+<table id="newspaper-a">
+      <tr>
+      <th align="center" colspan="4">Complete this section if existing building undergoing renovations and/or change in use. </th>
+      </tr>
+
+  <tr>
+     <td> Existing Use Group </td>
+
+     <td align="center">  <%= f.collection_select :Existing_Use_Group ,@usegroups, :usegroup, :usegroup,{ :include_blank => true},{:disabled => edit} %></td>
+
+     <td> Proposed Use Group </td>
+
+     <td align="center">  <%= f.collection_select :Proposed_Use_Group ,@usegroups, :usegroup, :usegroup,{ :include_blank => true},{:disabled => edit} %></td>
+  </tr>
+   <tr>
+
+    <td> Existing Hazard Index (780 CMR 34)  </td>
+
+    <td align="center">  <%= f.select :Existing_Hazard_Index ,[['1'], ['2'], ['3'], ['4'], ['5'], ['6'], ['7'], ['8']],{:include_blank => true},{:disabled => edit} %></td>
+
+
+    <td> Proposed Hazard Index  </td>
+
+    <td align="center">  <%= f.select :Proposed_Hazard_Index ,[['1'], ['2'], ['3'], ['4'], ['5'], ['6'], ['7'], ['8']],{ :include_blank => true},{:disabled => edit} %></td>
+
+
+  </tr>
+ </table>
+
+<table id="newspaper-a">
+      <tr>
+    
+      <th>BUILDING AREA - Section 8</th>
+      <th align="center"> Existing </th>
+      <th align="center"> Proposed </th>
+      </tr>
+
+   <tr>
+     <th> Stories </th>
+     <td align="center" > <%=  f.text_field:Existing_Stories,:size => 10 , :disabled => edit, :class=>"text"%> </td>
+     <td align="center">  <%= f.text_field:Proposed_Stories,:size => 10 , :disabled => edit, :class=>"text"%></td>
+  </tr>
+   <tr>
+     <th> Floor Area </th>
+        <td align="center" > <%=  f.text_field:Existing_Floor_Area,:size => 10 , :disabled => edit, :class=>"text"%> </td>
+        <td align="center">  <%= f.text_field:Proposed_Floor_Area,:size => 10 , :disabled => edit, :class=>"text"%> </td>
+   </tr>
+       <tr>
+     
+    <th> Total Area  </th>
+       <td align="center">  <%= f.text_field:Existing_Total_Area,:size => 10 , :disabled => edit, :class=>"text"%> </td>
+       <td align="center">  <%= f.text_field:Proposed_Total_Area,:size => 10 , :disabled => edit, :class=>"text"%> </td>
+     </tr>
+    <tr>  
+        <th> Total Height  </th>
+      
+       <td align="center" > <%=  f.text_field:Existing_Total_Height,:size => 10 , :disabled => edit, :class=>"text"%> </td>
+       <td align="center">  <%= f.text_field:Proposed_Total_Height,:size => 10 , :disabled => edit, :class=>"text"%> </td>
+
+  </tr>
+ 
+  <tr>
+  <th colspan=2"> Section 9 - Independent Structural Peer Review Required.</th>
+   <th align="center" > Check if Yes  <%= f.check_box(:Structural_Peer_Review, {:disabled => edit})%></th>
+    </tr>
+</table>
+
+<table id="newspaper-a">
+    <tr>
+        <th > Section 10a - Owner Authorization - To be completed when Owners Agent or Contractor Applies for Building Permit. </th>
+    </tr>
+    <tr>
+
+       <td align="right">Authorized Person:  <%= f.text_field:Owner_Agent,:size => 30 , :disabled => edit, :class=>"text"%> </td>
+
+       
+
+  </tr>
+</table>
+
+<table id="newspaper-a">
+    <tr>
+        <th colspan="">Section 10b - Owner/Agent Authorized Declaration: </th>
+    </tr>
+
+   <tr>
+       <td align="right">Signed by:  <%= f.text_field:Owner_Agent_Signature,:size => 30 , :disabled => edit, :class=>"text"%> </td>
+
+  </tr>
+</table>
+
+<table id="newspaper-a">
+        <tr>
+             <th colspan="3"> SECTION 6 – ESTIMATED CONSTRUCTION COSTS </th>
+        </tr>
+        <tr>
+             <th>   Item </th>
+             <th>   Estimated Cost to be completed by permit applicant </th>
+             <th align ="center">       Official Use Only  </th
+         </tr>
+         <tr>
+              <th>   Building Cost </th>
+              <td>  <%= f.text_field :Building_Cost, :size => 10, :disabled => edit, :class=>"text js-building-fee"%> </td>
+              <th>  Permit Multiplier: $<%= @setting.BuildingCMultiplier  %> per thousand</th
+        </tr>
+        <tr>
+              <th>   Electrical Cost </th>
+              <td>  <%= f.text_field :Electrical_Cost, :size => 10, :disabled => edit, :class=>"text js-building-fee"%> </td>
+              <th>  Estimated Total Cost of Construction:<%= f.text_field :total_cost, :size => 10, :disabled => edit, :class=>"text js-building-fee"%></th>
+        </tr>
+           <tr>
+              <th>   Plumbing Cost </th>
+              <td>  <%= f.text_field :Plumbing_Cost, :size => 10, :disabled => edit, :class=>"text js-building-fee"%> </td>
+              <th>  Building Permit Fee:   $<%=f.text_field :Fee, :size => 10, :disabled => edit , :class=>"text"%>   </th>
+        </tr>
+        <tr>
+              <th>   Fire Protection </th>
+              <td>  <%= f.text_field :Mechanical_Fire_Cost, :size => 10 , :disabled => edit, :class=>"text js-building-fee"%>
+         
+       Charge 2 per 1000?
+      <% if @permit.Fire_Fee.to_i > 0 then checked = 'checked'
+      else
+      checked =""
+    end
+      if edit == true then disabled = "disabled"  else disabled ="" end
+     %>
+      <input id="firebox" type="checkbox" name="firebox" class="js-building-fire" <%=disabled%> <%=  checked  %> />
+       $<%= f.text_field :Fire_Fee,  :size => 6  , :disabled => edit, :class=>"text"%> 
+
+                 </td>
+              <th>  Check Number:&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp   <%=f.text_field :Check_Number, :size => 10, :disabled => edit, :class=>"text" %>   </th>
+        </tr>
+            <tr>
+              <th>   Mechanical(HVAC) </th>
+              <td>  <%= f.text_field :Mechanical_Hvac_Cost, :size => 10 , :disabled => edit, :class=>"text js-building-fee"%> </td>
+              <th>  Payment Date: &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp   <%=f.text_field :Payment_Date, :size => 12, :disabled => edit, :class=>"text" %>   </th>
+        </tr>
+
+
+ <tr>
+      <th align="center" colspan="3"> Notes  </th>
+ </tr>
+ <tr>
+      <td colspan="3" align="center"> <%= f.text_area :Notes, :cols => 90, :rows => 2, :disabled => edit, :class=>"text"  %> </td>
+</tr>
+<tr >
+	<td colspan="2"><b> By entering your name here you agree that this is a binding signature. </td></b>
+  <td align="right"> <%= f.text_field :signature, :size => 30, :disabled => edit, :class=>"text"%> </td>
+
+     </tr>
+</table>

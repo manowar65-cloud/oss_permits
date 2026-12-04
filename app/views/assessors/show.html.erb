@@ -1,0 +1,65 @@
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>Parcel Details</h2>
+    <p>
+      Parcel #<%= @assessor.ACCOUNT_NO %>
+      <% if @assessor.OWNER_NAME_1.present? %>
+        — <%= @assessor.OWNER_NAME_1 %>
+      <% end %>
+    </p>
+  </div>
+
+  <div class="form-section">
+    <table class="portal-table">
+      <tbody>
+        <tr><th>Parcel NO</th><td><%= @assessor.ACCOUNT_NO %></td></tr>
+        <tr><th>Owner</th><td><%= @assessor.OWNER_NAME_1 %></td></tr>
+        <tr><th>Owner 2</th><td><%= @assessor.OWNER_NAME_2 %></td></tr>
+        <tr><th>Address</th><td><%= [@assessor.STREET_NUMBER, @assessor.STREET_NAME].compact_blank.join(" ") %></td></tr>
+        <tr><th>Zoning</th><td><%= @assessor.ZONING %></td></tr>
+        <tr><th>Number of Units</th><td><%= @assessor.LIVING_UNITS %></td></tr>
+        <tr><th>Class</th><td><%= @assessor.CLASS %></td></tr>
+        <tr><th>State Class</th><td><%= @assessor.STATE_CLASS %></td></tr>
+        <tr><th>Notes</th><td><%= @assessor.notes_line %></td></tr>
+        <tr><th>Mailing Address</th><td><%= @assessor.mailing_line %></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-actions">
+    <% if can?(:edit, @assessor) %>
+      <%= link_to "Edit Parcel", edit_assessor_path(@assessor), class: "btn btn-primary" %>
+    <% end %>
+    <%= link_to "Back to parcels", assessors_path, class: "btn btn-secondary" %>
+  </div>
+
+  <% if can?(:create, Building) || can?(:create, Electric) || can?(:create, Plumbing) %>
+    <div class="form-section">
+      <h3>Start a permit from this parcel</h3>
+      <div class="form-actions">
+        <% if can?(:create, Building) %>
+          <%= link_to "New Building Permit", new_permit_path(Permit_Type: "Building", parcel: @assessor.ACCOUNT_NO), class: "btn btn-primary permit_popup", data: { turbo: false } %>
+        <% end %>
+        <% if can?(:create, Electric) %>
+          <%= link_to "New Electric Permit", new_permit_path(Permit_Type: "Electric", parcel: @assessor.ACCOUNT_NO), class: "btn btn-primary permit_popup", data: { turbo: false } %>
+        <% end %>
+        <% if can?(:create, Plumbing) %>
+          <%= link_to "New Plumbing Permit", new_permit_path(Permit_Type: "Plumbing", parcel: @assessor.ACCOUNT_NO), class: "btn btn-primary permit_popup", data: { turbo: false } %>
+          <%= link_to "New Gas Permit", new_permit_path(Permit_Type: "Gas", parcel: @assessor.ACCOUNT_NO), class: "btn btn-primary permit_popup", data: { turbo: false } %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <p class="field-help">
+    <%= link_to "Building Permits", permits_path(Map_Lot: @assessor.ACCOUNT_NO, Permit_Type: "Building") %>
+    · <%= link_to "Electric Permits", permits_path(Map_Lot: @assessor.ACCOUNT_NO, Permit_Type: "Electric") %>
+    · <%= link_to "Plumbing Permits", permits_path(Map_Lot: @assessor.ACCOUNT_NO, Permit_Type: "Plumbing") %>
+    · <%= link_to "Gas Permits", permits_path(Map_Lot: @assessor.ACCOUNT_NO, Permit_Type: "Gas") %>
+    · <%= link_to "Inspections", inspections_path(Map_Lot: @assessor.ACCOUNT_NO) %>
+    · <%= link_to "Tickets", tickets_path(Map_Lot: @assessor.ACCOUNT_NO) %>
+    · <%= link_to "Documents", documents_path(Map_Lot: @assessor.ACCOUNT_NO) %>
+    · <%= link_to "Certificates of Inspection", certinspections_path(Map_Lot: @assessor.ACCOUNT_NO) %>
+    · <%= link_to "Certificates of Occupancy", cofos_path(Map_Lot: @assessor.ACCOUNT_NO) %>
+  </p>
+</div>

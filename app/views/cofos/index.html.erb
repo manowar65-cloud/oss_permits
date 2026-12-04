@@ -1,0 +1,72 @@
+<div class="portal-index">
+  <div class="permit-type-header portal-heading">
+    <h2>Certificates of Occupancy</h2>
+    <p>
+      Certificates of occupancy and final approvals
+      <% if @pagy %>
+        <span>(<%= @pagy.count %> certificates)</span>
+      <% elsif @cofos && @cofos.respond_to?(:count) %>
+        <span>(<%= @cofos.count %> certificates)</span>
+      <% end %>
+    </p>
+  </div>
+
+  <%= form_tag cofos_path, method: 'get' do %>
+    <%= render partial: 'layouts/search', locals: { mytable: @cofos } %>
+  <% end %>
+
+  <% if @cofos.present? %>
+    <div class="table-wrap">
+      <table id="gradient-style" class="portal-table">
+        <thead>
+          <tr>
+            <th colspan="8">
+              <div class="modern-pagination">
+                <%== pagy_nav(@pagy) if @pagy && @pagy.pages > 1 %>
+              </div>
+            </th>
+          </tr>
+          <tr class="portal-thead">
+            <th scope="col" id="nav"></th>
+            <th scope="col" id="nav"></th>
+            <th scope="col" id="nav"></th>
+            <th scope="col"><%= link_to "Permit", cofos_path(sort: "Permit", direction: toggle_direction("Permit")) %></th>
+            <th scope="col"><%= link_to "Entry Date", cofos_path(sort: "Entry_Date", direction: toggle_direction("Entry_Date")) %></th>
+            <th scope="col"><%= link_to "CO Number", cofos_path(sort: "CONumber", direction: toggle_direction("CONumber")) %></th>
+            <th scope="col"><%= link_to "Type", cofos_path(sort: "Type", direction: toggle_direction("Type")) %></th>
+            <th scope="col">Stipulations</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @cofos.each do |cofo| %>
+            <tr>
+              <td id="nav"><%= link_to image_tag("show.png"), cofo, class: 'cofo_popup' %></td>
+              <td id="nav">
+                <%= link_to_if can?(:edit, cofo), image_tag("edit.png"), edit_cofo_path(cofo), class: 'cofo_popup' do %>
+                <% end %>
+              </td>
+              <td id="nav">
+                <% if can?(:delete, cofo) %>
+                  <%= link_to image_tag("delete.png"), cofo, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+                <% end %>
+              </td>
+              <td><%= h cofo.Permit %></td>
+              <td><%= h cofo.Entry_Date if cofo.Entry_Date %></td>
+              <td><%= h cofo.CONumber %></td>
+              <td><%= h cofo.Type %></td>
+              <td><%= h cofo.Stipulations %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="table-wrap">
+      <table id="gradient-style" class="portal-table">
+        <tbody>
+          <tr><td class="portal-empty">No COs found.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

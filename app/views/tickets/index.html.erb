@@ -1,0 +1,72 @@
+<div class="portal-index">
+  <div class="permit-type-header portal-heading">
+    <h2>Service Calls & Tickets</h2>
+    <p>
+      Service requests and support tickets
+      <% if @pagy %>
+        <span>(<%= @pagy.count %> tickets)</span>
+      <% elsif @tickets && @tickets.respond_to?(:count) %>
+        <span>(<%= @tickets.count %> tickets)</span>
+      <% end %>
+    </p>
+  </div>
+
+  <%= form_tag tickets_path, method: 'get' do %>
+    <%= render partial: 'layouts/search', locals: { mytable: @tickets } %>
+  <% end %>
+
+  <% if @tickets.present? %>
+    <div class="table-wrap">
+      <table id="gradient-style" class="portal-table">
+        <thead>
+          <tr>
+            <th colspan="8">
+              <div class="modern-pagination">
+                <%== pagy_nav(@pagy) if @pagy && @pagy.pages > 1 %>
+              </div>
+            </th>
+          </tr>
+          <tr class="portal-thead">
+            <th id="nav"></th>
+            <th id="nav"></th>
+            <th id="nav"></th>
+            <th><%= link_to "Street", tickets_path(sort: "Street_Name", direction: toggle_direction("Street_Name")) %></th>
+            <th><%= link_to "Parcel", tickets_path(sort: "Parcel", direction: toggle_direction("Parcel")) %></th>
+            <th><%= link_to "Entry Date", tickets_path(sort: "Entry_Date", direction: toggle_direction("Entry_Date")) %></th>
+            <th><%= link_to "Department", tickets_path(sort: "Department", direction: toggle_direction("Department")) %></th>
+            <th>Inspector</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @tickets.each do |ticket| %>
+            <tr>
+              <td id="nav"><%= link_to image_tag("show.png"), ticket, class: 'ticket_popup' %></td>
+              <td id="nav">
+                <%= link_to_if can?(:edit, ticket), image_tag("edit.png"), edit_ticket_path(ticket), class: 'ticket_popup' do %>
+                <% end %>
+              </td>
+              <td id="nav">
+                <% if can?(:delete, ticket) %>
+                  <%= link_to image_tag("delete.png"), ticket, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+                <% end %>
+              </td>
+              <td><%= h ticket.Street_Number %> <%= h ticket.Street_Name %></td>
+              <td><%= h ticket.Parcel %></td>
+              <td><%= h ticket.Entry_Date if ticket.Entry_Date %></td>
+              <td><%= h ticket.Department %></td>
+              <td><%= h ticket.Inspector %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="table-wrap">
+      <table id="gradient-style" class="portal-table">
+        <tbody>
+          <tr><td class="portal-empty">No tickets found.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</div>

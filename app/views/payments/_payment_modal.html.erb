@@ -1,0 +1,65 @@
+<div class="modal fade" id="paymentModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title"><i class="bi bi-cash-stack"></i> Record Payment</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <%= form_tag record_payment_payments_path, method: :post, id: 'paymentForm' do %>
+          <%= hidden_field_tag :paymentable_type, '', id: 'paymentable_type' %>
+          <%= hidden_field_tag :paymentable_id, '', id: 'paymentable_id' %>
+
+          <div id="payment-summary" class="alert alert-info mb-3">
+            <strong>Loading payment information...</strong>
+          </div>
+
+          <div class="mb-3">
+            <%= label_tag :payment_method, 'Payment Method', class: 'form-label' %>
+            <%= select_tag :payment_method,
+                options_for_select([['Cash', 'cash'], ['Check', 'check']]),
+                class: 'form-select', id: 'payment_method' %>
+          </div>
+
+          <div class="mb-3" id="check_number_group" style="display: none;">
+            <%= label_tag :check_number, 'Check Number', class: 'form-label' %>
+            <%= text_field_tag :check_number, '', class: 'form-control', placeholder: 'Enter check number' %>
+          </div>
+
+          <div class="mb-3">
+            <%= label_tag :amount, 'Amount ($)', class: 'form-label' %>
+            <%= number_field_tag :amount, '',
+                class: 'form-control', step: '0.01', min: '0', required: true,
+                id: 'payment_amount' %>
+            <small class="text-muted">Standard fee: <span id="standard_fee">$0.00</span></small>
+          </div>
+
+          <div class="mb-3" id="override_group" style="display: none;">
+            <%= label_tag :override_reason, 'Override Reason', class: 'form-label text-warning' %>
+            <%= text_field_tag :override_reason, '', class: 'form-control',
+                placeholder: 'e.g., First-time homeowner, Waived by manager' %>
+          </div>
+
+          <div class="mb-3">
+            <%= label_tag :payment_date, 'Payment Date', class: 'form-label' %>
+            <%= date_field_tag :payment_date, Date.current, class: 'form-control', required: true %>
+          </div>
+
+          <div class="mb-3">
+            <%= label_tag :notes, 'Notes', class: 'form-label' %>
+            <%= text_area_tag :notes, '', class: 'form-control', rows: 2,
+                placeholder: 'Optional notes' %>
+          </div>
+        <% end %>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-success" id="submitPayment">
+          <i class="bi bi-check-circle"></i> Record Payment
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>

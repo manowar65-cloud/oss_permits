@@ -1,0 +1,165 @@
+<div class="portal-index">
+<div class="portal-hero dashboard-header">
+  <div class="portal-hero-row">
+    <div>
+      <h1>Today's Inspections</h1>
+      <p>Your scheduled inspections for <%= @today.strftime('%B %d, %Y') %></p>
+    </div>
+    <div class="today-date-card" style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); padding: 12px; border-radius: 8px; text-align: center; min-width: 90px;">
+      <div style="font-size: 1.8rem; font-weight: 700; line-height: 1; margin-bottom: 3px;">
+        <%= @today.strftime("%d") %>
+      </div>
+      <div style="font-size: 0.8rem; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9;">
+        <%= @today.strftime("%b %Y") %>
+      </div>
+      <div style="font-size: 0.7rem; margin-top: 3px; opacity: 0.8;">
+        <%= @today.strftime("%A") %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%= stylesheet_link_tag 'today_index' %>
+
+<!-- Today's Inspections Content -->
+<div class="dashboard-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; margin: 20px 0;">
+
+  <!-- Main Inspections Card -->
+  <div class="dashboard-card" style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid #e1e5e9; transition: transform 0.3s ease, box-shadow 0.3s ease; grid-column: 1 / -1;">
+    <div class="card-icon" style="font-size: 1.5rem; margin-bottom: 8px; color: #3b82f6;">🔍</div>
+    <h3 style="margin: 0 0 6px 0; font-size: 0.9rem; font-weight: 600; color: #1a202c;">Your Inspections for Today</h3>
+    <% if @inspections.present? %>
+      <div class="card-content" style="max-height: 600px; overflow-y: auto;">
+        <% if @pagy_inspections.pages > 1 %>
+          <div class="modern-pagination" style="margin-bottom: 16px;">
+            <%== pagy_nav(@pagy_inspections) %>
+          </div>
+        <% end %>
+        <%= render partial: 'inspections/inspections', locals: { inspection: @inspections, permit: false, type: "Today's Inspections" } %>
+      </div>
+    <% else %>
+      <div class="empty-state" style="text-align: center; padding: 40px 20px; color: #64748b;">
+        <div style="font-size: 3rem; margin-bottom: 16px;">📅</div>
+        <h4 style="margin: 0 0 8px 0; color: #374151;">No Inspections Scheduled</h4>
+        <p style="margin: 0; font-size: 0.9rem;">You don't have any inspections scheduled for today.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Quick Actions Card -->
+  <div class="dashboard-card" style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid #e1e5e9; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+    <div class="card-icon" style="font-size: 1.5rem; margin-bottom: 8px; color: #10b981;">⚡</div>
+    <h3 style="margin: 0 0 6px 0; font-size: 0.9rem; font-weight: 600; color: #1a202c;">Quick Actions</h3>
+    <div style="display: grid; gap: 12px;">
+      <a href="<%= inspections_path %>" class="action-button" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; padding: 12px 16px; border-radius: 8px; text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 500; transition: transform 0.2s ease;">
+        <span>📋</span>
+        View All Inspections
+      </a>
+      <a href="<%= today_path %>" class="action-button" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 12px 16px; border-radius: 8px; text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 500; transition: transform 0.2s ease;">
+        <span>🔄</span>
+        Refresh Today's View
+      </a>
+      <a href="<%= root_path %>" class="action-button" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white; padding: 12px 16px; border-radius: 8px; text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 500; transition: transform 0.2s ease;">
+        <span>🏠</span>
+        Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Date Navigation Card -->
+  <div class="dashboard-card" style="background: white; border-radius: 16px; padding: 16px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); border: 1px solid #e1e5e9; transition: transform 0.3s ease, box-shadow 0.3s ease;">
+    <div class="card-icon" style="font-size: 1.5rem; margin-bottom: 8px; color: #f59e0b;">📅</div>
+    <h3 style="margin: 0 0 6px 0; font-size: 0.9rem; font-weight: 600; color: #1a202c;">View Other Dates</h3>
+    <div style="display: grid; gap: 8px;">
+      <a href="<%= today_path(month: (@today - 1.day).strftime('%Y-%m-%d')) %>" class="date-button" style="background: #f3f4f6; color: #374151; padding: 10px 14px; border-radius: 6px; text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 500; transition: background-color 0.2s ease;">
+        <span>⬅️</span>
+        Yesterday (<%= (@today - 1.day).strftime('%m/%d') %>)
+      </a>
+      <a href="<%= today_path(month: (@today + 1.day).strftime('%Y-%m-%d')) %>" class="date-button" style="background: #f3f4f6; color: #374151; padding: 10px 14px; border-radius: 6px; text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 500; transition: background-color 0.2s ease;">
+        <span>➡️</span>
+        Tomorrow (<%= (@today + 1.day).strftime('%m/%d') %>)
+      </a>
+      <a href="<%= today_path %>" class="date-button" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; padding: 10px 14px; border-radius: 6px; text-decoration: none; display: flex; align-items: center; gap: 8px; font-weight: 500; transition: background-color 0.2s ease;">
+        <span>📅</span>
+        Today
+      </a>
+    </div>
+  </div>
+</div>
+
+<%= javascript_include_tag 'today_index' %>
+
+<style>
+/* Modern Dashboard Styles */
+.dashboard-header {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.dashboard-cards {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.dashboard-card {
+  position: relative;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+}
+
+.action-button:hover, .date-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.empty-state {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .dashboard-header {
+    padding: 12px 15px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .today-date-card {
+    min-width: 80px;
+    padding: 10px;
+  }
+
+  .dashboard-card {
+    padding: 16px;
+  }
+}
+
+/* Card animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dashboard-card {
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.dashboard-card:nth-child(1) { animation-delay: 0.1s; }
+.dashboard-card:nth-child(2) { animation-delay: 0.2s; }
+.dashboard-card:nth-child(3) { animation-delay: 0.3s; }
+</style>
+</div>

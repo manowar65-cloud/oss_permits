@@ -1,0 +1,65 @@
+/* ===== MODERN PAGINATION STYLES ===== */
+.modern-pagination,
+div.modern-pagination {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 20px 0 !important;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  flex-wrap: wrap !important;
+}
+
+.modern-pagination .pagy a,
+.modern-pagination .pagy span,
+div.modern-pagination .pagy a,
+div.modern-pagination .pagy span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 20px !important;
+  height: 20px !important;
+  padding: 4px 6px !important;
+  border-radius: 4px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  transition: all 0.2s ease !important;
+  border: 1px solid #e1e5e9 !important;
+  background: white !important;
+  color: #475569 !important;
+}
+
+.modern-pagination .pagy .current,
+div.modern-pagination .pagy .current {
+  background: #3b82f6 !important;
+  color: white !important;
+  border-color: #3b82f6 !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.3) !important;
+}
+
+.modern-pagination .pagy a:hover,
+div.modern-pagination .pagy a:hover {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+  transform: translateY(-0.5px) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+.modern-pagination .pagy .disabled,
+div.modern-pagination .pagy .disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.modern-pagination .pagy .gap,
+div.modern-pagination .pagy .gap {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: default;
+  font-weight: 400;
+}

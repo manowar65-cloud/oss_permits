@@ -1,0 +1,185 @@
+<div class="contractor-registration">
+  <div class="registration-container">
+    <h1>Create Password</h1>
+    <p class="instructions">
+      Welcome! Please create a password for your contractor account.
+      This will allow you to log in and manage your permits online.
+    </p>
+
+    <% if @contractor %>
+      <div class="contractor-info">
+        <h3>Account Information</h3>
+        <p><strong>Name:</strong> <%= @contractor.Name %></p>
+        <p><strong>License:</strong> <%= @contractor.LicenseNumber %> (<%= @contractor.LicenseClass %>)</p>
+        <p><strong>Firm:</strong> <%= @contractor.Firm %></p>
+        <p><strong>Email:</strong> <%= @contractor.Email %></p>
+      </div>
+    <% end %>
+
+    <%= form_for(resource || Contractor.new, as: resource_name, url: registration_path(resource_name), data: { turbo: false }) do |f| %>
+      <%= f.hidden_field :email %>
+
+      <div class="form-group">
+        <%= f.label :password, "New Password" %>
+        <%= f.password_field :password, autocomplete: "new-password", placeholder: "Enter a strong password" %>
+        <% if @minimum_password_length %>
+          <small class="form-help">Minimum <%= @minimum_password_length %> characters</small>
+        <% end %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :password_confirmation, "Confirm Password" %>
+        <%= f.password_field :password_confirmation, autocomplete: "new-password", placeholder: "Confirm your password" %>
+      </div>
+
+      <div class="form-actions">
+        <%= f.submit "Create Password", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+
+    <div class="registration-links">
+      <%= link_to "Already have a password?", new_session_path(resource_name) %>
+    </div>
+
+    <div class="back-link">
+      <%= link_to "← Back to Login", new_session_path(resource_name) %>
+    </div>
+  </div>
+</div>
+
+<style>
+.contractor-registration {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+}
+
+.registration-container {
+  background: white;
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 500px;
+}
+
+.registration-container h1 {
+  text-align: center;
+  margin-bottom: 10px;
+  color: #333;
+  font-size: 2em;
+}
+
+.instructions {
+  text-align: center;
+  margin-bottom: 30px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.contractor-info {
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 30px;
+  border-left: 4px solid #007bff;
+}
+
+.contractor-info h3 {
+  margin-top: 0;
+  color: #333;
+}
+
+.contractor-info p {
+  margin: 8px 0;
+  color: #555;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+  color: #555;
+}
+
+.form-group input[type="password"] {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #ddd;
+  border-radius: 5px;
+  font-size: 16px;
+  transition: border-color 0.3s;
+}
+
+.form-group input[type="password"]:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+.form-help {
+  color: #666;
+  font-size: 0.9em;
+  margin-top: 5px;
+  display: block;
+}
+
+.form-actions {
+  margin-top: 30px;
+}
+
+.btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn-primary {
+  background: #28a745;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #218838;
+}
+
+.registration-links {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.registration-links a {
+  color: #007bff;
+  text-decoration: none;
+}
+
+.registration-links a:hover {
+  text-decoration: underline;
+}
+
+.back-link {
+  text-align: center;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #eee;
+}
+
+.back-link a {
+  color: #666;
+  text-decoration: none;
+}
+
+.back-link a:hover {
+  color: #333;
+}
+</style>

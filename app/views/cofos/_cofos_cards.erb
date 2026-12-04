@@ -1,0 +1,35 @@
+<% if cofos.present? %>
+  <% cofos.each do |cofo| %>
+    <div class="permit-dashboard-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; margin-bottom: 10px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; transition: background-color 0.2s ease;">
+      <div style="flex: 1;">
+        <div style="font-weight: 500; color: #1e293b; font-size: 0.85rem; margin-bottom: 4px;">
+          CO #<%= cofo.CONumber %>
+          <span style="background: #e2e8f0; color: #475569; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 6px;">
+            <%= cofo.Type %>
+          </span>
+        </div>
+        <div style="color: #64748b; font-size: 0.75rem;">
+          Permit: <%= cofo.Permit %>
+        </div>
+        <div style="color: #64748b; font-size: 0.7rem;">
+          Entry Date: <%= cofo.Entry_Date&.strftime('%m/%d/%Y') || 'N/A' %>
+        </div>
+        <div style="color: #64748b; font-size: 0.7rem;">
+          Status: <%= cofo.Final? ? 'Final' : (cofo.Temp? ? 'Temp' : 'N/A') %>
+        </div>
+      </div>
+      <div style="text-align: right;">
+        <div style="margin-bottom: 4px;">
+          <%= link_to 'View Details', cofo, class: 'permit-view-link cofo_popup', style: "color: #ef4444; font-size: 0.75rem; text-decoration: none; font-weight: 500; padding: 4px 8px; border-radius: 4px; transition: background-color 0.2s ease;" %>
+        </div>
+        <% if can?(:edit, cofo) %>
+          <div>
+            <%= link_to 'Edit', { id: cofo.id, controller: 'cofos', action: 'edit' }, class: 'permit-view-link cofo_popup', style: "color: #f59e0b; font-size: 0.75rem; text-decoration: none; font-weight: 500; padding: 4px 8px; border-radius: 4px; transition: background-color 0.2s ease;" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% else %>
+  <p>No COFOs found.</p>
+<% end %>

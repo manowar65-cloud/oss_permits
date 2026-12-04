@@ -1,0 +1,23 @@
+<%= render partial: 'header' %>
+<% if can? :create, Attachment %>
+  <%= form_for @attachment, url: attachments_path, html: { class: 'mobile-form' } do |f| %>
+    <% if f.object.errors.any? %>
+      <div class="errors">
+        <ul>
+          <% f.object.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+    <%= render partial: 'form', locals: { f: f } %>
+    <div>
+      <%= f.submit "Create Attachment" %>
+    </div>
+  <% end %>
+<% else %>
+  <p>You are not authorized to create attachments.</p>
+<% end %>
+<% unless @attachment.present? %>
+  <p>No attachment data available.</p>
+<% end %>

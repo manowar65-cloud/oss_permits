@@ -1,0 +1,381 @@
+
+<%#Show Permits
+%>
+ <%#= render :partial => 'layouts/header' %>
+
+<%#
+  Determine permit type for heading
+  Check params first, then try to infer from permit object
+%>
+<% permit_type_display = @permit_type || params[:Permit_Type] || "Permit" %>
+
+<!-- Permit Type Heading -->
+<div class="page-type-header portal-heading">
+  <div class="portal-heading-row">
+    <div>
+      <h2>
+        <% case permit_type_display %>
+        <% when "Electric" %>
+          Electric Permit Details
+        <% when "Building" %>
+          Building Permit Details
+        <% when "Plumbing" %>
+          Plumbing Permit Details
+        <% when "Gas" %>
+          Gas Permit Details
+        <% when "Plumbing/Gas" %>
+          Plumbing & Gas Permit Details
+        <% else %>
+          Permit Details
+        <% end %>
+         <% if @permit && @permit.status >= 7 %> <!-- approved or higher -->
+           <span class="text-success">Approved</span>
+         <% end %>
+      </h2>
+      <p>
+        <% if @permit %>
+          Permit #<%= @permit.Permit %> - <%= permit_type_display %> Type
+        <% else %>
+          <%= permit_type_display %> Permit Information
+        <% end %>
+      </p>
+    </div>
+     <% if @permit && @permit.status >= 10 %> <!-- issued -->
+       <div class="portal-status-pill">
+         <strong>Status:</strong> Approved & Issued
+       </div>
+    <% end %>
+  </div>
+</div>
+
+<% if @permit && @permit_type == "Building" && (can?(:create, Electric) || can?(:create, Plumbing)) %>
+  <div class="form-section">
+    <h3>Start a permit from this building permit</h3>
+    <div class="form-actions">
+      <% if can?(:create, Electric) %>
+        <%= link_to "New Electric Permit", new_permit_path(Permit_Type: "Electric", BldPermit: @permit.id), class: "btn btn-primary permit_popup", data: { turbo: false } %>
+      <% end %>
+      <% if can?(:create, Plumbing) %>
+        <%= link_to "New Plumbing Permit", new_permit_path(Permit_Type: "Plumbing", BldPermit: @permit.id), class: "btn btn-primary permit_popup", data: { turbo: false } %>
+        <%= link_to "New Gas Permit", new_permit_path(Permit_Type: "Gas", BldPermit: @permit.id), class: "btn btn-primary permit_popup", data: { turbo: false } %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+   <!-- Workflow Status Section -->
+ <% if @permit.respond_to?(:status) %>
+ <div class="workflow-section portal-section">
+   <div class="portal-actions-row">
+     <h3>Workflow Status</h3>
+      <div style="display: flex; gap: 10px;">
+        <%= link_to '📋 History', workflow_history_permit_path(@permit, Permit_Type: @permit_type), class: 'btn btn-outline-primary btn-sm' %>
+        <%# Only show Change Status button if user has permission %>
+         <% if contractor_signed_in? %>
+          <%# Contractors can change status if permit is in draft (status 0) or request_info (status 3) %>
+            <% if @permit.status == 0 %>
+             <%= link_to '📤 Submit Application', change_status_permit_path(@permit, Permit_Type: @permit_type, submit: true), class: 'btn btn-success btn-sm', style: 'background: #28a745; border: none; margin-right: 8px;', data: { turbo: false } %>
+             <%= link_to '⚙️ Change Status', change_status_permit_path(@permit, Permit_Type: @permit_type), class: 'btn btn-outline-secondary btn-sm', data: { turbo: false } %>
+           <% elsif @permit.status == 3 %>
+             <%= link_to '📝 Respond to Request', change_status_permit_path(@permit, Permit_Type: @permit_type), class: 'btn btn-warning btn-sm', style: 'background: #ffc107; border: none; color: #212529; margin-right: 8px;', data: { turbo: false } %>
+           <% end %>
+         <% elsif user_signed_in? %>
+           <%# Inspectors and admins can always see the change status button %>
+           <% if staff_permit_reviewer? %>
+             <%= link_to '⚙️ Change Status', change_status_permit_path(@permit, Permit_Type: @permit_type), class: 'btn btn-outline-secondary btn-sm' %>
+           <% end %>
+         <% end %>
+
+          <%# Payment Button - Staff only (Clerk/Inspector/Manager/Admin) - Contractors use online payment %>
+          <% show_payment_btn = false %>
+          <% if user_signed_in? && (current_user.admin? || current_user.has_role?('Clerk') ||
+                current_user.has_role?('Manager') || current_user.has_role?('Electric') ||
+                current_user.has_role?('Building') || current_user.has_role?('Plumbing') ||
+                current_user.has_role?('Plumbing/Gas') || current_user.has_role?('Inspector') ||
+                current_user.has_role?('admin')) %>
+            <% show_payment_btn = true %>
+          <% end %>
+
+           <% paymentable_type = @permit.class.name %>
+           <% if StripePaymentService.mock? && staff_enter_payment?(@permit) %>
+             <%= link_to "Pay online (stripe-mock)", new_payment_path(paymentable_type: paymentable_type, paymentable_id: @permit.id), class: "btn btn-success btn-sm" %>
+           <% elsif show_payment_btn && staff_enter_payment?(@permit) %>
+             <%= button_tag "Enter Payment", type: "button",
+                 class: "btn btn-success btn-sm payment-modal-btn",
+                 data: { permit_type: paymentable_type, permit_id: @permit.id } %>
+           <% elsif contractor_signed_in? && contractor_owns_record?(@permit) && staff_enter_payment?(@permit) %>
+             <%= link_to "Pay Online", new_payment_path(paymentable_type: paymentable_type, paymentable_id: @permit.id), class: "btn btn-success btn-sm" %>
+          <% elsif record_paid?(@permit) %>
+            <span class="badge bg-success">Paid</span>
+          <% end %>
+
+          <%# Reopen button for expired/rejected permits - inspectors/admins only %>
+          <% if @permit.respond_to?(:may_reopen?) && user_signed_in? && (@permit.status == 12 || @permit.status == 13) %>
+            <% if staff_permit_reviewer? %>
+              <% if @permit.may_reopen? %>
+                <%= link_to '🔓 Reopen Permit', reopen_permit_path(@permit, Permit_Type: @permit_type), class: 'btn btn-warning btn-sm', data: { turbo_method: :get, turbo_confirm: 'Are you sure you want to reopen this permit?' } %>
+              <% end %>
+            <% end %>
+          <% end %>
+
+          <% if (receipt_href = record_receipt_href(@permit)) %>
+            <%= link_to "View Receipt", receipt_href, class: "btn btn-outline-primary btn-sm receipt_popup", data: { turbo: false } %>
+          <% end %>
+        </div>
+   </div>
+
+   <div style="display: flex; align-items: center; gap: 15px;">
+     <div>
+       <strong>Current Status:</strong>
+       <span class="badge badge-lg" style="background-color: <%= workflow_status_color(@permit.status) %>; color: white; padding: 8px 12px; border-radius: 4px;">
+         <%= human_status_name(@permit.status) %>
+       </span>
+     </div>
+
+     <% if @permit.current_workflow %>
+     <div>
+       <strong>Workflow:</strong> <%= @permit.current_workflow.name %>
+     </div>
+     <% end %>
+
+     <% if @permit.submitted_at %>
+     <div>
+       <strong>Submitted:</strong> <%= @permit.submitted_at.strftime('%B %d, %Y') %>
+     </div>
+     <% end %>
+
+      <% if @permit.approved_at %>
+      <div>
+        <strong>Approved:</strong> <%= @permit.approved_at.strftime('%B %d, %Y') %>
+      </div>
+      <% end %>
+
+      <% if @permit.respond_to?(:expires_at) && @permit.expires_at %>
+      <div>
+        <strong>Expires:</strong> 
+        <% if @permit.expires_at < Time.current %>
+          <span style="color: #dc3545; font-weight: bold;"><%= @permit.expires_at.strftime('%B %d, %Y') %> (Expired)</span>
+        <% elsif @permit.expires_at < 30.days.from_now %>
+          <span style="color: #ffc107; font-weight: bold;"><%= @permit.expires_at.strftime('%B %d, %Y') %></span>
+        <% else %>
+          <span><%= @permit.expires_at.strftime('%B %d, %Y') %></span>
+        <% end %>
+      </div>
+      <% end %>
+
+      <% if @permit.respond_to?(:is_ongoing) && @permit.is_ongoing? %>
+      <div>
+        <span class="badge bg-info">Ongoing Permit</span>
+      </div>
+      <% end %>
+    </div>
+
+   <!-- Request for Info Message -->
+   <% if @permit.status == 3 && contractor_signed_in? %>
+     <% request_info_history = @permit.status_histories.where(new_status: 'request_info').order(created_at: :desc).first %>
+     <% if request_info_history && request_info_history.change_reason.present? %>
+     <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; padding: 15px; margin-top: 15px;">
+       <div style="display: flex; align-items: flex-start; gap: 10px;">
+         <div style="font-size: 1.5rem;">⚠️</div>
+         <div style="flex: 1;">
+           <h4 style="margin: 0 0 10px 0; color: #856404; font-weight: 600;">Request for Additional Information</h4>
+           <p style="margin: 0; color: #856404; line-height: 1.5;">
+             <%= request_info_history.change_reason %>
+           </p>
+           <div style="margin-top: 10px; font-size: 0.9rem; color: #6c757d;">
+             Requested on <%= request_info_history.created_at.strftime('%B %d, %Y at %I:%M %p') %>
+             <% if request_info_history.changed_by %>
+               by <%= User.find_by(id: request_info_history.changed_by)&.name || 'System' %>
+             <% end %>
+           </div>
+         </div>
+       </div>
+     </div>
+     <% end %>
+   <% end %>
+
+  <!-- Workflow Progress Bar -->
+  <% if @permit.current_workflow %>
+  <div style="margin-top: 15px;">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+      <small>Progress</small>
+      <small><%= workflow_progress_percentage(@permit) %>%</small>
+    </div>
+    <div style="background: #e9ecef; height: 8px; border-radius: 4px;">
+      <div style="background: #007bff; height: 100%; width: <%= workflow_progress_percentage(@permit) %>%; border-radius: 4px;"></div>
+  </div>
+   </div>
+ <% end %>
+ </div>
+ <% end %>
+
+   <!-- Contractor Information -->
+     <div class="contractor_update">
+     <%
+      if @contractor %>
+     <%= render :partial => 'contractors/license1', :locals => {:licensee => @contractor, :edit => false} %>
+     <% end %>
+     </div>
+  <table id="rounded_tab" class="contractor_update2">
+    <%
+     if @contractor2 %>
+    <%= render :partial => 'contractors/license2', :locals => {:licensee => @contractor2, :edit => false} %>
+    <% end %>
+  </table>
+
+   <% if @permit_type == "Electric" %>
+     <details class="section-details" open>
+       <summary class="section-summary">⚡ Electric Permit #<%=@permit.Permit%> - <%=@permit.Street_Number%> <%=@permit.Street_Name%></summary>
+      <div id="permits" aria-hidden="false">
+        <%= form_with model: @permit, url: permit_path(@permit, Permit_Type: @permit_type), method: :patch, local: true do |f| %>
+          <%= render partial: "electric_form", locals: { f: f, edit: true } %>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
+  <% if @permit_type == "Building" %>
+    <details class="section-details" open>
+      <summary class="section-summary">🏗️ Building Permit #<%=@permit.Permit%> - <%=@permit.Street_Number%> <%=@permit.Street_Name%></summary>
+      <div id="permits" aria-hidden="false">
+        <%= form_with model: @permit, url: permit_path(@permit, Permit_Type: @permit_type), method: :patch, local: true do |f| %>
+          <%= render partial: "building_form", locals: { f: f, edit: true } %>
+        <% end %>
+      </div>
+    </details>
+  <% end %>
+   <% if @permit_type == "Plumbing" || @permit_type == "Gas" || @permit_type == "Plumbing/Gas" %>
+     <details class="section-details" open>
+       <summary class="section-summary">
+         <% if @permit_type == "Gas" %>
+           🔥 Gas Permit #<%=@permit.Permit%> - <%=@permit.Street_Number%> <%=@permit.Street_Name%>
+         <% else %>
+           🔧 Plumbing Permit #<%=@permit.Permit%> - <%=@permit.Street_Number%> <%=@permit.Street_Name%>
+         <% end %>
+       </summary>
+       <div id="permits" aria-hidden="false">
+         <%= form_with model: @permit, url: permit_path(@permit, Permit_Type: @permit_type), method: :patch, local: true do |f| %>
+           <%= render partial: "plumbing_form", locals: { f: f, edit: true } %>
+         <% end %>
+       </div>
+     </details>
+   <% end %>
+
+<% if @permit.payments.any? %>
+<details class="section-details" open>
+  <summary class="section-summary">Payment History</summary>
+  <div id="payment-history">
+    <table class="table portal-table">
+      <thead>
+        <tr>
+          <th>Payment ID</th>
+          <th>How paid</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Stripe ID</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @permit.payments.order(created_at: :desc).each do |payment| %>
+          <tr>
+            <td><%= payment.payment_number %></td>
+            <td><%= payment.payment_method.to_s.titleize.presence || "—" %></td>
+            <td><%= payment.formatted_amount %></td>
+            <td><%= payment.formatted_status %></td>
+            <td><%= (payment.processed_at || payment.created_at)&.strftime("%b %d, %Y") %></td>
+            <td><code><%= payment.stripe_payment_intent_id.presence || "—" %></code></td>
+            <td>
+              <% if payment.completed? %>
+                <%= link_to "Download Receipt", receipt_payment_path(payment), class: "receipt_popup", data: { turbo: false } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</details>
+<% end %>
+
+<%= stylesheet_link_tag 'permits_show' %>
+
+<% show_inspections = @inspections.present? && (
+     user_signed_in? ||
+     (contractor_signed_in? && contractor_owns_record?(@permit))
+   ) %>
+<% if show_inspections %>
+<details class="section-details" open>
+  <summary class="section-summary">Inspections</summary>
+  <div id="inspections" aria-hidden="false">
+    <%= render partial: "inspections/inspections",
+               locals: { permit: @permit, inspection: @inspections, type: @permit_type } %>
+  </div>
+</details>
+<% end %>
+ <% if @attachments.any?  %>
+ 
+<details class="section-details">
+  <summary class="section-summary">Attachments</summary>
+  <div id="attachments" aria-hidden="false">
+   <%= render :partial => 'attachments/attachments',
+     :locals => {:attachment    => @attachments} %>
+ </div>
+</details>
+   <%end  %>
+<% if @docs.any?  %>
+<details class="section-details">
+  <summary class="section-summary">Documents</summary>
+  <div id="documents" aria-hidden="false">
+     <%= render :partial => 'documents/documents',
+     :locals => {:documents    => @docs, :paginate => false} %>
+ </div>
+</details>
+    <%end%>
+<%if @permit_type == "Building" and @permit.Permit and current_user && !current_user.roles.include?("Online")%>
+
+<details class="section-details">
+  <summary class="section-summary">Details for Electric Permits/Inspections</summary>
+  <div id="electric_permits" aria-hidden="false">
+
+    
+   <% for i in @electric_permits  %>
+    <%= render :partial => 'permit_index_partial', :locals  => { :permit    => i, :permit_type => "Electric", :plumbing_or_gas => ""} %>
+    <% @inspection = i.inspections.order(:ApptStart).where("inspections.permitType='Electric'")%>
+    <%= render :partial => '/inspections/inspections',
+              :locals  => {:inspection => @inspection, :permit    => i, :type => 'Electric'} %>
+
+     <%end%>
+    </div>
+</details>
+<details class="section-details">
+  <summary class="section-summary">
+    <% if @permit_type == "Gas" %>
+      Details for Gas Permits/Inspections
+    <% else %>
+      Details for Plumbing Permits/Inspections
+    <% end %>
+  </summary>
+  <div id="plumbing_permits" aria-hidden="false">
+
+    <% for i in @plumbing_permits  %>
+    <%= render :partial => 'permit_index_partial', :locals  => { :permit    => i, :permit_type => i.Permit_Type == "Gas" ? "Gas" : "Plumbing" , :plumbing_or_gas => i.Permit_Type} %>
+     <% @inspection= Inspection.where("Permit = ? AND permitType = ?", i.Permit, i.Permit_Type).load%>
+
+    <%= render :partial => '/inspections/inspections',
+              :locals  => {:inspection => @inspection,:permit    => i, :type => i.Permit_Type} %>
+
+     <%end%>
+     </div>
+ </details>
+<details class="section-details">
+  <summary class="section-summary">Certificates of Occupancy</summary>
+  <div id="cofos" aria-hidden="false">
+    <% if @cofos.any?  %>
+    <%= render :partial => '/cofos/cofos',
+              :locals  => {:cofos  => @cofos , :paginate => false} %>
+     <%end%>
+    </div>
+  </details>
+
+   <%end%>

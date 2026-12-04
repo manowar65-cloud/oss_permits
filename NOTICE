@@ -1,0 +1,14 @@
+Third-party official forms
+
+This distribution includes Massachusetts government form templates in public/
+(building, electrical, plumbing, gas, certificate of inspection, certificate of
+occupancy, receipt, and related official forms). They are official government
+forms, not part of this project. They are **not** covered by the MIT License
+that applies to the software.
+
+They are available to anyone to use and copy. The project does not claim
+ownership of them, and they are not modified to fit the software. If you fill,
+modify, or re-export one, treat the result as your own work.
+
+This notice accompanies the software as required notice for third-party
+materials, not as a licensing grant.

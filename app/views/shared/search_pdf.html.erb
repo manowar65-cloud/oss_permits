@@ -1,0 +1,12 @@
+<div class="portal-page portal-form receipt-viewer">
+  <div class="portal-heading">
+    <h2><%= @search_pdf_title %></h2>
+    <p>PDF report</p>
+  </div>
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary js-back-or-href" data-href="<%= @search_pdf_back_path %>">Back to last page</button>
+    <%= link_to "Screen search", @search_pdf_back_path, class: "btn btn-primary", data: { turbo: false } %>
+    <%= link_to "Download PDF", @search_pdf_src, class: "btn btn-secondary", data: { turbo: false } %>
+  </div>
+  <iframe class="receipt-frame" title="<%= @search_pdf_title %>" src="<%= @search_pdf_src %>"></iframe>
+</div>

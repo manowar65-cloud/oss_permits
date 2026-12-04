@@ -1,0 +1,50 @@
+<div class="portal-index">
+  <div class="permit-type-header portal-heading">
+    <div class="portal-heading-row">
+      <div>
+        <h2>License Classes</h2>
+        <p>Codes stored on contractors and permits (A, E, MP, CS). Titles can change; a code in use cannot.</p>
+      </div>
+      <%= link_to "New License Class", new_settings_licenseclass_path, class: "btn btn-primary" %>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table table-striped portal-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Title</th>
+          <th>Trade</th>
+          <th>State</th>
+          <th>Slot</th>
+          <th>In use</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @licenseclasses.each do |row| %>
+          <tr>
+            <td><%= row.code %></td>
+            <td><%= row.Name %></td>
+            <td><%= row.trade %></td>
+            <td><%= row.state %></td>
+            <td><%= row.slot %></td>
+            <td><%= row.in_use? ? "Yes" : "No" %></td>
+            <td>
+              <%= link_to "Edit", edit_settings_licenseclass_path(row), class: "btn btn-sm btn-secondary" %>
+              <% unless row.in_use? %>
+                <%= link_to "Delete", settings_licenseclass_path(row), data: { turbo_method: :delete, turbo_confirm: "Delete #{row.code}?" }, class: "btn btn-sm btn-danger" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+        <% if @licenseclasses.empty? %>
+          <tr>
+            <td colspan="7" class="text-center text-muted">No license classes.</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

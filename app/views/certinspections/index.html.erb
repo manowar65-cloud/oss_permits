@@ -1,0 +1,71 @@
+<div class="portal-index">
+  <div class="permit-type-header portal-heading">
+    <h2>Certificate Inspections</h2>
+    <p>
+      Certificate of occupancy inspections
+      <% if @pagy %>
+        <span>(<%= @pagy.count %> inspections)</span>
+      <% elsif @certinspections && @certinspections.respond_to?(:count) %>
+        <span>(<%= @certinspections.count %> inspections)</span>
+      <% end %>
+    </p>
+    <% due = @due_this_month_count.to_i %>
+    <% if can?(:create, Certinspection) && due.positive? %>
+      <%= button_to "Create this month's CIs (#{due} due)", renew_due_certinspections_path,
+            method: :post,
+            class: "btn btn-primary",
+            data: {
+              turbo: false,
+              turbo_confirm: "Create a new CI permit for each prior-year certificate due this month and print payment letters (#{due})?"
+            } %>
+    <% end %>
+  </div>
+
+  <%= form_tag certinspections_path, method: 'get' do %>
+    <%= render partial: 'layouts/search', locals: { mytable: @certinspections } %>
+  <% end %>
+
+  <div class="table-wrap">
+    <table id="gradient-style" class="portal-table" summary="Certificate Inspections">
+      <thead>
+        <tr>
+          <th colspan="9">
+            <div class="modern-pagination">
+              <%== pagy_nav(@pagy) if @pagy && @pagy.pages > 1 %>
+            </div>
+          </th>
+        </tr>
+        <tr class="portal-thead">
+          <th id="nav"></th>
+          <th id="nav"></th>
+          <th id="nav"></th>
+          <th><%= link_to "Permit", certinspections_path(sort: "Permit", direction: toggle_direction("Permit")) %></th>
+          <th class="parcel"><%= link_to "Parcel", certinspections_path(sort: "Parcel", direction: toggle_direction("Parcel")) %></th>
+          <th class="date"><%= link_to "Date", certinspections_path(sort: "Date_Issued", direction: toggle_direction("Date_Issued")) %></th>
+          <th><%= link_to "Street", certinspections_path(sort: "Street_Name", direction: toggle_direction("Street_Name")) %></th>
+          <th><%= link_to "Owner", certinspections_path(sort: "Owner", direction: toggle_direction("Owner")) %></th>
+          <th>Premises</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @certinspections.each do |certinspection| %>
+          <tr>
+            <td id="nav"><%= link_to image_tag("show.png"), certinspection, class: 'ci_popup' %></td>
+            <td id="nav"><% if can?(:edit, certinspection) %><%= link_to image_tag("edit.png"), edit_certinspection_path(certinspection), class: 'ci_popup' %><% end %></td>
+            <td id="nav">
+              <% if can?(:delete, Certinspection) %>
+                <%= link_to image_tag("delete.png"), certinspection, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+              <% end %>
+            </td>
+            <td><%= h certinspection.Permit %></td>
+            <td><%= h certinspection.Parcel %></td>
+            <td><%= h certinspection.Date_Issued %></td>
+            <td><%= h certinspection.Street_Number %> <%= h certinspection.Street_Name %></td>
+            <td><%= h certinspection.Owner %></td>
+            <td><%= h certinspection.Premises %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,76 @@
+
+
+
+
+
+  
+<table  id ="box-table-a" >
+
+  <tr ><th> Mon  <%=@today.monday.strftime("%-m/%-d/%Y")%>  </th> <th>  Address</th><th> Inspection</th><th> Area</th><th></th>
+ <%  if  @inspections_mon %>
+   <% for inspection in @inspections_mon %>
+       
+  </tr> <tr>
+    <td ><%= inspection.ApptStart.to_s(:inspection_time) %></td>
+    <td width="150"> <%=  inspection.ApptLocation %></td>
+    <td><%= inspection.InspectionType %></td>
+    <td><%=h inspection.Floor_Wing %></td>
+        <td><%= link_to 'Show', inspection %></td>
+  </tr>
+ 
+<% end
+end%>
+  <tr><th>Tue <%=@today.monday.advance(:days => 1).strftime("%-m/%-d/%Y")%> </th><th> Address</th><th> Inspection</th><th> Area</th><th></th>
+ <%  if  @inspections_tue %>
+  <% for inspection in @inspections_tue %>
+ </tr> <tr>
+    <td><%= inspection.ApptStart.to_s(:inspection_time) %></td>
+    <td width="150"> <%=  inspection.ApptLocation %></td>
+    <td><%= inspection.InspectionType %>  </td>
+    <td><%=h inspection.Floor_Wing %></td>
+        <td><%= link_to 'Show', inspection %></td>
+ </tr>
+<% end
+end%>
+     <tr><th>Wed  <%=@today.monday.advance(:days => 2).strftime("%-m/%-d/%Y")%> </th><th> Address</th><th> Inspection</th><th> Area</th><th></th>
+ <%  if  @inspections_wed %>
+
+  <% for inspection in @inspections_wed %>
+     </tr><tr>
+    <td><%= inspection.ApptStart.to_s(:inspection_time) %></td>
+    <td width="150"> <%=  inspection.ApptLocation %></td>
+    <td><%= inspection.InspectionType %>    </td>
+    <td><%=h inspection.Floor_Wing %></td>
+        <td><%= link_to 'Show', inspection %></td>
+    </tr>
+
+<% end
+end%>
+     <tr><th>Thu  <%=@today.monday.advance(:days => 3).strftime("%-m/%-d/%Y")%> </th><th> Address</th><th> Inspection</th><th> Area</th><th></th>
+ <%  if  @inspections_thu %>
+  <% for inspection in @inspections_thu %>
+    <tr>
+    <td><%= inspection.ApptStart.to_s(:inspection_time) %></td>
+    <td width="150"> <%=  inspection.ApptLocation %> </td>
+    <td><%= inspection.InspectionType %></td>
+    <td><%=h inspection.Floor_Wing %></td>
+        <td><%= link_to 'Show', inspection %></td>
+     </tr></tr>
+
+<% end 
+end%>
+     <tr><th>Fri  <%=@today.monday.advance(:days => 4).strftime("%-m/%-d/%Y")%> </th><th> Address</th><th> Inspection</th><th> Area</th><th></th>
+     <%  if  @inspections_fri %>
+    <% for inspection in @inspections_fri %>
+    </tr> <tr>
+    <td><%= inspection.ApptStart.to_s(:inspection_time) %></td>
+    <td width="150"> <%=  inspection.ApptLocation %></td>
+    <td><%= inspection.InspectionType %></td>
+    <td><%=h inspection.Floor_Wing %></td>
+        <td><%= link_to 'Show', inspection %></td>
+    </tr>
+
+<% end
+end%>
+    
+</table>

@@ -1,0 +1,16 @@
+  <h1 >
+    <% appsetting = Appsetting.first %>
+    <% if appsetting&.logo&.attached? %>
+      <%= image_tag appsetting.logo, size: "60x60", alt: "Logo" %>
+    <% else %>
+      <%= image_tag 'logo.jpg', size: "60x60", alt: "Logo" %>
+    <% end %>
+    License Module
+  </h1>
+
+
+<table id="newspaper-a">
+
+   <th  align ="center"> <%=button_to "Close this window",'_self', :onclick=>'window.close();' %> </th>
+  
+</table>

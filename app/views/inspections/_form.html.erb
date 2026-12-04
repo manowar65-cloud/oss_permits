@@ -1,0 +1,141 @@
+<% 
+  zone = ActiveSupport::TimeZone.new("Eastern Time (US & Canada)")
+  work_start = current_user.work_start_hour
+  work_end = current_user.work_end_hour
+  slot_duration = current_user.slot_duration_minutes
+%>
+
+<%= f.error_messages %>
+
+<div class="form-section">
+  <div class="section-header">
+    <h3>Appointment Schedule</h3>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :ApptStart, "Start Time" %>
+      <%= f.text_field :ApptStart, 
+          id: 'inspection_ApptStart', 
+          value: f.object.ApptStart.present? ? f.object.ApptStart.in_time_zone(zone).strftime('%Y-%m-%d %I:%M %P') : '', 
+          class: 'form-input', 
+          disabled: edit,
+          data: { 
+            work_start: work_start,
+            work_end: work_end,
+            slot_duration: slot_duration
+          } %>
+    </div>
+    <div class="form-group">
+      <%= f.label :ApptEnd, "End Time" %>
+      <%= f.text_field :ApptEnd, id: 'inspection_ApptEnd', value: f.object.ApptEnd.present? ? f.object.ApptEnd.in_time_zone(zone).strftime('%Y-%m-%d %I:%M %P') : '', class: 'form-input', disabled: edit %>
+    </div>
+    <div class="form-group">
+      <%= f.label :InspectionType, "Inspection Type" %>
+      <%= f.collection_select :InspectionType, @inspectiontypes, :Type, :Type, { prompt: 'Select Type' }, { class: 'form-input', disabled: edit } %>
+    </div>
+    <div class="form-group">
+      <%= f.label :Parcel, "Parcel" %>
+      <%= f.text_field :Parcel, class: 'form-input', disabled: edit %>
+    </div>
+  </div>
+  <%= f.hidden_field :permitType %>
+</div>
+
+<%= f.hidden_field :Permit %>
+
+<div class="form-section">
+  <div class="section-header">
+    <h3>Location</h3>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :Floor_Wing, "Area" %>
+      <%= f.text_field :Floor_Wing, class: 'form-input', disabled: edit %>
+    </div>
+    <div class="form-group">
+      <%= f.label :Street_Number, "Address" %>
+      <%= f.text_field :Street_Number, class: 'form-input', disabled: edit %>
+    </div>
+    <div class="form-group span-2">
+      <%= f.label :ApptLocation, "Street" %>
+      <%= f.text_field :ApptLocation, class: 'form-input', disabled: edit %>
+    </div>
+    <div class="form-group">
+      <%= f.label :Unit, "Unit #" %>
+      <%= f.text_field :Unit, class: 'form-input', disabled: edit %>
+    </div>
+  </div>
+</div>
+
+<div class="form-section">
+  <div class="section-header">
+    <h3>Assignment</h3>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :Inspector, "Inspector" %>
+      <%= f.text_field :Inspector, class: 'form-input', disabled: edit %>
+    </div>
+    <div class="form-group checkbox-group">
+      <%= f.label :Pass do %>
+        <%= f.check_box :Pass, disabled: edit %>
+        <span>Pass</span>
+      <% end %>
+    </div>
+    <div class="form-group checkbox-group">
+      <%= f.label :Fail do %>
+        <%= f.check_box :Fail, disabled: edit %>
+        <span>Fail</span>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<% if @inspection.Permit && edit %>
+  <% permit = find_permit_for_inspection(@inspection) %>
+  <% if permit && permit.respond_to?(:aasm) %>
+  <div class="form-section">
+    <div class="section-header">
+      <h3>Workflow Actions</h3>
+    </div>
+    <p class="section-note">
+      Current permit status: <strong><%= permit.aasm.current_state.to_s.humanize %></strong>
+    </p>
+
+    <% if permit.aasm.current_state == 'inspection_scheduled' %>
+      <p class="section-note">Ready for completion: mark this inspection as passed or failed to advance the permit workflow.</p>
+    <% end %>
+
+    <% if permit.may_complete_inspection? %>
+      <p class="section-note">Inspection can be marked as completed (passed).</p>
+    <% end %>
+
+    <% if permit.may_fail_inspection? %>
+      <p class="section-note">Inspection can be marked as failed.</p>
+    <% end %>
+  </div>
+  <% end %>
+<% end %>
+
+<div class="form-section">
+  <div class="section-header">
+    <h3>Notes</h3>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :PermitDescription, "Description" %>
+      <%= f.text_area :PermitDescription, class: 'form-input', rows: 2, disabled: edit %>
+    </div>
+    <div class="form-group">
+      <%= f.label :ApptNotes, "Notes" %>
+      <%= f.text_area :ApptNotes, class: 'form-input', rows: 2, disabled: edit %>
+    </div>
+    <div class="form-group">
+      <%= f.label :Meter_Qty, "Meter Qty" %>
+      <%= f.text_field :Meter_Qty, class: 'form-input', disabled: edit %>
+    </div>
+  </div>
+  <% if f.object.PMLPUtil_Number.present? %>
+    <p class="form-note">Electric Utility Notice Sent by email with Util#<%= f.object.PMLPUtil_Number %></p>
+  <% end %>
+</div>

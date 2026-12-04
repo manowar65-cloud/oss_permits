@@ -1,0 +1,14 @@
+<h1>User Details</h1>
+<p><strong>Name:</strong> <%= @user.name %></p>
+<p><strong>Email:</strong> <%= @user.email %></p>
+<p><strong>Title:</strong> <%= @user.title %></p>
+<p><strong>Roles:</strong> <%= @user.roles.join(', ') %></p>
+<p><strong>Inspector Types:</strong> <%= @user.inspector_types&.join(', ') || 'None' %></p>
+<p><strong>Admin:</strong> <%= @user.admin? ? 'Yes' : 'No' %></p>
+<p>
+  <strong>Inspection calendar:</strong>
+  <%= link_to 'Subscribe (iCal / Outlook)', inspections_ics_feed_path_for(@user), data: { turbo: false } %>
+  <%= button_to 'Reset calendar link', rotate_ics_feed_token_user_path(@user), method: :post, data: { turbo_confirm: 'Existing Outlook/Apple Calendar subscriptions will stop working until they re-subscribe.' } %>
+</p>
+<%= link_to 'Edit', edit_user_path(@user) %>
+<%= link_to 'Back', users_path %>

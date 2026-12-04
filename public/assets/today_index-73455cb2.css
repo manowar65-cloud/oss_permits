@@ -1,0 +1,16 @@
+/* Today's Dashboard Date Styling */
+.today-date {
+  min-width: 120px;
+}
+
+@media (max-width: 768px) {
+  .page-type-header .today-date {
+    text-align: center !important;
+    margin-top: 15px;
+  }
+
+  .page-type-header > div {
+    flex-direction: column !important;
+    text-align: center !important;
+  }
+}

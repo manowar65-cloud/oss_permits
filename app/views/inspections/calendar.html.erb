@@ -1,0 +1,24 @@
+<%#
+# BEAUTIFY_START - These style changes can be removed by deleting between BEAUTIFY_START and BEAUTIFY_END
+# Calendar page beautification - see _calendar.html.erb for main styles
+%>
+
+<%#= render :partial => "header" %>
+
+<div class="inspection-calendar-page" style="padding: 20px;">
+  <div class="calendar-header" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 15px 20px; margin: 0 0 20px 0; border-radius: 8px; border-left: 4px solid #17a2b8; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+    <h1 style="margin: 0 0 5px 0; color: #495057; font-size: 1.5rem; font-weight: 600;">
+      📅 Inspection Calendar
+    </h1>
+    <p style="margin: 0; color: #6c757d; font-size: 14px;">
+      View and manage your scheduled inspections
+    </p>
+  </div>
+
+  <div class="calendar-container" style="background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 15px;">
+    <%= render :partial => "calendar" , :locals => {:height => 500} %>
+  </div>
+</div>
+
+<%# BEAUTIFY_END %>
+

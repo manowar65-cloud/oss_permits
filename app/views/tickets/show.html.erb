@@ -1,0 +1,80 @@
+
+<%#  Show Documents
+%>
+ <%#= render :partial => 'layouts/header' %>
+
+<% if @ticket %>
+<!-- Ticket Details Heading -->
+<div class="page-type-header" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 20px; margin: 20px 0; border-radius: 8px; border-left: 4px solid #fd7e14; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h2 style="margin: 0; color: #495057; font-weight: 600; font-size: 1.8rem;">
+        📞 Ticket Details
+      </h2>
+      <p style="margin: 8px 0 0 0; color: #6c757d; font-size: 16px;">
+        <% if @ticket.Permit %>
+          Permit #<%= @ticket.Permit %> - Service Request
+        <% else %>
+          Service Request Details
+        <% end %>
+      </p>
+    </div>
+    <% if user_signed_in? && (current_user.admin? || current_user.has_role?('Clerk') || current_user.has_role?('Manager') || current_user.has_role?('Inspector')) %>
+      <% if staff_enter_payment?(@ticket) %>
+        <button type="button" class="btn btn-success btn-sm payment-modal-btn" data-permit-type="Ticket" data-permit-id="<%= @ticket.id %>">
+          💰 Enter Payment
+        </button>
+      <% elsif record_paid?(@ticket) %>
+        <span class="badge bg-success">✓ Paid</span>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+<% end %>
+
+<body>
+      <%= form_for( @ticket) do |f| %>
+          <%= render :partial => 'form', :locals => {:f => f, :edit =>  true} %>
+     
+        <%end %>
+        
+
+  <tr>      
+
+
+</tr>
+     </table>
+ <table id="rounded_tab_top">
+<tr>
+<th>  Inspections   </th>
+</tr>
+</table>
+     <tr>  
+  <div id="inspections" >
+  <%= render :partial => 'inspections/inspections',
+    :locals => {:permit    => @ticket,:inspection => @inspections, :type => "Ticket"} %>
+ </div> 
+ </tr>
+ <tr>
+ <table id="rounded_tab_top">
+<tr>
+<th>  Attachments   </th>
+</tr>
+</table>
+
+ <div id="attachments" >
+  <%= render :partial => 'attachments/attachments',
+    :locals => {:attachment    => @attachment} %>
+</div>
+  </tr>
+   <table id="rounded_tab_top">
+<tr>
+<th>  Documents   </th>
+</tr>
+</table>
+   <tr>
+ <div id="attachments"  >
+  <%= render :partial => 'documents/documents' ,locals: { documents: @documents, paginate:  false, type:  "Ticket"} %>
+</div>
+</tr>
+</body>

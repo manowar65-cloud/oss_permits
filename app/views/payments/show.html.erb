@@ -1,0 +1,177 @@
+<div class="payment-page portal-page">
+  <div class="page-header">
+    <h1>Payment <%= @payment.payment_number %></h1>
+    <div class="header-actions">
+      <%= link_to 'Download Receipt', receipt_payment_path(@payment, format: :pdf), class: 'btn btn-secondary' if @payment.completed? %>
+      <%= link_to 'Back to Permit', paymentable_record_path(@payment.paymentable), class: 'btn btn-secondary' %>
+    </div>
+  </div>
+
+  <% if @payment.completed? %>
+    <div class="alert alert-success">
+      <strong>Payment Completed Successfully!</strong>
+    </div>
+  <% elsif @payment.failed? %>
+    <div class="alert alert-danger">
+      <strong>Payment Failed:</strong> <%= @payment.failure_reason %>
+    </div>
+  <% elsif @payment.pending? %>
+    <div class="alert alert-warning">
+      <strong>Payment Pending:</strong> Stripe has not finished this charge yet.
+      Refresh this page after paying, or continue the card form.
+    </div>
+    <p>
+      <%= link_to "Refresh status from Stripe", payment_path(@payment), class: "btn btn-secondary" %>
+      <% if @payment.paymentable.present? %>
+        <%= link_to "Continue payment",
+                    new_payment_path(paymentable_type: @payment.paymentable_type, paymentable_id: @payment.paymentable_id),
+                    class: "btn btn-primary" %>
+      <% end %>
+    </p>
+  <% elsif @payment.processing? %>
+    <div class="alert alert-info">
+      <strong>Payment Processing:</strong> Your payment is being processed.
+    </div>
+  <% end %>
+
+  <div class="payment-details">
+    <div class="card">
+      <h3>Payment Information</h3>
+      <table class="table">
+        <tr>
+          <td><strong>Payment Number:</strong></td>
+          <td><%= @payment.payment_number %></td>
+        </tr>
+        <tr>
+          <td><strong>Status:</strong></td>
+          <td><span class="status-badge status-<%= @payment.status %>"><%= @payment.formatted_status %></span></td>
+        </tr>
+        <tr>
+          <td><strong>Amount:</strong></td>
+          <td class="amount"><%= @payment.formatted_amount %></td>
+        </tr>
+        <tr>
+          <td><strong>Payment Method:</strong></td>
+          <td><%= @payment.payment_method.titleize %></td>
+        </tr>
+        <tr>
+          <td><strong>Created:</strong></td>
+          <td><%= l(@payment.created_at, format: :long) %></td>
+        </tr>
+        <% if @payment.processed_at.present? %>
+          <tr>
+            <td><strong>Processed:</strong></td>
+            <td><%= l(@payment.processed_at, format: :long) %></td>
+          </tr>
+        <% end %>
+        <% if @payment.processed_by.present? %>
+          <tr>
+            <td><strong>Processed By:</strong></td>
+            <td><%= @payment.processed_by.name %></td>
+          </tr>
+        <% end %>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Permit Information</h3>
+      <table class="table">
+        <tr>
+          <td><strong>Permit Type:</strong></td>
+          <td><%= @payment.paymentable_type %></td>
+        </tr>
+        <tr>
+          <td><strong>Permit Number:</strong></td>
+          <td><%= @payment.paymentable.try(:Permit) || @payment.paymentable.try(:permit_number) || @payment.paymentable_id %></td>
+        </tr>
+        <tr>
+          <td><strong>Address:</strong></td>
+          <td><%= "#{@payment.paymentable.try(:Street_Number)} #{@payment.paymentable.try(:Street_Name)}".strip.presence || @payment.paymentable.try(:Address) || "N/A" %></td>
+        </tr>
+      </table>
+    </div>
+
+    <% if @payment.stripe_payment_intent_id.present? %>
+      <div class="card">
+        <h3>Transaction Details</h3>
+        <table class="table">
+          <tr>
+            <td><strong>Stripe Payment ID:</strong></td>
+            <td><code><%= @payment.stripe_payment_intent_id %></code></td>
+          </tr>
+        </table>
+      </div>
+    <% end %>
+
+    <% if @payment.notes.present? %>
+      <div class="card">
+        <h3>Notes</h3>
+        <p><%= @payment.notes %></p>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<style>
+.payment-page {
+  padding: 20px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.payment-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.amount {
+  font-size: 24px;
+  font-weight: bold;
+  color: #27ae60;
+}
+
+.status-badge {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+.status-completed {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.status-failed {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.status-pending {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status-processing {
+  background-color: #d1ecf1;
+  color: #0c5460;
+}
+
+.status-refunded {
+  background-color: #e2e3e5;
+  color: #383d41;
+}
+</style>

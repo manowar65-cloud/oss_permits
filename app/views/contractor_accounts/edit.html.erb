@@ -1,0 +1,89 @@
+<% provide :title, "My Account" %>
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>My Account</h2>
+    <p>Update your contact details. License class and number are set by the office.</p>
+  </div>
+
+  <%= form_with model: @contractor, url: contractor_account_path, method: :patch, local: true do |f| %>
+    <% if @contractor.errors.any? %>
+      <div class="error-messages">
+        <h2><%= pluralize(@contractor.errors.count, "error") %> prohibited this account from being saved:</h2>
+        <ul>
+          <% @contractor.errors.each do |error| %>
+            <li><%= error.full_message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-section">
+      <h3>License</h3>
+      <p class="field-help"><%= [@contractor.LicenseClass, @contractor.LicenseNumber].compact.join(" ") %> — ask the office to change class or number.</p>
+    </div>
+
+    <div class="form-section">
+      <h3>Contact</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :Name %>
+          <%= f.text_field :Name, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :Firm %>
+          <%= f.text_field :Firm, class: "form-input" %>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group span-2">
+          <%= f.label :Address %>
+          <%= f.text_field :Address, class: "form-input" %>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :City %>
+          <%= f.text_field :City, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :State %>
+          <%= f.text_field :State, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :Zip %>
+          <%= f.text_field :Zip, class: "form-input" %>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :Phone %>
+          <%= f.phone_field :Phone, class: "form-input" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :Email %>
+          <%= f.email_field :Email, class: "form-input" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Password</h3>
+      <p class="field-help">Leave blank to keep your current password.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :password %>
+          <%= f.password_field :password, class: "form-input", autocomplete: "new-password" %>
+        </div>
+        <div class="form-group">
+          <%= f.label :password_confirmation, "Confirm password" %>
+          <%= f.password_field :password_confirmation, class: "form-input", autocomplete: "new-password" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <%= f.submit "Save", class: "btn btn-primary" %>
+      <%= link_to "Back to dashboard", contractor_dashboard_path, class: "btn btn-secondary" %>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,49 @@
+<% contractor_authenticated = session[:contractor_id].present? || warden.authenticate(scope: :contractor).present? rescue false %>
+<% if contractor_authenticated || (current_user && can?(:edit, @permit)) %>
+<% contractor = warden.authenticate(scope: :contractor) rescue nil %>
+<% @permit.updated_by = current_user&.name || contractor&.Name %>
+<% permit_label = @permit_type.presence || params[:Permit_Type] %>
+
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>Edit <%= permit_label %> Permit</h2>
+    <p><%= @permit.Permit.present? ? "Permit ##{@permit.Permit}" : "Draft application" %></p>
+  </div>
+
+  <%= form_for @permit, :url => {:Permit_Type => params[:Permit_Type],:controller => 'permits', :action => 'update',:id => @permit.id}, :html => {:multipart => true, :id => "permit_edit" } do |f| %>
+
+    <% if @permit.errors.any? %>
+      <div class="alert alert-danger error-messages">
+        <h4>Please correct the following errors:</h4>
+        <ul>
+          <% @permit.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= f.hidden_field :updated_by  %>
+
+    <% puller_locked = @permit.respond_to?(:puller_locked?) && @permit.puller_locked? %>
+    <% if @permit_type == "Electric"  %>
+      <%= render :partial => 'electric_form', :locals => {:f => f, :edit => false, :puller_locked => puller_locked} %>
+    <%end%>
+
+    <% if @permit_type == "Building"  %>
+      <%= render :partial => 'building_form', :locals => {:f => f, :edit => false, :puller_locked => puller_locked} %>
+    <%end%>
+    <% if @permit_type == "Plumbing" || @permit_type == "Gas" || @permit_type == "Plumbing/Gas"  %>
+      <%= render :partial => 'plumbing_form', :locals => {:f => f, :edit => false, :puller_locked => puller_locked} %>
+    <%end%>
+
+    <div class="form-actions">
+      <%= f.submit('Update', class: "btn btn-primary", :onclick => "return confirm('Are you sure you want to Save?')") %>
+    </div>
+  <% end %>
+</div>
+<%else%>
+<h2 id= "header-style"> You are not authorized to manage this section. <p>
+If this is in error please contact system administrator!
+</h2>
+<%end%>

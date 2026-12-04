@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Production-bar suite. The unfiltered bin/test has known stale controller specs
+# and is not the bar; this is the set that must stay green.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export CI=1
+
+args=(
+  spec/requests/permit_workflow_spec.rb
+  spec/requests/ci_due_letters_spec.rb
+  spec/requests/ci_final_inspection_spec.rb
+  spec/requests/ci_edit_spec.rb
+  spec/requests/licenseclass_settings_spec.rb
+  spec/requests/permit_puller_snapshot_spec.rb
+  spec/requests/authorization_matrix_spec.rb
+  spec/requests/staff_payment_spec.rb
+  spec/requests/reports_payment_spec.rb
+  spec/requests/stripe_webhook_spec.rb
+  spec/requests/staff_record_persist_spec.rb
+  spec/requests/staff_record_create_spec.rb
+  spec/requests/inspector_status_spec.rb
+  spec/requests/inspector_dashboard_spec.rb
+  spec/requests/attachments_upload_spec.rb
+  spec/requests/contractor_permit_access_spec.rb
+  spec/requests/security_spec.rb
+  spec/requests/search_export_spec.rb
+  spec/requests/ics_feed_spec.rb
+  spec/jobs/permit_expiration_job_spec.rb
+  spec/jobs/process_paid_permits_job_spec.rb
+  spec/features/smoke_spec.rb
+)
+
+if command -v mise >/dev/null 2>&1; then
+  exec mise exec -- bundle exec rspec --format progress "${args[@]}"
+else
+  exec bundle exec rspec --format progress "${args[@]}"
+fi

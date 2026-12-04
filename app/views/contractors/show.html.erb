@@ -1,0 +1,16 @@
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>Contractor</h2>
+    <p><%= [@contractor.Name, @contractor.Firm].compact.reject(&:blank?).join(" — ") %></p>
+  </div>
+
+  <%= form_for(@contractor) do |f| %>
+    <%= render partial: "form", locals: { f: f, disable: true } %>
+    <div class="form-actions">
+      <% if can?(:edit, @contractor) %>
+        <%= link_to "Edit", edit_contractor_path(@contractor), class: "btn btn-primary" %>
+      <% end %>
+      <%= link_to "Back to list", contractors_path, class: "btn btn-secondary" %>
+    </div>
+  <% end %>
+</div>

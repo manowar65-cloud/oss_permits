@@ -1,0 +1,214 @@
+<% identity_locked = edit || local_assigns.fetch(:puller_locked, false) %>
+
+ 
+  <%= f.error_messages if f %>
+
+
+
+
+  <%= javascript_include_tag 'permits_plumbing_form.js' %>
+
+
+     <table id="newspaper-a">
+	     <tr>
+
+
+	 <td align="center" colspan ="4">   MASSACHUSETTS UNIFORM APPLICATION FOR PERMIT TO DO
+	 	<%if @permit.Permit_Type%>
+	 	 <%=@permit.Permit_Type.upcase%>
+	 	 <%end%>
+	  WORK
+    </td>
+    </tr>
+    <tr>
+     <td>  Date <%=  f.text_field :Entry_Date, :size => 12 , :disabled => edit, :class=>"text" %>  </td>
+     <td>  Permit No <%= f.text_field :Permit,:size => 10,:disabled => true, :class=>"text"%>	 </td>
+     <td>  Parcel  <%= f.text_field :Parcel, :size => 8 , :disabled => edit, :class=>"text"%> </td>
+      <td>    Type of Occupancy: <%=  f.select :Occupancy_Type, [['Commercial'], ['Educational'], ['Industrial'], ['Institutional'], ['Residential']], {:selected => @permit.Occupancy_Type || 'Residential'},{:disabled => edit} %> </td>
+    </tr>
+    <tr>
+     <td>    Street No <%=  f.text_field :Street_Number, :size => 4 , :disabled => edit, :class=>"text" %> </td>
+     <td>    Street Name <%=  f.text_field :Street_Name, :size => 15 , :disabled => edit , :class=>"text"%>  </td>
+     <td>    Unit:<%= f.text_field :Unit, :size => 3 , :disabled => edit, :class=>"text"%> </td>
+    
+    <td>   Temp Occupancy Checked <%= f.check_box(:Temp_Co, {:disabled => true})%>  </td>
+     </tr><tr>
+    <td>     Owner <%=  f.text_field :Owner, :size => 20 , :disabled => identity_locked, :class=>"text"%> </td>
+    <td> Owner Tel <%= f.text_field :Owner_Phone, :size => 12  , :disabled => identity_locked, :class=>"text"%></td>
+
+    </tr> <tr>
+	  <td>  Work Type  <%=  f.select :Work_Type, [['New'], ['Alteration'], ['Renovation'], ['Replacement']], {},{:disabled => edit} %> </td> 
+    </td>
+
+<%if (can?(:manage, Plumbing) || can?(:edit, Plumbing)) and edit == false
+       
+        	 disabled = false 
+        	 
+            else
+        disabled = true
+       end
+     %>
+   
+   <td>  Approved?  <%= f.check_box(:Approval, {:disabled => disabled})%>		</td>
+    <td> Final Occupancy Checked:  <%= f.check_box(:Final_Co, {:disabled => true})%> </td>
+  <td>   Plans Submitted:  <%= f.check_box(:Plans_Submitted , {:disabled => edit})%> </td>
+	
+	 </tr> 
+		
+
+	</table>
+
+
+
+  <table  id="newspaper-a">
+
+    <tr>
+    <th > <%= f.label :Permit_Type, "Permit Type"%> </th>
+
+     <th colspan ="1"> <%= f.label :Description  %> </th>
+      <th>     Building Permit:</th>
+       <th><%= @permit.Building_Permit_Number %>   </th>  <th colspan ="1"> Cost: <%=number_to_currency(@permit.Building_Cost)%></th>
+
+    </tr>
+    <%= f.hidden_field :Building_Permit_Number %>
+
+     <tr>
+       <td rowspan ="2">  <%= f.text_field :Permit_Type, :size => 10, :disabled => edit , :class=>"text" %> </td>
+
+      <td  colspan="4" rowspan ="2">  <%= f.text_area :Description, :cols => 58, :rows => 2, :disabled => edit , :class=>"text"  %></td>
+      </tr>
+    <tr>
+      <td colspan="5">Job Cost: $<%= f.text_field :Building_Cost, :size => 10, :class=>"text js-plumbing-fee" , :disabled => edit %></td>
+    </tr>
+
+   	</table>
+
+  <table  id="newspaper-a" class="notes">
+
+  <tr>
+    <th > Rough Notes </th>
+     <th  > Final Notes </th>
+  </tr>
+ 
+  <tr>
+  
+    <th  rowspan="3" align="Top">   <%= f.text_area :RINote, :cols => 40, :rows => 3 , :disabled => edit, :class=>"text"  %></th>
+  
+    <th> <%= f.text_area :FINote, :cols => 40, :rows => 3 , :disabled => edit, :class=>"text"  %>  </th>
+
+  </tr>
+
+    <tr> </tr>
+ <tr> </tr>
+  </table>
+<table id="newspaper-a">
+ <tr>  <th> Fixture</th> <th> Location</th><th> Qty</th>
+<%if @disable == false%>
+   <th></th>
+<%end%>
+ </tr>
+
+ 
+  <%= f.fields_for :permitfixtures do |builder| %>
+
+  <%= render 'permitfixture_fields', f: builder, disable: @disable %>
+
+   <% end %>
+
+<%if @disable == false%>
+  <tr>
+    <td colspan="4" style="text-align: center;">
+      <%=link_to_add_fields "Add Fixture", f, :permitfixtures%>
+    </td>
+  </tr>
+<%end%>
+</table>
+
+	<%# Plumber License info%>
+<% unless identity_locked %>
+<table id="gradient-style" class="nav" >
+  <tr>
+       <td colspan="1" ALIGN ="center" > <%= link_to('Add New Licensee', {:controller => 'contractors', :action => 'new'},{ :class => 'contractor_popup', data: { turbo: false }}) %></td>
+       <td colspan="1" ALIGN ="center" > <%= link_to('Search Licensee', contractors_path(select: 'plumber'), class: 'contractor_popup', data: { turbo: false }) %></td>
+
+      </tr>
+     </table>
+<% end %>
+
+	   <table id="newspaper-a">
+	   
+	    <tr>
+	     <td  style = "color:brown">&nbsp&nbsp&nbsp&nbsp&nbsp Plumber </td>
+		   <td  align="center"> <%=  f.select :Plumber_License_Type, Licenseclass.options_for(trade: ["Plumbing", "Gas"], current: f.object.Plumber_License_Type).presence || [["MP — Master Plumber", "MP"], ["JP — Journeyman Plumber", "JP"], ["MG — Master Gas Fitter", "MG"], ["JG — Journeyman Gas Fitter", "JG"]], { include_blank: "Select class", selected: Licenseclass.selected_code(f.object.Plumber_License_Type) },{:disabled => identity_locked} %></td>
+
+       <td   align="center">  <%= f.text_field :Plumber_License_Number ,:size => 20, :disabled => identity_locked, :class=>"text"  %> </td>
+
+
+	     </tr>
+       
+	   </table>
+	   
+	  <div class="contractor_update">
+	  <% if @contractor %>
+	  <%= render :partial => 'contractors/license1', :locals => {:licensee => @contractor, :edit => edit} %>
+	  <%end%>
+	  </div>
+	 
+<table id="newspaper-a">
+
+    <tr>
+    	<td colspan="4" > I have liability insurance policy or its substantial equivalent which meets the requirements of MGL. Ch. 142 ? Yes <%= f.check_box(:Liability_Yes, {:disabled => edit})%> No <%= f.check_box(:Liability_No, {:disabled => edit})%></td>
+ </tr>
+ <tr>
+      <td colspan="4" > If you have checked Yes, please indicate the type of coverage by checking the appropriate box below.</td>
+
+    </tr>
+    <tr>
+ <td colspan="4"> A liability insurance policy
+  <%= f.radio_button :Insurance_Type, 'A liability insurance policy', :value => 'A liability insurance policy' , :disabled => edit%>
+      Other type of indemnity <%= f.radio_button :Insurance_Type, 'Other type of indemnity', :value => 'Other type of indemnity' , :disabled => edit%>
+      Bond <%= f.radio_button :Insurance_Type, 'Bond', :value => 'Bond' , :disabled => edit%> </td>
+    </tr>
+ <tr>
+ </tr>
+   <tr>
+     <th colspan="4">  OWNER’S INSURANCE WAIVER: I am aware that the licensee does not have the insurance coverage required by Chapter 142 of the Massachusetts General Laws, and that my signature on this permit application waives this requirement.</th>
+   </tr>
+   <tr>
+     <th >Insurance Waiver Signed by</th>
+   <th > <%=  f.text_field :Owner_Agent_Signature , :size => 40 ,:disabled => edit, :class=>"text" %> </th>
+   <th >Owner or Agent</th>
+   <th  > <%= f.select :Owner_Agent ,[['Owner'], ['Agent']], {:include_blank => true }, {:disabled => edit}%> </th>
+   </tr>
+
+
+
+
+ </table>
+
+<input type="hidden" id="plumbing_multiplier" value="<%= @setting&.PlumbingMultiplier || 0 %>" />
+<input type="hidden" id="plumbing_r_minimum" value="<%= @setting&.PlumbingRMinimum || 50 %>" />
+<input type="hidden" id="plumbing_c_minimum" value="<%= @setting&.PlumbingCMinimum || 100 %>" />
+
+    <table id="newspaper-a">
+    <tr>
+     <td  style = "color:brown">&nbsp&nbsp&nbsp&nbsp&nbsp Permit Fee
+
+	   <td align="right"> $<%= f.text_field :Fee, :size => 10, :disabled => edit, :class=>"text"%> </td>
+
+     </tr>
+<tr >
+	<td colspan="5"><b> By entering your name here you agree that this is a binding signature. </td></b>
+  <td align="right"> <%= f.text_field :signature, :size => 30, :disabled => edit, :class=>"text"%> </td>
+
+     </tr>
+   </table>
+
+
+
+
+
+  
+
+
+

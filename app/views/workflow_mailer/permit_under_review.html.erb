@@ -1,0 +1,14 @@
+<% content_for :title, "Permit Under Review" %>
+
+<p>Hello <%= @user.name %>,</p>
+
+<p>Your <%= @permit_type %> permit <strong><%= @permit_number %></strong> is now under review.</p>
+
+<div class="alert alert-info">
+  <strong>What's happening?</strong>
+  <p>Our staff is currently reviewing your permit application. This typically takes 3-5 business days depending on the complexity of the project.</p>
+</div>
+
+<p style="margin-top: 30px;">
+  <em>This is an automated notification. Please do not reply to this email.</em>
+</p>

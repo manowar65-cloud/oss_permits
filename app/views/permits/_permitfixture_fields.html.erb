@@ -1,0 +1,14 @@
+ 
+  <tr class="fields">
+
+   <td>  <%= f.collection_select :plumbing_fixture_id, (local_assigns[:plumbing_fixtures] || @plumbing_fixtures || Plumbingfixture.all.order(:Name)),:id,:Name, {:prompt => "Select Fixture" , :include_blank => true}, {:disabled => local_assigns[:disable] || @disable || false} %></td>
+
+   <td>  <%= f.select :location, [['Sub Basement'], ['Basement'], ['1st Floor'], ['2nd Floor'], ['3rd Floor'], ['4th Floor'], ['5th Floor'], ['6th Floor'], ['7th Floor'], ['8th Floor']], {},{:disabled => local_assigns[:disable] || @disable || false} %></td>
+
+   <td>  <%= f.text_field :quantity, {:size=>6,:disabled => local_assigns[:disable] || @disable || false, :class=>"text"} %></td>
+<% if local_assigns[:disable] == false || @disable == false || !local_assigns[:disable] %>
+   <td> <%= link_to_remove_fields "X", f %></td>
+<%end%>
+  </tr>
+
+  

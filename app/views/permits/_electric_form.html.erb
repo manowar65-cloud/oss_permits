@@ -1,0 +1,382 @@
+<%= javascript_include_tag "permits_electric_form" %>
+<% identity_locked = edit || local_assigns.fetch(:puller_locked, false) %>
+
+  <%= f.error_messages if f %>
+
+     <table id="newspaper-a">
+<tr>
+ 	 <td align="center" colspan="5">    MASSACHUSETTS UNIFORM APPLICATION FOR PERMIT TO DO ELECTRIC WORK </td>
+     </tr><tr>
+    <td align="center" colspan="5"> All work to be performed in accordance with the Massachusetts Electrical Code (MEC), 527 CMR 12.00</td>
+    </tr>
+   <tr>
+   <td></td>
+   <td >  Date <%=  f.text_field :Entry_Date, :size => 12 , :disabled => edit, :class=>"text" %>  </td>
+    <td>  Permit No <%= f.text_field :Permit,:size => 10,:disabled => true, :class=>"text"%>  </td>
+     <td> Parcel  <%= f.text_field :Parcel, :size => 8 , :disabled => edit, :class=>"text"%>  </td>
+        
+     </tr>
+     <tr>   
+        
+
+        <%# Debug logging removed - was causing symbol conversion errors %>
+       <%if (can?(:manage, Electric) || can?(:edit, Electric)) and edit == false
+         disabled = false
+             else
+         disabled = true
+        end
+      %>
+   </tr> <tr>
+	 
+      <td>   Approval: <%= f.check_box(:Approval, {:disabled => disabled})%> </td>
+
+
+          <td> Temp Occupancy Checked: <%= f.check_box(:Temp_Co, {:disabled => true})%>
+	      
+
+             Final: <%= f.check_box(:Final_Co , {:disabled => true})%>
+	     </td>
+      <td>    Type of Occupancy: <%=  f.select :occupancy_type, [['Commercial'], ['Residential']], {:selected => @permit.occupancy_type || 'Residential'},{:disabled => edit} %> </td>
+      </tr>
+     <tr>
+   
+    <td >  Owner or Tenant </td>
+    <td > <%= f.text_field :Owner , :size => 30, :disabled => identity_locked, :class=>"text"%> </td>
+    <td >  Phone </td>
+    <td><%= f.text_field :Owner_Phone, :size => 16  , :disabled => identity_locked, :class=>"text"%>    </td>
+
+</table>
+
+ <table id="newspaper-a" >
+
+  <tr>
+   
+     <td  > Street No</td>
+     <td>  <%= f.text_field :Street_Number, :size => 6 , :disabled => edit, :class=>"text"%>   </td>
+     <td > Street </td>
+     <td > <%= f.text_field :Street_Name,:size => 30,  :disabled => edit,:class=>'text' %> </td>
+     <td  > Space/Lot/Unit </td>
+     <td>  <%= f.text_field :Unit, :size => 6 , :disabled => edit, :class=>"text"%> </td>
+     
+     
+  </tr>
+  
+   <tr>
+   <th colspan="3">In conjuction with Building Permit: <%= @permit.Building_Permit_Number %>   </th>
+    <th colspan ="4"> Total Cost of Construction: <%=number_to_currency(@permit.Building_Cost)%> </th>
+
+    </tr>
+    <%= f.hidden_field :Building_Permit_Number %>
+    <%= f.hidden_field :Building_Cost %>
+
+  </table>
+
+   <table id="newspaper-a">
+
+
+     <tr align="center">
+     
+       
+     <td> Existing Service </td>
+     <td > <%= f.text_field :Existing_Service_Amps ,:size => 6, :disabled => edit, :class=>"text"%> </td>
+     <td>Amps</td>
+     <td>
+      <%= f.select :Existing_Service_Volts, 
+               options_for_select([["120/240", "120/240"], ["120/208", "120/208"], ["277/480", "277/480"]], f.object&.Existing_Service_Volts || ""),
+               { include_blank: true },
+               { disabled: edit } %>
+     </td>
+     <td>Volts </td>
+     <td >Overhead </td>
+     <td><%= f.check_box(:Existing_Service_Overhead,{:disabled => edit})%> </td>
+     <td> Undgrd </td>
+     <td><%= f.check_box(:Existing_Service_Underground, {:disabled => edit}) %> </td>
+     <td >No. of Meters </td>
+     <td><%= f.text_field :Existing_Service_Meters ,:size => 3, :disabled => edit, :class=>"text"%> </td>
+     </tr>
+
+ <tr align="center">
+     <td> New Service</td>
+      <td > <%= f.text_field :New_Service_Amps ,:size => 6, :disabled => edit, :class=>"text"%> </td>
+      <td>Amps</td>
+          <td>
+      <%= f.select :New_Service_Volts, 
+               options_for_select([["120/240", "120/240"], ["120/208", "120/208"], ["277/480", "277/480"]], f.object&.New_Service_Volts || ""),
+               { include_blank: true },
+               { disabled: edit } %>
+     </td>
+       <td>Volts </td>
+     <td >Overhead </td>
+     <td > <%= f.check_box(:New_Service_Overhead,{:disabled => edit})%> </td>
+     <td> Undgrd </td>
+     <td>  <%= f.check_box(:New_Service_Underground, {:disabled => edit})%> </td>
+     <td >No. of Meters </td>
+     <td > <%= f.text_field :New_Service_Meters ,:size => 3, :disabled => edit, :class=>"text"%> </td>
+     </tr>
+   </table>
+<table id="newspaper-a">
+       <tr>
+         <td colspan ="1">Number of Feeders and Ampacity</td>
+         <td align="left">   <%= f.text_field :Feeder_Ampacity, :size => 25 ,:disabled => edit , :class=>"text"%> </td>
+         <td>Utility Authorization No.</td>
+         <td align="left">   <%= f.text_field :Util_Authorization_Number, :size => 6 ,:disabled => edit , :class=>"text"%> </td>
+         <td align="right" colspan ="2">Temporary Service? <%= f.check_box(:Temporary_Service, {:disabled => edit}) %> </td>
+       </tr>
+  </table>
+	 <table id="newspaper-a">
+
+	    <tr>
+	    <th  > <%= f.label :Description  %> </th>
+            <th  > Notes </th>
+	 
+	    </tr>
+	    <tr>
+	    <td  rowspan ="2" >  <%=  f.text_area :Description, :cols => 60, :rows => 2, :disabled => edit , :class=>"text" %></td>
+            <td  rowspan ="2">  <%= f.text_area :Notes, :cols =>30,:rows => 2, :disabled => edit, :class=>"text" %> </td>
+	    </tr>
+            <tr></tr>
+<tr>
+	
+	
+      <th colspan="2">Completion of the following table may be waived by the Inspector of Wires. </th>
+    </tr>
+ </table>
+
+
+<table id="electric-fixtures">
+    <tr>
+
+
+   <td>No. of Rec. Luminaires</td>
+   <td > <%= f.text_field :Recessed_Luminaires ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td >No. of Ceil-Susp. Fans</td>
+   <td > <%= f.text_field :Paddle_Fans ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   
+   <td > Transformers</td>
+   <td > <%= f.text_field :Transformers ,:size => 2, :disabled => edit, :class=>"text"%> 
+    KVA <%= f.text_field :Transformers_KVA ,:size => 2, :disabled => edit, :class=>"text"%> </td>
+   </tr>
+   <tr>
+   <td>No. of Luminaire Outlets</td>
+   <td > <%= f.text_field :Luminaire_Outlet ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td>No. of Hot Tubs</td>
+   <td > <%= f.text_field :Hot_Tubs ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+    <td >Generators</td>
+   <td > <%= f.text_field :Generators ,:size => 2, :disabled => edit, :class=>"text"%> 
+   KVA  <%= f.text_field :Generators_KVA ,:size => 2, :disabled => edit, :class=>"text"%>   </td>
+   </tr>
+
+   <tr>
+   <td>No. of Luminaire </td>
+   <td > <%= f.text_field :Luminaires ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td colspan ="2">Pool Above Ground
+   <%= f.radio_button :Swimming_Pool, 'Above Ground', :value => 'Above Ground' , :disabled => edit%> 
+   Inground <%= f.radio_button :Swimming_Pool, 'Inground', :value => 'Inground' , :disabled => edit%></td>
+
+   <td>No. of EBU's </td>
+   <td > <%= f.text_field :EBUs ,:size => 5, :disabled => edit, :class=>"text"%>  </td>
+  
+   </tr>
+
+    <tr>
+   <td>No. Receptacles </td>
+   <td > <%= f.text_field :Receptacles ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td>No. of Oil Burners</td>
+   <td > <%= f.text_field :Oil_Burners ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td>Fire Alarm Zones</td>
+   <td > <%= f.text_field :Fire_Alarm_Zones ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+ 
+   
+</tr>
+
+    <tr>
+   <td>No. Switches</td>
+   <td > <%= f.text_field :Switches ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td>No. of Gas Burners</td>
+   <td > <%= f.text_field :Gas_Burners ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td>FA Initiating Devices</td>
+   <td > <%= f.text_field :Fire_Alarm_Initiating_Devices ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+  
+</tr>
+
+       <tr >
+   <td>No. Ranges</td>
+   <td > <%= f.text_field :Ranges ,:size => 5, :disabled => edit , :class=>"text"%> </td>
+   <td colspan="2">No. AC's.
+   <%= f.text_field :AC ,:size => 3, :disabled => edit, :class=>"text"%>Total Tons<%= f.text_field :AC_Tons ,:size => 3, :disabled => edit, :class=>"text"%> </td>
+   <td>FA Alerting Devices</td>
+   <td > <%= f.text_field :Fire_Alarm_Alerting_Devices ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   
+   </tr>
+
+   <tr>
+   <td>No. Disposals</td>
+   <td > <%= f.text_field :Disposals ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td colspan="2">H. Pumps
+   <%= f.text_field :Heat_Pump,:size => 2, :disabled => edit, :class=>"text"%>Tons &nbsp<%= f.text_field :Heat_Pump_Tons ,:size => 2, :disabled => edit, :class=>"text"%>
+   KW&nbsp<%= f.text_field :Heat_Pump_KW ,:size => 2, :disabled => edit, :class=>"text"%> </td>
+  
+ 
+  <td>FA Self Cont. Devices</td>
+   <td > <%= f.text_field :Fire_Alarm_Self_Contained_Devices ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   </tr>
+
+   <tr>
+   <td>No. Dishwashers</td>
+   <td > <%= f.text_field :Dishwashers ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td colspan="2">Space Heating KW
+   <%= f.text_field :Space_Heating_KW,:size => 2, :disabled => edit, :class=>"text"%> </td>
+  <td colspan="2">FA Connect - Local
+  <%= f.radio_button :Fire_Alarm_Connection, 'Local', :value => 'Local' , :disabled => edit, :class=>"text"%>
+      Municipal <%= f.radio_button :Fire_Alarm_Connection, 'Municipal', :value => 'Municipal' , :disabled => edit, :class=>"text"%>
+   Other <%= f.radio_button :Fire_Alarm_Connection, 'Other', :value => 'Other' , :disabled => edit, :class=>"text"%></td>
+   </tr>
+
+   <tr>
+   <td>No. of Dryers</td>
+   <td > <%= f.text_field :Dryers ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td colspan="2">Heating Appliance
+   <%= f.text_field :Heating_Appliances,:size => 2, :disabled => edit, :class=>"text"%>
+   KW<%= f.text_field :Heating_Appliances_KW ,:size => 2, :disabled => edit, :class=>"text"%> </td>
+   <td>Security Devices</td>
+   <td > <%= f.text_field :Security_System_Devices ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   </tr>
+
+   <tr>
+   <td>No. of Water Heaters</td>
+   <td > <%= f.text_field :Water_Heaters ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td colspan="2">No. of Signs
+   <%= f.text_field :Signs,:size => 2, :disabled => edit, :class=>"text"%> </td>
+   <td>Data Devices</td>
+   <td > <%= f.text_field :Data_Wiring_Devices ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   </tr>
+
+   <tr>
+   <td>No. Hydromassage Tubs</td>
+   <td > <%= f.text_field :Hydromassage_Bathtubs ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   <td colspan="2">No. of Motors
+    <%= f.text_field :Motors,:size => 2, :disabled => edit, :class=>"text"%>
+   HP<%= f.text_field :Motors_HP ,:size => 2, :disabled => edit, :class=>"text"%> </td>
+   <td>Telecomm Devices</td>
+   <td > <%= f.text_field :Telecomm_Devices ,:size => 5, :disabled => edit, :class=>"text"%> </td>
+   </tr>
+
+</table>
+<table id="newspaper-a">
+
+    <tr>
+     <th colspan="4">Estimated Value of Work
+            <%= f.text_field :Estimated_Value ,:size => 10, :disabled => edit, :class=>"text"%> </th>
+      
+   <tr>
+    <th >Work to Start</th>
+   <th > <%=  f.text_field :Work_to_Start , :size => 10 ,:disabled => edit, :class=>"text"%> </th>
+   <th style="font-size: 10px;" >Inspections to be requested in accordance with MEC Rule 10, and upon completion.</th>
+   </tr>
+    <tr>
+     <th style="font-size: 10px;" colspan="3">INSURANCE COVERAGE: Unless waived by the owner, no permit for the performance of electrical work may issue unless the licensee provides proof of liability insurance including “completed operation” coverage or its substantial equivalent. The undersigned certifies that such coverage is in force, and has exhibited proof of same to the permit issuing office.</th>
+   </tr>
+
+
+</table>
+<table id="newspaper-a">
+  <tr>
+ <td >Insurance Coverage - Insurance
+  <%= f.radio_button :Insurance_Type, 'Insurace', :value => 'Insurance' , :disabled => edit%>
+      Bond <%= f.radio_button :Insurance_Type, 'Bond', :value => 'Bond' , :disabled => edit%>
+   Other <%= f.radio_button :Insurance_Type, 'Other', :value => 'Other' , :disabled => edit%></td>
+  <td > Specify <%= f.text_field :Specify_Insurance ,:size => 40, :disabled => edit, :class=>"text"%></td>
+   </tr>
+
+   <tr>
+     <td colspan="2" style="font-size: 10px;" > I certify, under the pains and penalties of perjury, that the information on this application is true and complete.</td>
+   </tr>
+   </table>
+
+<%# Electrical Firm License info%>
+<%if can?(:manage, Contractor) && !identity_locked %>
+<table id="gradient-style" class="nav" >
+  <tr>
+       <td colspan="1" ALIGN ="center" > <%= link_to('Add New Licensee', {:controller => 'contractors', :action => 'new'},{ :class => 'contractor_popup', data: { turbo: false }}) %></td>
+       <td colspan="1" ALIGN ="center" > <%= link_to('Search Licensee', contractors_path(select: 'applicant'), class: 'contractor_popup', data: { turbo: false }) %></td>
+
+      </tr>
+     </table>
+<%end%>
+
+
+   <table id="newspaper-a" class="nav">
+    <tr>
+     <td  style = "color:brown">&nbsp&nbsp&nbsp&nbsp&nbsp Applicant
+   	 <td > <%= f.select :License_Class , Licenseclass.options_for(trade: "Electric", slot: "applicant", current: f.object.License_Class).presence || [['A'], ['C'], ['AA'],['MR'],['E'], ['D'],['B'], ['EE'],['JR']], { include_blank: "Select class", selected: Licenseclass.selected_code(f.object.License_Class) }, {:disabled => identity_locked}%></td>
+
+	   <td> <%= f.text_field :License_Number ,:size => 8, :disabled => identity_locked, :class=>"text"%> </td>
+
+
+      <td  style = "color:brown">&nbsp&nbsp&nbsp&nbsp&nbsp  Licensee</td>
+
+	 	 <td ><%= f.select :License_Class_Two , Licenseclass.options_for(trade: "Electric", slot: "licensee", current: f.object.License_Class_Two).presence || [['E'], ['D'],['B'], ['EE'],['JR']], { include_blank: "Select class", selected: Licenseclass.selected_code(f.object.License_Class_Two) }, {:disabled => identity_locked}%></td>
+
+	   	 <td  > <%= f.text_field :License_Number_Two ,:size => 8, :disabled => identity_locked, :class=>"text"%> </td>
+     <td >Security Work License</td>
+     <td > <%=  f.text_field :Security_License , :size => 25 ,:disabled => edit, :class=>"text"%> </td>
+
+      </tr>
+    <tr>
+      <td style="color:brown">Business (A1 / C1)</td>
+      <td><%= f.select :Business_License_Class, Licenseclass.options_for(slot: "business").presence || [["A1"], ["C1"]], { include_blank: true }, { disabled: identity_locked } %></td>
+      <td><%= f.text_field :Business_License_Number, size: 10, disabled: identity_locked, class: "text" %></td>
+      <td colspan="5" style="font-size: 11px; color: #555;">Company permit: A1 Electrical Business or C1 Systems Business. Individual Master working in their own name leaves this blank.</td>
+    </tr>
+   </table>
+   
+       <div class="contractor_update">
+       <%
+        if @contractor %>
+       <%= render :partial => 'contractors/license1', :locals => {:licensee => @contractor, :edit => edit} %>
+       <%end%>
+       </div>
+       <table id="rounded_tab" class="contractor_update2">
+      <%
+       if @contractor2 %>
+  
+     
+       <%= render :partial => 'contractors/license2', :locals => {:licensee => @contractor2, :edit => edit} %>
+
+      <%end%>
+    </table>
+
+
+
+
+	
+	  <%#= render :partial => 'contractors/license1',  :locals => {:licensee => @licensee}  %>
+	  <%#end%>
+	  
+	 <%#  </table> %>
+<input type="hidden" id="electric_multiplier" value="<%= @setting&.ElectricMultiplier || 0 %>" />
+<input type="hidden" id="electric_building_cost" value="<%= @permit.Building_Cost || 0 %>" />
+<input type="hidden" id="electric_r_minimum" value="<%= @setting&.ElectricRMinimum || 50 %>" />
+<input type="hidden" id="electric_c_minimum" value="<%= @setting&.ElectricCMinimum || 100 %>" />
+
+	   <table id="newspaper-a">
+	  <tr >
+	<td colspan="5"><b> By entering your name here you agree that this is a binding signature. </td>
+  <td align="right"> <%= f.text_field :signature, :size => 30, :disabled => edit, :class=>"text"%> </td>
+
+     </tr>
+  </table>
+	   <table id="newspaper-a">
+       <tr>
+     <td >Owner or Agent Insurance Waiver</td>
+   <td > <%=  f.text_field :Owner_Agent_Signature , :size => 25 ,:disabled => edit, :class=>"text"%> </td>
+
+   <td>Phone Number</td>
+   <td > <%= f.text_field :Owner_Agent_Phone ,:size =>10, :disabled => edit, :class=>"text"%> </td>
+    <td  style = "color:brown">Permit Fee </td>
+
+	   <td align="right"> $<%= f.text_field :Fee, :size => 10, :disabled => edit, :class=>"text"%> </td>
+</tr>
+   </table>
+     
+

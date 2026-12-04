@@ -1,0 +1,18 @@
+<% if can?(:edit, @cofo) %>
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>Edit Certificate of Occupancy</h2>
+    <p><%= @cofo.CONumber.present? ? "CO ##{@cofo.CONumber}" : "Certificate of Occupancy" %></p>
+  </div>
+  <%= form_for(@cofo) do |f| %>
+    <%= render :partial => 'form', :locals => {:f => f, :edit => false} %>
+    <div class="form-actions">
+      <%= f.submit('Update', class: "btn btn-primary", :onclick => "return confirm('Are you sure you want to Save?')") %>
+    </div>
+  <% end %>
+</div>
+<%else%>
+<h2 id= "header-style"> You are not authorized to manage this section. <p>
+If this is in error please contact system administrator!
+</h2>
+<%end%>

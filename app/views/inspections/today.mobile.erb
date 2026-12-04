@@ -1,0 +1,28 @@
+
+<%= render :partial => "header" %>
+
+   
+
+ <ul data-role="listview" data-inset="true" >
+ 	
+<% for inspection in @inspections %>
+ 
+<%if inspection.Fail%>
+ <li data-icon="delete">	
+ <%end%> 
+
+<% zone = ActiveSupport::TimeZone.new("Eastern Time (US & Canada)")%>
+
+ <%if inspection.Pass%>
+ <li data-icon="check">	
+ 	<%else if !inspection.Fail%>
+ <li data-icon="info">
+ 	<%end%>	
+	<%end%>
+ 	
+ 	<%= link_to h(inspection.ApptStart.in_time_zone(zone).strftime('%I:%M %P') + "  " + inspection.ApptLocation+ "  " +  inspection.InspectionType ) , inspection , 'data-ajax'=> "false"%>
+ 
+
+ </li>
+<% end -%>
+</ul>

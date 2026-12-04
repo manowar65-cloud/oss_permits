@@ -1,0 +1,38 @@
+<div class="login-container">
+  <div class="login-header">
+    <div class="logo-section">
+      <%= image_tag "permitslogo.jpg", height: 70, width: 70, alt: "Logo", class: "login-logo" %>
+      <div class="app-info">
+        <h1 class="app-title">PermitsOnline</h1>
+        <p class="city-name"><%= city_town %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-card">
+    <h2 class="login-title">Contractor Login</h2>
+    <p class="login-subtitle">Please sign in to your account</p>
+
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "login-form" }, data: { turbo: false }) do |f| %>
+      <div class="form-group">
+        <%= f.label :email, class: "form-label" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", class: "form-input", placeholder: "Enter your email" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :password, class: "form-label" %>
+        <%= f.password_field :password, autocomplete: "current-password", class: "form-input", placeholder: "Enter your password" %>
+      </div>
+
+      <div class="form-actions">
+        <%= f.submit "Sign In", class: "login-btn" %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="login-links">
+    <%= link_to "Forgot your password?", new_password_path(resource_name) %>
+    <%= link_to "Need to create a password?", new_registration_path(resource_name) %>
+    <%= link_to "Staff Login", new_user_session_path %>
+  </div>
+</div>

@@ -1,0 +1,708 @@
+<% provide :title, "Dashboard" %>
+<div class="portal-page dashboard-container">
+
+  <div class="portal-hero dashboard-header">
+    <div class="portal-hero-row">
+      <div>
+        <h1>
+          <% if current_user && (current_user.admin? || current_user.has_role?('Manager')) %>
+            Admin Dashboard
+           <% elsif current_user&.inspector? || current_user&.has_role?('Inspector') || current_user&.has_role?('inspector') %>
+             Inspector Dashboard
+          <% elsif current_contractor&.Online_Access %>
+            <% associated_user = User.find_by(email: current_contractor.Email) %>
+            <% if associated_user.present? %>
+              Contractor Dashboard (Full Access)
+            <% else %>
+              Contractor Dashboard
+            <% end %>
+          <% else %>
+            User Dashboard
+          <% end %>
+        </h1>
+        <p>Welcome back, <%= current_contractor&.Name || current_user&.name %>! Here's your workflow overview.</p>
+      </div>
+      <div class="portal-hero-date">
+        <%= Time.current.strftime('%B %d, %Y') %>
+        <small><%= Time.current.strftime('%A') %></small>
+      </div>
+    </div>
+  </div>
+
+   <!-- Contractor Permit Lists -->
+   <% if current_contractor&.Online_Access %>
+     <% associated_user = User.find_by(email: current_contractor.Email) %>
+     <% if associated_user.blank? %>
+       <!-- Regular contractor - show their permits -->
+       <div class="contractor-section" style="background: white; padding: 12px 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px;">
+          <h2 style="margin: 0 0 20px 0; color: #495057; font-size: 1.5rem;">📋 Your Permits</h2>
+
+          <% if @contractor_draft_permits && @contractor_draft_permits.any? %>
+            <div class="permit-section" style="margin-bottom: 20px;">
+              <h3 style="color: #ffc107;">Draft Applications (<%= @draft_total || @contractor_draft_permits.count %>)</h3>
+              <% @contractor_draft_permits.first(5).each do |permit| %>
+                <div class="permit-item" style="padding: 15px; border: 1px solid #e9ecef; border-radius: 8px; margin-bottom: 10px; background: #f8f9fa;">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                      <strong><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                      <div style="font-size: 0.9rem; color: #6c757d;"><%= permit.Description %></div>
+                    </div>
+                    <div class="permit-item-actions">
+                      <%= link_to "Submit", change_status_permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit), submit: true), class: "btn btn-sm btn-success", data: { turbo: false } %>
+                        <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-outline-info permit_popup", data: { turbo: false } %>
+                      <%= link_to "Edit", edit_permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-outline-warning permit_popup", data: { turbo: false } %>
+                    </div>
+                  </div>
+                </div>
+             <% end %>
+             <%= dashboard_view_all_link("draft applications", @draft_total || @contractor_draft_permits.count, "draft") %>
+           </div>
+         <% end %>
+
+          <% if @contractor_submitted_permits && @contractor_submitted_permits.any? %>
+            <div class="permit-section" style="margin-bottom: 20px;">
+              <h3 style="color: #17a2b8;">Submitted Applications (<%= @submitted_total || @contractor_submitted_permits.count %>)</h3>
+              <% @contractor_submitted_permits.first(5).each do |permit| %>
+               <div class="permit-item" style="padding: 15px; border: 1px solid #e9ecef; border-radius: 8px; margin-bottom: 10px; background: #f8f9fa;">
+                 <div style="display: flex; justify-content: space-between; align-items: center;">
+                   <div>
+                     <strong><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                     <div style="font-size: 0.9rem; color: #6c757d;"><%= permit.Description %></div>
+                   </div>
+                    <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-info permit_popup", data: { turbo: false } %>
+                 </div>
+               </div>
+             <% end %>
+             <%= dashboard_view_all_link("submitted applications", @submitted_total || @contractor_submitted_permits.count, "submitted") %>
+           </div>
+         <% end %>
+
+          <% if @contractor_under_review_permits && @contractor_under_review_permits.any? %>
+            <div class="permit-section" style="margin-bottom: 20px;">
+              <h3 style="color: #ffc107;">Under Review (<%= @under_review_total || @contractor_under_review_permits.count %>)</h3>
+              <% @contractor_under_review_permits.first(5).each do |permit| %>
+               <div class="permit-item" style="padding: 15px; border: 1px solid #e9ecef; border-radius: 8px; margin-bottom: 10px; background: #f8f9fa;">
+                 <div style="display: flex; justify-content: space-between; align-items: center;">
+                   <div>
+                     <strong><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                     <div style="font-size: 0.9rem; color: #6c757d;"><%= permit.Description %></div>
+                   </div>
+                    <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-warning permit_popup", data: { turbo: false } %>
+                 </div>
+               </div>
+             <% end %>
+             <%= dashboard_view_all_link("under review", @under_review_total || @contractor_under_review_permits.count, "under_review") %>
+           </div>
+         <% end %>
+
+          <% if @contractor_waiting_payment_permits && @contractor_waiting_payment_permits.any? %>
+            <div class="permit-section" style="margin-bottom: 20px;">
+              <h3 style="color: #28a745;">Payment Required (<%= @waiting_payment_total || @contractor_waiting_payment_permits.count %>)</h3>
+              <% @contractor_waiting_payment_permits.first(5).each do |permit| %>
+               <div class="permit-item" style="padding: 15px; border: 1px solid #e9ecef; border-radius: 8px; margin-bottom: 10px; background: #f8f9fa;">
+                 <div style="display: flex; justify-content: space-between; align-items: center;">
+                   <div>
+                     <strong><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                     <div style="font-size: 0.9rem; color: #6c757d;"><%= permit.Description %></div>
+                   </div>
+                    <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-success permit_popup", data: { turbo: false } %>
+                 </div>
+               </div>
+             <% end %>
+             <%= dashboard_view_all_link("awaiting payment", @waiting_payment_total || @contractor_waiting_payment_permits.count, "payment") %>
+           </div>
+         <% end %>
+
+          <% if @contractor_open_permits && @contractor_open_permits.any? %>
+            <div class="permit-section">
+              <h3 style="color: #28a745;">Open Permits (<%= @open_permits_total || @contractor_open_permits.count %>)</h3>
+              <% @contractor_open_permits.first(5).each do |permit| %>
+               <div class="permit-item" style="padding: 15px; border: 1px solid #e9ecef; border-radius: 8px; margin-bottom: 10px; background: #f8f9fa;">
+                 <div style="display: flex; justify-content: space-between; align-items: center;">
+                   <div>
+                     <strong><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                     <div style="font-size: 0.9rem; color: #6c757d;"><%= permit.Description %></div>
+                   </div>
+                    <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-primary permit_popup", data: { turbo: false } %>
+                 </div>
+               </div>
+             <% end %>
+             <%= dashboard_view_all_link("open permits", @open_permits_total || @contractor_open_permits.count, "open", counts_by_type: @open_by_type) %>
+           </div>
+         <% end %>
+       </div>
+     <% end %>
+   <% end %>
+
+    <!-- Contractor-specific content -->
+
+
+
+  <!-- Quick Stats Row -->
+  <div class="stats-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <div class="stat-card" style="background: white; padding: 12px 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #28a745;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Total Permits</h3>
+          <div style="font-size: 1.45rem; font-weight: bold; color: #28a745; margin: 10px 0;"><%= @total_permits || 0 %></div>
+        </div>
+        <div style="font-size: 1.5rem; opacity: 0.3;">📋</div>
+      </div>
+    </div>
+
+    <div class="stat-card" style="background: white; padding: 12px 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #ffc107;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Requires Attention</h3>
+          <div style="font-size: 1.45rem; font-weight: bold; color: #ffc107; margin: 10px 0;"><%= @requires_attention || 0 %></div>
+        </div>
+        <div style="font-size: 1.5rem; opacity: 0.3;">⚠️</div>
+      </div>
+    </div>
+
+    <div class="stat-card" style="background: white; padding: 12px 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #007bff;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Recent Submissions</h3>
+          <div style="font-size: 1.45rem; font-weight: bold; color: #007bff; margin: 10px 0;"><%= @recent_submissions || 0 %></div>
+          <small style="color: #6c757d;">Last 30 days</small>
+        </div>
+        <div style="font-size: 1.5rem; opacity: 0.3;">📈</div>
+      </div>
+    </div>
+
+    <div class="stat-card" style="background: white; padding: 12px 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #dc3545;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Overdue Items</h3>
+          <div style="font-size: 1.45rem; font-weight: bold; color: #dc3545; margin: 10px 0;"><%= @overdue_count || 0 %></div>
+        </div>
+        <div style="font-size: 1.5rem; opacity: 0.3;">⏰</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="dashboard-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+
+    <!-- Left Column -->
+    <div class="left-column">
+
+      <% if user_signed_in? %>
+        <div style="margin-bottom: 30px;">
+          <%= render "dashboard/scheduled_inspections" %>
+        </div>
+      <% end %>
+
+       <!-- Permit Status Boxes -->
+       <div class="permit-status-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; margin-bottom: 30px;">
+          <!-- Draft Applications -->
+          <div class="status-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #6c757d;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+              <div>
+                <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Draft Applications</h3>
+                 <div style="font-size: 2rem; font-weight: bold; color: #6c757d; margin: 5px 0;">
+                   <% if staff_permit_reviewer? %>
+                     <%= @contractor_draft_permits&.count || 0 %>
+                   <% else %>
+                     <%= @contractor_draft_permits&.count || 0 %>
+                   <% end %>
+                 </div>
+                <small style="color: #6c757d;">Not yet submitted</small>
+              </div>
+              <div style="font-size: 1.45rem; opacity: 0.3;">📝</div>
+            </div>
+            <% draft_permits = staff_permit_reviewer? ? @contractor_draft_permits : @contractor_draft_permits %>
+            <% if draft_permits && draft_permits.any? %>
+              <div class="permit-list" style="max-height: 200px; overflow-y: auto;">
+                <% draft_permits.first(5).each do |permit| %>
+                  <div class="permit-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
+                    <div>
+                      <strong style="font-size: 0.9rem; color: #495057;"><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                      <div style="font-size: 0.8rem; color: #6c757d;"><%= permit.Description %></div>
+                    </div>
+                     <div class="permit-item-actions">
+                       <%= link_to "Submit", change_status_permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit), submit: true), class: "btn btn-sm btn-success", data: { turbo: false } %>
+                      <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-outline-info permit_popup", data: { turbo: false } %>
+                       <%= link_to "Edit", edit_permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-outline-warning permit_popup", data: { turbo: false } %>
+                     </div>
+                  </div>
+                <% end %>
+              </div>
+              <%= dashboard_view_all_link("draft applications", @draft_total || draft_permits.count, "draft") %>
+            <% else %>
+              <div style="text-align: center; padding: 20px; color: #6c757d; font-size: 0.9rem;">
+                No draft applications
+              </div>
+            <% end %>
+          </div>
+     
+ 
+
+          <!-- Submitted Permits -->
+          <div class="status-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #17a2b8;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+              <div>
+                <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Submitted Permits</h3>
+                 <div style="font-size: 2rem; font-weight: bold; color: #17a2b8; margin: 5px 0;">
+                   <% if staff_permit_reviewer? %>
+                     <%= @submitted_permits_count || 0 %>
+                   <% else %>
+                     <%= @contractor_submitted_permits&.count || 0 %>
+                   <% end %>
+                 </div>
+                <small style="color: #6c757d;">Awaiting review</small>
+              </div>
+              <div style="font-size: 1.45rem; opacity: 0.3;">📤</div>
+            </div>
+            <% submitted_permits = staff_permit_reviewer? ? @submitted_permits : @contractor_submitted_permits %>
+            <% if submitted_permits && submitted_permits.any? %>
+              <div class="permit-list" style="max-height: 200px; overflow-y: auto;">
+                <% submitted_permits.first(5).each do |permit| %>
+                  <div class="permit-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
+                    <div>
+                      <strong style="font-size: 0.9rem; color: #495057;"><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                      <div style="font-size: 0.8rem; color: #6c757d;"><%= permit.Description %></div>
+                    </div>
+                    <div class="permit-item-actions">
+                      <% if staff_permit_reviewer? %>
+                        <%= link_to "Review", change_status_permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-outline-secondary permit_popup", data: { turbo: false } %>
+                      <% end %>
+                      <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-info permit_popup", data: { turbo: false } %>
+                    </div>
+                  </div>
+                <% end %>
+              </div>
+              <%= dashboard_view_all_link("submitted applications", @submitted_total || @submitted_permits_count || submitted_permits.count, "submitted") %>
+            <% else %>
+              <div style="text-align: center; padding: 20px; color: #6c757d; font-size: 0.9rem;">
+                No submitted permits
+              </div>
+            <% end %>
+          </div>
+
+         <!-- Under Review -->
+         <div class="status-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #ffc107;">
+           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+             <div>
+               <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Under Review</h3>
+                <div style="font-size: 2rem; font-weight: bold; color: #ffc107; margin: 5px 0;">
+                  <% if staff_permit_reviewer? %>
+                    <%= @under_review_count || 0 %>
+                  <% else %>
+                    <%= @contractor_under_review_permits&.count || 0 %>
+                  <% end %>
+                </div>
+               <small style="color: #6c757d;">Being processed</small>
+             </div>
+             <div style="font-size: 1.45rem; opacity: 0.3;">🔄</div>
+           </div>
+            <% under_review_permits = staff_permit_reviewer? ? @under_review_permits : @contractor_under_review_permits %>
+            <% if under_review_permits && under_review_permits.any? %>
+              <div class="permit-list" style="max-height: 200px; overflow-y: auto;">
+                <% under_review_permits.first(5).each do |permit| %>
+                  <div class="permit-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
+                    <div>
+                      <strong style="font-size: 0.9rem; color: #495057;"><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                      <div style="font-size: 0.8rem; color: #6c757d;"><%= permit.Description %></div>
+                    </div>
+                    <div class="permit-item-actions">
+                      <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-warning permit_popup", data: { turbo: false } %>
+                    </div>
+                 </div>
+               <% end %>
+             </div>
+             <%= dashboard_view_all_link("under review", @under_review_total || @under_review_count || under_review_permits.count, "under_review") %>
+           <% else %>
+             <div style="text-align: center; padding: 20px; color: #6c757d; font-size: 0.9rem;">
+               No permits under review
+             </div>
+           <% end %>
+         </div>
+
+         <!-- Approved -->
+         <div class="status-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #28a745;">
+           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+             <div>
+                <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Approved</h3>
+                <div style="font-size: 2rem; font-weight: bold; color: #28a745; margin: 5px 0;">
+                  <% if staff_permit_reviewer? %>
+                    <%= @approved_payment_count || 0 %>
+                  <% else %>
+                    <%= @contractor_approved_permits&.count || 0 %>
+                  <% end %>
+                </div>
+                <small style="color: #6c757d;">Awaiting payment</small>
+             </div>
+             <div style="font-size: 1.45rem; opacity: 0.3;">💰</div>
+           </div>
+            <% approved_permits = staff_permit_reviewer? ? @approved_payment_permits : @contractor_approved_permits %>
+           <% if approved_permits && approved_permits.any? %>
+             <div class="permit-list" style="max-height: 200px; overflow-y: auto;">
+               <% approved_permits.first(5).each do |permit| %>
+                 <div class="permit-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
+                   <div>
+                     <strong style="font-size: 0.9rem; color: #495057;"><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                     <div style="font-size: 0.8rem; color: #6c757d;"><%= permit.Description %></div>
+                   </div>
+                    <div class="permit-item-actions">
+                      <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-success permit_popup", data: { turbo: false } %>
+                    </div>
+                 </div>
+               <% end %>
+             </div>
+             <%= dashboard_view_all_link("approved", @approved_payment_count || approved_permits.count, "approved") %>
+           <% else %>
+             <div style="text-align: center; padding: 20px; color: #6c757d; font-size: 0.9rem;">
+               No approved permits
+             </div>
+           <% end %>
+          </div>
+         <!-- Payment Required -->
+         <div class="status-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #28a745;">
+           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+             <div>
+                <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Payment Required</h3>
+                <div style="font-size: 2rem; font-weight: bold; color: #28a745; margin: 5px 0;">
+                  <% if staff_permit_reviewer? %>
+                    <%= @payment_required_count || 0 %>
+                  <% else %>
+                    <%= @contractor_waiting_payment_permits&.count || 0 %>
+                  <% end %>
+                </div>
+                <small style="color: #6c757d;">Awaiting payment</small>
+             </div>
+             <div style="font-size: 1.45rem; opacity: 0.3;">💰</div>
+           </div>
+            <% payment_required_permits = staff_permit_reviewer? ? @payment_required_permits : @contractor_waiting_payment_permits %>
+           <% if payment_required_permits && payment_required_permits.any? %>
+             <div class="permit-list" style="max-height: 200px; overflow-y: auto;">
+               <% payment_required_permits.first(5).each do |permit| %>
+                 <div class="permit-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
+                   <div>
+                     <strong style="font-size: 0.9rem; color: #495057;"><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                     <div style="font-size: 0.8rem; color: #6c757d;"><%= permit.Description %></div>
+                   </div>
+                    <div class="permit-item-actions">
+                      <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-success permit_popup", data: { turbo: false } %>
+                    </div>
+                 </div>
+               <% end %>
+             </div>
+             <%= dashboard_view_all_link("awaiting payment", @waiting_payment_total || @payment_required_count || payment_required_permits.count, "payment") %>
+           <% else %>
+             <div style="text-align: center; padding: 20px; color: #6c757d; font-size: 0.9rem;">
+               No approved permits
+             </div>
+           <% end %>
+          </div>
+          <!-- Open Permits -->
+          <div class="status-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #28a745;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+              <div>
+                <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Open Permits</h3>
+                <div style="font-size: 2rem; font-weight: bold; color: #28a745; margin: 5px 0;">
+                  <%= @open_permits_total || @contractor_open_permits&.count || 0 %>
+                </div>
+                <small style="color: #6c757d;">Active issued permits</small>
+              </div>
+              <div style="font-size: 1.45rem; opacity: 0.3;">📋</div>
+            </div>
+             <% open_permits = @contractor_open_permits %>
+             <% if open_permits && open_permits.any? %>
+               <div class="permit-list" style="max-height: 200px; overflow-y: auto;">
+                 <% open_permits.first(5).each do |permit| %>
+                   <div class="permit-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
+                     <div>
+                       <strong style="font-size: 0.9rem; color: #495057;"><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                       <div style="font-size: 0.8rem; color: #6c757d;"><%= permit.Description %></div>
+                     </div>
+                     <div class="permit-item-actions">
+                       <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-info permit_popup", data: { turbo: false } %>
+                     </div>
+                  </div>
+                <% end %>
+               </div>
+               <%= dashboard_view_all_link("open permits", @open_permits_total || open_permits.count, "open", counts_by_type: @open_by_type) %>
+             <% else %>
+               <div style="text-align: center; padding: 20px; color: #6c757d; font-size: 0.9rem;">
+                 No open permits
+               </div>
+             <% end %>
+           </div>
+
+         <!-- Overdue Documents -->
+        <div class="status-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #dc3545;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+            <div>
+              <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Overdue Documents</h3>
+              <div style="font-size: 2rem; font-weight: bold; color: #dc3545; margin: 5px 0;"><%= @overdue_documents_count || 0 %></div>
+              <small style="color: #6c757d;">Need attention</small>
+            </div>
+            <div style="font-size: 1.45rem; opacity: 0.3;">📄</div>
+          </div>
+          <% if @overdue_documents && @overdue_documents.any? %>
+            <div class="permit-list" style="max-height: 200px; overflow-y: auto;">
+              <% @overdue_documents.first(5).each do |document| %>
+                <div class="permit-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
+                  <div>
+                    <strong style="font-size: 0.9rem; color: #495057;"><%= link_to (document.Permit.presence || "Document ##{document.id}"), document_path(document), class: "doc_popup", data: { turbo: false } %></strong>
+                    <div style="font-size: 0.8rem; color: #6c757d;"><%= document.Description.presence || document.DocType %> · <%= document.Entry_Date&.strftime("%m/%d/%Y") %></div>
+                  </div>
+                  <div class="permit-item-actions">
+                    <%= link_to "View", document_path(document), class: "btn btn-sm btn-outline-danger doc_popup", data: { turbo: false } %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+            <% if @overdue_documents_count.to_i > ContractorPermitQuery::PREVIEW %>
+              <div class="portal-view-all">
+                <%= link_to "View all overdue documents (#{@overdue_documents_count})", documents_path, class: "btn btn-sm btn-outline-primary" %>
+              </div>
+            <% end %>
+          <% else %>
+            <div style="text-align: center; padding: 20px; color: #6c757d; font-size: 0.9rem;">
+              No overdue documents
+            </div>
+          <% end %>
+        </div>
+
+        <div class="status-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #fd7e14;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+            <div>
+              <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Expired COs</h3>
+              <div style="font-size: 2rem; font-weight: bold; color: #fd7e14; margin: 5px 0;"><%= @expired_cos_count || 0 %></div>
+              <small style="color: #6c757d;">Oldest first</small>
+            </div>
+            <div style="font-size: 1.45rem; opacity: 0.3;">🏠</div>
+          </div>
+          <% if @expired_cos&.any? %>
+            <div class="permit-list" style="max-height: 200px; overflow-y: auto;">
+              <% @expired_cos.each do |cofo| %>
+                <div class="permit-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
+                  <div>
+                    <strong style="font-size: 0.9rem; color: #495057;"><%= link_to (cofo.CONumber.presence || "CO ##{cofo.id}"), cofo_path(cofo), class: "permit_popup", data: { turbo: false } %></strong>
+                    <div style="font-size: 0.8rem; color: #6c757d;">Permit <%= cofo.Permit %> · expired <%= cofo.Date_Expires&.strftime("%m/%d/%Y") %></div>
+                  </div>
+                  <div class="permit-item-actions">
+                    <%= link_to "View", cofo_path(cofo), class: "btn btn-sm btn-outline-warning permit_popup", data: { turbo: false } %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+            <% if @expired_cos_count.to_i > ContractorPermitQuery::PREVIEW %>
+              <div class="portal-view-all">
+                <%= link_to "View all expired COs (#{@expired_cos_count})", cofos_path(expired: 1), class: "btn btn-sm btn-outline-primary" %>
+              </div>
+            <% end %>
+          <% else %>
+            <div style="text-align: center; padding: 20px; color: #6c757d; font-size: 0.9rem;">
+              No expired COs
+            </div>
+          <% end %>
+        </div>
+
+        <div class="status-card" style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #6f42c1;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+            <div>
+              <h3 style="margin: 0; color: #6c757d; font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Expired CIs</h3>
+              <div style="font-size: 2rem; font-weight: bold; color: #6f42c1; margin: 5px 0;"><%= @expired_cis_count || 0 %></div>
+              <small style="color: #6c757d;">Oldest first</small>
+            </div>
+            <div style="font-size: 1.45rem; opacity: 0.3;">📋</div>
+          </div>
+          <% if @expired_cis&.any? %>
+            <div class="permit-list" style="max-height: 200px; overflow-y: auto;">
+              <% @expired_cis.each do |ci| %>
+                <div class="permit-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
+                  <div>
+                    <strong style="font-size: 0.9rem; color: #495057;"><%= link_to "CI ##{ci.Permit}", certinspection_path(ci), class: "permit_popup", data: { turbo: false } %></strong>
+                    <div style="font-size: 0.8rem; color: #6c757d;"><%= ci.premises_line.presence || ci.Description %> · expired <%= ci.Date_Expires&.strftime("%m/%d/%Y") %></div>
+                  </div>
+                  <div class="permit-item-actions">
+                    <%= link_to "View", certinspection_path(ci), class: "btn btn-sm btn-outline-secondary permit_popup", data: { turbo: false } %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+            <% if @expired_cis_count.to_i > ContractorPermitQuery::PREVIEW %>
+              <div class="portal-view-all">
+                <%= link_to "View all expired CIs (#{@expired_cis_count})", certinspections_path(expired: 1), class: "btn btn-sm btn-outline-primary" %>
+              </div>
+            <% end %>
+          <% else %>
+            <div style="text-align: center; padding: 20px; color: #6c757d; font-size: 0.9rem;">
+              No expired CIs
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Workflow Status Overview -->
+      <div class="workflow-overview" style="background: white; padding: 12px 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <h2 style="margin: 0 0 20px 0; color: #495057; font-size: 1.5rem;">🔄 Workflow Status Overview</h2>
+
+        <% if @permits_by_status && @permits_by_status.any? %>
+          <div class="status-breakdown">
+            <% @permits_by_status.sort_by { |status, count| -count }.each do |status, count| %>
+              <% next if count.zero? %>
+              <div class="status-item" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f8f9fa;">
+                <div style="display: flex; align-items: center;">
+                   <div class="status-indicator" style="width: 12px; height: 12px; border-radius: 50%; background: <%= workflow_status_color(status) %>; margin-right: 12px;"></div>
+                   <span style="font-weight: 500; color: #495057;"><%= status.to_s.titleize %></span>
+                </div>
+                <div style="display: flex; align-items: center;">
+                  <span style="font-weight: bold; color: #007bff; margin-right: 10px;"><%= count %></span>
+                  <div style="width: 100px; height: 8px; background: #e9ecef; border-radius: 4px;">
+                    <div style="height: 100%; background: <%= workflow_status_color(status) %>; width: <%= (@total_permits && @total_permits > 0 ? (count.to_f / @total_permits * 100).round : 0) %>%; border-radius: 4px;"></div>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div style="text-align: center; padding: 40px; color: #6c757d;">
+            <p>No permits found in the system.</p>
+            <%= link_to "New Permit from Parcel", assessors_path, class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="recent-activity" style="background: white; padding: 12px 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <h2 style="margin: 0 0 20px 0; color: #495057; font-size: 1.5rem;">📝 Recent Activity</h2>
+
+        <% if @recent_activity && @recent_activity.any? %>
+          <div class="activity-timeline">
+            <% @recent_activity.each do |activity| %>
+              <div class="activity-item" style="display: flex; align-items: flex-start; padding: 15px 0; border-bottom: 1px solid #f8f9fa;">
+                <div class="activity-icon" style="width: 40px; height: 40px; border-radius: 50%; background: <%= workflow_status_color(activity.new_status) %>; display: flex; align-items: center; justify-content: center; color: white; margin-right: 15px; flex-shrink: 0;">
+                  <% if activity.new_status == 'submitted' %>📤<% elsif activity.new_status == 'approved' %>✅<% elsif activity.new_status == 'rejected' %>❌<% else %>🔄<% end %>
+                </div>
+                <div class="activity-content" style="flex: 1;">
+                  <div style="font-weight: 500; color: #495057; margin-bottom: 5px;">
+                    <%= activity.trackable_type %> #<%= activity.trackable.permit rescue 'Unknown' %>
+                    <% if activity.old_status.present? %>
+                      changed from <strong><%= activity.old_status.titleize %></strong> to <strong><%= activity.new_status.titleize %></strong>
+                    <% else %>
+                      was <strong><%= activity.new_status.titleize %></strong>
+                    <% end %>
+                  </div>
+                  <div style="color: #6c757d; font-size: 0.9rem;">
+                    <%= time_ago_in_words(activity.created_at) %> ago
+                    <% if activity.changed_by %>
+                      by <%= User.find_by(id: activity.changed_by)&.name || 'System' %>
+                    <% end %>
+                  </div>
+                  <% if activity.change_reason.present? %>
+                    <div style="margin-top: 8px; padding: 8px 12px; background: #f8f9fa; border-radius: 4px; font-size: 0.9rem;">
+                      <strong>Reason:</strong> <%= activity.change_reason %>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div style="text-align: center; padding: 40px; color: #6c757d;">
+            <p>No recent activity found.</p>
+          </div>
+        <% end %>
+      </div>
+
+    </div>
+
+    <!-- Right Column -->
+    <div class="right-column">
+
+      <!-- My Tasks -->
+      <div class="my-tasks" style="background: white; padding: 12px 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px;">
+         <h2 style="margin: 0 0 20px 0; color: #495057; font-size: 1.5rem;">📋 My Tasks</h2>
+
+        <% if @my_tasks && @my_tasks.any? %>
+          <div class="tasks-list">
+            <% @my_tasks.each do |permit| %>
+              <div class="task-item" style="padding: 15px; border: 1px solid #e9ecef; border-radius: 8px; margin-bottom: 10px; background: #f8f9fa;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                  <div>
+                    <strong style="color: #495057;"><%= permit.class.name %> #<%= permit.permit %></strong>
+                    <div style="font-size: 0.9rem; color: #6c757d; margin-top: 2px;">
+                      <%= permit.Street_Number %> <%= permit.Street_Name %>
+                    </div>
+                  </div>
+                  <span class="badge" style="background: <%= workflow_status_color(permit.status) %>; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">
+                    <%= human_status_name(permit.status) %>
+                  </span>
+                </div>
+                 <div style="display: flex; justify-content: space-between; align-items: center;">
+                   <small style="color: #6c757d;">
+                     Updated <%= time_ago_in_words(permit.updated_at) %> ago
+                   </small>
+                   <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-outline-primary permit_popup", data: { turbo: false } %>
+                 </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div style="text-align: center; padding: 30px; color: #6c757d;">
+            <p>No tasks assigned to you at this time.</p>
+          </div>
+        <% end %>
+      </div>
+
+      <%= render "dashboard/fee_revenue" %>
+
+      <% if contractor_signed_in? %>
+      <div class="quick-actions" style="background: white; padding: 12px 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <h2 style="margin: 0 0 20px 0; color: #495057; font-size: 1.5rem;">Quick Actions</h2>
+        <div class="action-buttons">
+          <%= link_to assessors_path, class: "action-btn", style: "display: block; padding: 12px 15px; margin-bottom: 10px; background: #007bff; color: white; text-decoration: none; border-radius: 6px; text-align: center;" do %>
+            New Permit from Parcel
+          <% end %>
+          <% if can_start_permit_from_building? %>
+            <%= link_to permits_path(Permit_Type: "Building", start: new_trade_permit_type), class: "action-btn", style: "display: block; padding: 12px 15px; margin-bottom: 10px; background: #0d6efd; color: white; text-decoration: none; border-radius: 6px; text-align: center;" do %>
+              New Permit From Bldg Permit
+            <% end %>
+          <% end %>
+          <%= link_to dashboard_status_index_path("open"), class: "action-btn", style: "display: block; padding: 12px 15px; margin-bottom: 10px; background: #28a745; color: white; text-decoration: none; border-radius: 6px; text-align: center;" do %>
+            View open permits
+          <% end %>
+        </div>
+      </div>
+      <% end %>
+
+      <% if (current_user && (current_user.admin? || current_user.has_role?('Manager'))) || (current_contractor&.Online_Access && User.find_by(email: current_contractor.Email)&.admin?) %>
+        <!-- Admin Section -->
+        <div class="admin-section" style="background: white; padding: 12px 14px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+          <h2 style="margin: 0 0 20px 0; color: #495057; font-size: 1.5rem;">👑 Admin Tools</h2>
+
+          <div class="admin-actions">
+            <%= link_to "➕ Add New User", new_user_path, class: "btn btn-primary btn-block", style: "margin-bottom: 10px;" %>
+            <%= link_to "🔍 View All Users", users_path, class: "btn btn-outline-primary btn-block", style: "margin-bottom: 10px;" %>
+            <%= link_to "📊 Reports", reports_path, class: "btn btn-outline-secondary btn-block" %>
+          </div>
+
+          <h3 style="margin: 20px 0 15px 0; color: #495057; font-size: 1.2rem;">👥 Recent Users</h3>
+          <% if @users && @users.any? %>
+            <div class="users-list">
+              <% @users.first(3).each do |user| %>
+                <div class="user-item" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f8f9fa;">
+                  <div>
+                    <strong style="font-size: 0.9rem;"><%= user.name %></strong>
+                    <div style="font-size: 0.8rem; color: #6c757d;"><%= user.email %></div>
+                  </div>
+                  <%= link_to "Edit", edit_user_path(user), class: "btn btn-sm btn-outline-primary" %>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p style="color: #6c757d; font-size: 0.9rem;">No other users found.</p>
+          <% end %>
+        </div>
+      <% end %>
+
+    </div>
+  </div>
+</div>
+
+<%= stylesheet_link_tag 'application' %>

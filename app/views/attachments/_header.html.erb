@@ -1,0 +1,53 @@
+<%#Inspections Header File%>
+<div id ="header">
+<div id="flash" class="flash_html">
+<% unless flash[:notice].blank? %>
+<%= flash[:notice]%>
+<% end %>
+<% unless flash[:error].blank? %>
+<%= flash[:error]%>
+<% end %></div>
+<table id="header-style">
+<tr>
+<td><img  height ="60" width="60"  src="../../images/logo.jpg" alt="Logo" /> </td>
+<td >  <%= city_town  %>  </td>
+
+<th align = "right">
+<% if user_signed_in? %>
+  You are logged in as <%= h current_user.name %>
+ <%= link_to "Logout", destroy_user_session_path, data: { turbo_method: :delete } %>
+<% else %>
+  You are currently not logged in.
+  <%= link_to 'Login', new_user_session_path %>
+<% end %>
+
+<p>
+    <% if mobile_device? %>
+      <%= link_to "Full Site", :mobile => 0 %>
+    <% else %>
+      <%= link_to "Mobile Site", :mobile => 1 %>
+    <% end %>
+  </p>
+
+ </tr>
+
+</table>
+
+</div>
+
+<div id ="nav">
+<table id="attach_header-style" >
+  <td > 
+     <ul class="menu">
+  	  
+    <li class="top"> <%=link_to ' <span><b>Close this window</b></span> '.html_safe,'javascript: window.opener.location.reload(); javascript: self.close()',{:class=>"top_link"}%>  </li>
+
+   
+    </ul>
+  
+</td>
+
+
+ 
+</table>
+</div>

@@ -1,0 +1,64 @@
+<div class="permit-dashboard-item" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; margin-bottom: 10px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; transition: background-color 0.2s ease;">
+  <div style="flex: 1;">
+    <div style="font-weight: 500; color: #1e293b; font-size: 0.85rem;">
+      <%= permit.Permit %>
+      <%# Determine permit type based on object class or attributes %>
+      <% permit_type = case permit.class.name
+        when "Permit"
+          permit.Permit_Type.presence || "General"
+        when "Electric"
+          "Electric"
+        when "Building"
+          "Building"
+        when "Plumbing"
+          "Plumbing"
+        else
+          "Unknown"
+        end %>
+      <% if permit_type && permit_type != "General" %>
+        <span style="background: #e2e8f0; color: #475569; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 6px;">
+          <%= permit_type %>
+        </span>
+      <% end %>
+    </div>
+    <div style="color: #64748b; font-size: 0.75rem;">
+      <%# Handle different address field names %>
+      <% address = case permit.class.name
+        when "Permit"
+          permit.Address
+        when "Electric", "Building", "Plumbing"
+          [permit.Street_Number, permit.Street_Name].compact.join(" ") if permit.respond_to?(:Street_Number) && permit.respond_to?(:Street_Name)
+        else
+          nil
+        end %>
+      <%= address&.truncate(35) %>
+    </div>
+    <%# Handle different owner field names %>
+    <% owner = case permit.class.name
+      when "Permit"
+        permit.Owner
+      when "Electric", "Building", "Plumbing"
+        permit.Owner if permit.respond_to?(:Owner)
+      else
+        nil
+      end %>
+    <% if owner.present? %>
+      <div style="color: #64748b; font-size: 0.7rem;">
+        Owner: <%= owner&.truncate(25) %>
+      </div>
+    <% end %>
+  </div>
+  <div style="text-align: right;">
+    <div style="color: #64748b; font-size: 0.75rem;">
+      <%= (permit.updated_at || permit.created_at)&.strftime("%m/%d") %>
+    </div>
+    <div style="margin-top: 4px;">
+      <%# All specialty routes redirect to permits controller - use consistent linking %>
+      <% link_path = { controller: 'permits', action: 'show', id: permit.id } %>
+      <%= link_to 'View Details', link_path,
+                  class: 'permit-view-link ci_popup',
+                  style: "color: #{status_color || '#3b82f6'}; font-size: 0.75rem; text-decoration: none; font-weight: 500; padding: 4px 8px; border-radius: 4px; transition: background-color 0.2s ease;",
+                  data: { turbo: false } %>
+    </div>
+  </div>
+</div>

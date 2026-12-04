@@ -1,0 +1,99 @@
+
+
+<%if  controller.action_name == 'edit' || controller.action_name == 'new' 
+
+if @building_permit  %>
+<%= hidden_field_tag( 'building_finalco', @building_permit.Final_Co )%>
+<%else%>
+<%= hidden_field_tag( 'building_finalco', false )%>
+<%end%>
+
+<%if !@electric_not_final[0] %>
+    <%= hidden_field_tag( 'electric_finalco', true )%>
+<%= hidden_field_tag( 'electric_permit', "" )%>
+<%else%>
+     <%= hidden_field_tag( 'electric_finalco', false )%>
+      <%= hidden_field_tag( 'electric_permit', @electric_not_final[0].Permit )%>
+<%end%>
+ <%if !@plumbing_not_final[0]%>
+    <%= hidden_field_tag( 'plumbing_finalco', true)%>
+<%= hidden_field_tag( 'plumbing_permit', "")%>
+<%else%>
+     <%= hidden_field_tag( 'plumbing_finalco', false )%>
+   <%= hidden_field_tag( 'plumbing_permit', @plumbing_not_final[0].Permit )%>
+<%end
+
+end%>
+
+
+<% if params[:building_id]
+ @cofo.Permit = @building_permit.Permit
+end
+%>
+
+  <%= f.error_messages %>
+  <% if not @cofo.CONumber
+
+
+
+     checkyear
+  
+     newpermit = newpermit("co")
+          
+     end
+  %>
+ 
+
+    <table id="gradient-style" >
+    <tr>
+     <th > <%= f.label :Entry_Date , "Entry Date", :size => 40 %> </th>
+     <th > <%= f.label :Permit,"Permit", :size => 10 %> </th>
+     <th > <%= f.label :CONumber,"CO Number", :size => 10 %> </th>
+
+     <th  colspan="2"> <%= f.label :Date_Expires , "Expiration Date", :size => 40 %> </th>
+
+    </tr>
+    <tr>
+     <td > <%= f.date_select :Entry_Date, :size => 40, :disabled => edit %></td>
+     <td > <%= f.text_field :Permit,:size => 10 , :disabled => edit%> </td>
+     <td > <%= f.text_field :CONumber,:size => 10, :value => newpermit , :disabled => edit%> </td>
+     <td colspan="2"> <%= f.date_select :Date_Expires, :size => 40, :include_blank => true , :disabled => edit%></td
+    </tr>
+
+    <tr>
+
+      <th> CO Type </th>
+      <th> Final </th>     <th>  Temp?</th>
+       <th colspan="2"> Fee </th>
+    
+
+    </tr>
+    <tr>
+       <td align="center"> <%= f.collection_select :Type ,@cotypes, :CoType, :CoType ,{}, {:disabled => edit}%></td>
+       <td align="center">  <%= f.check_box(:Final, :onclick =>"checkfinal(this.form);", :disabled => edit)%> </td>
+ 
+
+        <td align="center"> <%= f.check_box(:Temp, :onclick =>"checkfinal(this.form);", :disabled => edit)%>   </td>
+         <td align="center" colspan="2"> <%= f.text_field :Fee,  :size => 6, :disabled => edit %>
+
+
+
+    </tr>
+    <tr>
+      <th> Stipulations </th>
+      <td colspan="4">  <%= f.text_area :Stipulations, :cols => 60, :rows => 2, :disabled => edit%> </td>
+
+    </tr>
+    <th colspan ="5" align ="center"> Building Permit Info</th>
+    <tr>
+    <th> Address </th>
+    <th> Owner  </th>
+    <th colspan ="3"> Description </th>
+    </tr> <tr>
+    <td> <%=h @building_permit.Street_Number%> <%=h @building_permit.Street_Name%> </td>
+    <td> <%=h @building_permit.Owner%> </td>
+    <td colspan="3"> <%=h @building_permit.Description%> </td>
+    </tr>
+</table>
+
+<%= javascript_include_tag 'cofos_form.js' %>

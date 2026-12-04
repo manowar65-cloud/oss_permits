@@ -1,0 +1,186 @@
+<% payment_staff = current_user && (current_user.admin? || current_user.has_role?("Clerk") || current_user.has_role?("Manager")) %>
+<% from_date = @receipt_from || Date.current %>
+<% to_date = @receipt_to || Date.current %>
+
+<div class="portal-page">
+  <div class="permit-type-header portal-heading">
+    <h2>Receipts</h2>
+    <p>Print a miscellaneous receipt, or list payments by date and download CSV or PDF.</p>
+  </div>
+
+  <% if flash[:notice].present? %>
+    <div class="alert alert-info"><%= flash[:notice] %></div>
+  <% end %>
+  <% if flash[:alert].present? %>
+    <div class="alert alert-danger"><%= flash[:alert] %></div>
+  <% end %>
+
+  <div class="row g-4">
+    <% if payment_staff %>
+      <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+          <div class="card-header bg-white">
+            <h3 class="h5 mb-0">Miscellaneous receipt</h3>
+            <p class="text-muted small mb-0">A one-off fee that is not a permit or certificate.</p>
+          </div>
+          <div class="card-body">
+            <%= form_tag enter_misc_receipt_reports_path, method: :post do %>
+              <div class="mb-3">
+                <%= label_tag :Name, "Name", class: "form-label" %>
+                <%= text_field_tag :Name, params[:Name], class: "form-control", required: true %>
+              </div>
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <%= label_tag :Street_Number, "Street no.", class: "form-label" %>
+                  <%= text_field_tag :Street_Number, params[:Street_Number], class: "form-control" %>
+                </div>
+                <div class="col-md-8 mb-3">
+                  <%= label_tag :Street_Name, "Street", class: "form-label" %>
+                  <%= text_field_tag :Street_Name, params[:Street_Name], class: "form-control" %>
+                </div>
+              </div>
+              <div class="mb-3">
+                <%= label_tag :Description, "Description", class: "form-label" %>
+                <%= text_field_tag :Description, params[:Description], class: "form-control" %>
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <%= label_tag :Fee, "Fee", class: "form-label" %>
+                  <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <%= text_field_tag :Fee, params[:Fee], class: "form-control", required: true %>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <%= label_tag :Check_Number, "Check number", class: "form-label" %>
+                  <%= text_field_tag :Check_Number, params[:Check_Number], class: "form-control" %>
+                </div>
+              </div>
+              <div class="mb-3">
+                <%= label_tag :Entry_Date, "Entry date", class: "form-label" %>
+                <div><%= select_date Date.current, prefix: "Entry_Date", order: [:month, :day, :year] %></div>
+              </div>
+              <%= submit_tag "Save and print", class: "btn btn-primary" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <div class="<%= payment_staff ? "col-lg-7" : "col-12" %>">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-white">
+          <h3 class="h5 mb-0">Payment report</h3>
+          <p class="text-muted small mb-0">One day or a date range. List on screen, or download CSV or PDF.</p>
+        </div>
+        <div class="card-body">
+          <%= form_tag daily_receipts_reports_path, method: :get, data: { turbo: false } do %>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <%= label_tag :from, "From", class: "form-label" %>
+                <div class="d-flex flex-wrap gap-1">
+                  <%= select_month from_date, { prefix: "from" }, { class: "form-select form-select-sm" } %>
+                  <%= select_day from_date, { prefix: "from" }, { class: "form-select form-select-sm" } %>
+                  <%= number_field_tag "from[year]", from_date.year, min: 1980, max: Date.current.year, class: "form-control form-control-sm", style: "width: 5.5rem;", title: "Year (1980 through this year)" %>
+                </div>
+                <div class="form-text">Type the year (1980–<%= Date.current.year %>).</div>
+              </div>
+              <div class="col-md-6 mb-3">
+                <%= label_tag :to, "To", class: "form-label" %>
+                <div class="d-flex flex-wrap gap-1">
+                  <%= select_month to_date, { prefix: "to" }, { class: "form-select form-select-sm" } %>
+                  <%= select_day to_date, { prefix: "to" }, { class: "form-select form-select-sm" } %>
+                  <%= number_field_tag "to[year]", to_date.year, min: 1980, max: Date.current.year, class: "form-control form-control-sm", style: "width: 5.5rem;", title: "Year (1980 through this year)" %>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <%= submit_tag "View on screen", name: "view", value: "Screen", class: "btn btn-primary", data: { turbo: false } %>
+              <%= submit_tag "PDF", name: "view", value: "PDF", class: "btn btn-outline-primary", data: { turbo: false } %>
+              <%= submit_tag "CSV", name: "view", value: "CSV", class: "btn btn-outline-primary", data: { turbo: false } %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <% if @receipt_rows %>
+    <div class="card shadow-sm mt-4">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h3 class="h5 mb-0">Receipts <%= from_date.strftime("%m/%d/%Y") %><%= " – #{to_date.strftime("%m/%d/%Y")}" unless from_date == to_date %></h3>
+          <p class="text-muted small mb-0">
+            <%= pluralize(@pagy&.count || @receipt_rows.size, "payment") %>
+            <% if @pagy && @pagy.pages > 1 %>
+              · showing <%= @pagy.from %>–<%= @pagy.to %>
+            <% end %>
+          </p>
+        </div>
+        <div class="fw-semibold">Total <%= number_to_currency(@receipt_total) %></div>
+      </div>
+      <% if @receipt_months&.any? %>
+        <div class="px-3 pt-3">
+          <h4 class="h6 mb-2">Totals by month</h4>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th class="text-end">Payments</th>
+                  <th class="text-end">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @receipt_months.each do |month| %>
+                  <tr>
+                    <td><%= month[:label] %></td>
+                    <td class="text-end"><%= month[:count] %></td>
+                    <td class="text-end"><%= number_to_currency(month[:total]) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% end %>
+      <div class="card-body p-0">
+        <% if @receipt_rows.any? %>
+          <div class="table-responsive">
+            <table class="table table-striped mb-0">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Number</th>
+                  <th>Address</th>
+                  <th>Description</th>
+                  <th class="text-end">Amount</th>
+                  <th>Check</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @receipt_rows.each do |row| %>
+                  <tr>
+                    <td><%= row.date&.strftime("%m/%d/%Y") %></td>
+                    <td><%= row.kind %></td>
+                    <td><%= row.number %></td>
+                    <td><%= row.address %></td>
+                    <td><%= row.description %></td>
+                    <td class="text-end"><%= number_to_currency(row.amount) %></td>
+                    <td><%= row.check %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+          <% if @pagy && @pagy.pages > 1 %>
+            <div class="p-3"><%== pagy_nav(@pagy) %></div>
+          <% end %>
+        <% else %>
+          <p class="text-muted p-3 mb-0">No receipts in this date range.</p>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

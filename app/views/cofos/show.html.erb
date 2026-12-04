@@ -1,0 +1,42 @@
+
+ <%#cofo %>
+
+<% if @cofo %>
+<div class="page-type-header portal-heading">
+  <div class="portal-heading-row">
+    <div>
+      <h2>Certificate of Occupancy Details</h2>
+      <p>COFO #<%= @cofo.CONumber || 'N/A' %></p>
+    </div>
+    <% if user_signed_in? && (current_user.admin? || current_user.has_role?('Clerk') || current_user.has_role?('Manager') || current_user.has_role?('Building')) %>
+      <% if staff_enter_payment?(@cofo) %>
+        <button type="button" class="btn btn-success btn-sm payment-modal-btn" data-permit-type="Cofo" data-permit-id="<%= @cofo.id %>">
+          💰 Enter Payment
+        </button>
+      <% elsif record_paid?(@cofo) %>
+        <span class="badge bg-success">✓ Paid</span>
+        <% if (receipt_href = record_receipt_href(@cofo)) %>
+          <%= link_to "View Receipt", receipt_href, class: "btn btn-outline-primary btn-sm receipt_popup", data: { turbo: false } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+<% end %>
+
+
+<%#= render :partial => "layouts/header" %>
+<body>
+      <%= form_with model: @cofo, url: cofos_path, local: true  do |f| %>
+      
+        <%= render :partial => 'form', :locals => {:f => f, :edit => true} %>
+
+       
+
+        <%end %>
+
+ 
+
+     </table>
+
+</body>

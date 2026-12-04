@@ -1,0 +1,51 @@
+<h1>New building</h1>
+
+<%= form_for(@building) do |f| %>
+  <%= f.error_messages %>
+
+  <p>
+    <%= f.label :Permit %><br />
+    <%= f.text_field :Permit %>
+  </p>
+  <p>
+    <%= f.label :Map %><br />
+    <%= f.text_field :Map %>
+  </p>
+  <p>
+    <%= f.label :Lot %><br />
+    <%= f.text_field :Lot %>
+  </p>
+  <p>
+    <%= f.label :EntryDate %><br />
+    <%= f.date_select :EntryDate %>
+  </p>
+  <p>
+    <%= f.label :Address %><br />
+    <%= f.text_field :Address %>
+  </p>
+  <p>
+    <%= f.label :Description %><br />
+    <%= f.text_area :Description %>
+  </p>
+  <p>
+    <%= f.label :Owner %><br />
+    <%= f.text_field :Owner %>
+  </p>
+  <p>
+    <%= f.label :Architect %><br />
+    <%= f.text_field :Architect %>
+  </p>
+  <p>
+    <%= f.label :Contractor %><br />
+    <%= f.text_field :Contractor %>
+  </p>
+  <p>
+    <%= f.label :Phone %><br />
+    <%= f.text_field :ContractorPhone %>
+  </p>
+  <p>
+    <%= f.submit "Create" %>
+  </p>
+<% end %>
+
+<%= link_to 'Back', buildings_path %>

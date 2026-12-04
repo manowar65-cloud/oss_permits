@@ -1,0 +1,49 @@
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>Edit Reinspection Fee</h2>
+    <p><%= @reinspection_fee.inspection_type %></p>
+  </div>
+
+  <%= form_with model: [:settings, @reinspection_fee], local: true do |f| %>
+    <div class="form-section">
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :inspection_type %>
+          <%= f.text_field :inspection_type, class: 'form-input', required: true %>
+        </div>
+        <div class="form-group">
+          <%= f.label :permit_type %>
+          <%= f.select :permit_type,
+              options_for_select([['All', 'All'], ['Building', 'Building'], ['Electric', 'Electric'], ['Plumbing', 'Plumbing']], @reinspection_fee.permit_type),
+              {}, class: 'form-input' %>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :base_fee, 'First Reinspection Fee' %>
+          <%= f.number_field :base_fee, class: 'form-input', step: '0.01', min: '0' %>
+        </div>
+        <div class="form-group">
+          <%= f.label :second_fee, 'Second Reinspection Fee' %>
+          <%= f.number_field :second_fee, class: 'form-input', step: '0.01', min: '0' %>
+        </div>
+        <div class="form-group">
+          <%= f.label :third_fee, 'Third+ Reinspection Fee' %>
+          <%= f.number_field :third_fee, class: 'form-input', step: '0.01', min: '0' %>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group checkbox-group">
+          <%= f.label :is_active do %>
+            <%= f.check_box :is_active %>
+            <span>Active</span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <%= f.submit 'Update', class: 'btn btn-primary' %>
+      <%= link_to 'Cancel', settings_reinspection_fees_path, class: 'btn btn-secondary' %>
+    </div>
+  <% end %>
+</div>

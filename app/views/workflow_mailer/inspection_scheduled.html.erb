@@ -1,0 +1,41 @@
+<% content_for :title, "Inspection Scheduled" %>
+
+<p>Hello,</p>
+
+<p>An inspection has been scheduled for your permit.</p>
+
+<div class="permit-info">
+  <table>
+    <tr>
+      <td>Permit Number:</td>
+      <td><%= @permit_number %></td>
+    </tr>
+    <tr>
+      <td>Permit Type:</td>
+      <td><%= @permit_type %></td>
+    </tr>
+    <tr>
+      <td>Address:</td>
+      <td><%= @address %></td>
+    </tr>
+    <% if @inspection_date %>
+    <tr>
+      <td>Scheduled Date:</td>
+      <td><%= @inspection_date.strftime("%B %d, %Y at %I:%M %p") %></td>
+    </tr>
+    <% end %>
+  </table>
+</div>
+
+<div class="alert alert-warning">
+  <strong>Preparing for Your Inspection:</strong>
+  <ul>
+    <li>Ensure the work is accessible and ready for inspection</li>
+    <li>Have all required documents available on-site</li>
+    <li>Post the permit card visibly at the job site</li>
+  </ul>
+</div>
+
+<p style="margin-top: 30px;">
+  <em>This is an automated notification. Please do not reply to this email.</em>
+</p>

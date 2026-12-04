@@ -1,0 +1,44 @@
+<%#Inspections Header File %>
+
+
+
+
+  <input type="button" id="inspection_menu" value="Menu"  data-ajax= "false" />
+   <ul data-role="listview"   class="menu" data-ajax= "false">
+   	
+   	  <% if current_user && !current_user.roles.include?("Public") %>
+            <% if  controller.action_name != 'index'%>
+             	<li> <a href="/inspections/index" class="top_link" ,data-ajax= "false">Search</a> </li>
+            <%end%>
+         <%if @inspection  %>
+          <li> <%= link_to 'Attach File'.html_safe,{:Permit_Type => 'Inspection', :permit_id => @inspection.id,:controller => 'attachments', :action => 'new'},{'data-ajax'=>"false"}%> </li>
+              <% if  controller.action_name == 'show'%>
+                <li> <%= link_to_if(can?(:edit,@inspection),'Edit Inspection'.html_safe,{:id => @inspection.id, :controller => 'inspections', :action => 'edit'},{'data-ajax'=>"false"})%> </li>
+              <%end%>
+         <%end%>
+  
+        <li> <%= link_to "Inspections".html_safe,{ :controller => 'inspections', :action => 'today'}, {'data-ajax'=>"false"} %> </li>
+        <li> <%= link_to 'Calendar'.html_safe, {:controller => 'inspections', :action => 'calendar'},{'data-ajax'=>"false"} %>   </li>
+
+        
+       <%#=  link_to_function("Print Page".html_safe, "javascript:print()") %></li>
+
+   
+         <% if @inspection and @permit and current_user && current_user.roles.include?("Electric") %>
+        <% if @inspection.EmailSent  %>
+         <%#= link_to 'Email Utility', {:menu => "email",:id=> @inspection.id, :controller => 'inspections', :action => 'send_service_request'},:confirm => "Email has been sent. Send Again?"%>
+                   <%else%>
+         <li><%= link_to 'Email Utility', {:menu => "email",:id=> @inspection.id, :controller => 'inspections', :action => 'send_service_request'},{'data-ajax'=>"false"}%></li>
+         <%end%>
+         <%#= link_to 'Utility Form'.html_safe, {:menu => "print",:id=> @inspection.id, :controller => 'inspections', :action => 'send_service_request'},{'data-ajax'=>"false"}%></li>
+         <%end%>
+ 
+     <%end%>
+      <%#=link_to 'Close '.html_safe,'javascript: window.opener.location.reload(); javascript: self.close()',{'data-ajax'=>"false"}%>  </li>
+
+   
+    </ul>
+  
+
+
+

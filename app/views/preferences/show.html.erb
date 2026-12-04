@@ -1,0 +1,68 @@
+<div class="portal-page portal-form">
+<div class="page-type-header portal-heading">
+  <h2>My Preferences</h2>
+  <p>Customize your inspection scheduling preferences</p>
+</div>
+
+<%= form_with model: @user, url: preferences_path, method: :patch, class: "form-container" do |f| %>
+  <% if @user.errors.any? %>
+    <div class="error-messages">
+      <h3>Please correct the following errors:</h3>
+      <ul>
+        <% @user.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-section">
+    <div class="section-header">
+      <h3>🕐 Work Hours</h3>
+      <p class="section-note">Set your preferred work hours for inspections. These override the global defaults.</p>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :work_start_hour, "Work Day Start (Hour, 0-23)" %>
+        <%= f.number_field :work_start_hour, min: 0, max: 23, class: "form-input" %>
+        <p class="field-help">Default: <%= Appsetting.first&.work_start_hour || 9 %> (9:00 AM)</p>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :work_end_hour, "Work Day End (Hour, 0-23)" %>
+        <%= f.number_field :work_end_hour, min: 0, max: 23, class: "form-input" %>
+        <p class="field-help">Default: <%= Appsetting.first&.work_end_hour || 17 %> (5:00 PM)</p>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group span-3">
+        <%= f.label :work_days, "Work Days (comma-separated, 1=Monday, 7=Sunday)" %>
+        <%= f.text_field :work_days, class: "form-input", placeholder: "1,2,3,4,5" %>
+        <p class="field-help">Default: <%= Appsetting.first&.work_days || "1,2,3,4,5" %> (Monday-Friday)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="section-header">
+      <h3>📅 Scheduling</h3>
+      <p class="section-note">Set your preferred appointment duration.</p>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :slot_duration_minutes, "Default Appointment Duration (minutes)" %>
+        <%= f.number_field :slot_duration_minutes, min: 15, max: 240, step: 15, class: "form-input" %>
+        <p class="field-help">Default: <%= Appsetting.first&.slot_duration_minutes || 30 %> minutes</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit "Save Preferences", class: "btn btn-primary" %>
+    <%= link_to "Back", :back, class: "btn btn-secondary" %>
+  </div>
+<% end %>
+</div>

@@ -1,0 +1,217 @@
+<% provide :title, "Contractor Dashboard" %>
+<div class="portal-page dashboard-container">
+
+  <div class="portal-hero dashboard-header">
+    <div class="portal-hero-row">
+      <div>
+        <h1>Contractor Dashboard</h1>
+        <p>Welcome back, <%= @contractor.Name %>! Here's your permit overview.</p>
+        <div class="portal-hero-meta">
+          <strong>License:</strong> <%= @contractor.LicenseNumber %> (<%= @contractor.LicenseClass %>)
+          &nbsp;|&nbsp;
+          <strong>Firm:</strong> <%= @contractor.Firm %>
+        </div>
+      </div>
+      <div class="portal-hero-date">
+        <%= Time.current.strftime('%B %d, %Y') %>
+        <small><%= Time.current.strftime('%A') %></small>
+      </div>
+    </div>
+  </div>
+
+  <div class="portal-stats stats-row">
+    <div class="portal-stat portal-stat--success stat-card">
+      <h3>Total Permits</h3>
+      <div class="portal-stat-value"><%= (@draft_total || 0) + (@submitted_total || 0) + (@under_review_total || 0) + (@waiting_payment_total || 0) + (@open_permits_total || 0) %></div>
+    </div>
+
+    <div class="portal-stat portal-stat--warning stat-card">
+      <h3>Draft Applications</h3>
+      <div class="portal-stat-value"><%= link_to (@draft_total || 0), dashboard_status_index_path("draft") %></div>
+      <small>Not yet submitted</small>
+    </div>
+
+    <div class="portal-stat portal-stat--info stat-card">
+      <h3>Under Review</h3>
+      <div class="portal-stat-value"><%= link_to (@under_review_total || 0), dashboard_status_index_path("under_review") %></div>
+      <small>Being processed</small>
+    </div>
+
+    <div class="portal-stat portal-stat--success stat-card">
+      <h3>Active Permits</h3>
+      <div class="portal-stat-value"><%= link_to (@open_permits_total || 0), dashboard_status_index_path("open") %></div>
+      <small>Issued permits</small>
+    </div>
+  </div>
+
+  <div class="portal-grid dashboard-grid">
+    <div class="left-column">
+      <div class="portal-status-grid permit-status-grid">
+
+        <div class="portal-card portal-card--draft status-card">
+          <div class="portal-card-head">
+            <h3>Draft Applications</h3>
+            <div class="portal-card-count"><%= @draft_total || 0 %></div>
+            <small>Not yet submitted</small>
+          </div>
+          <% if @recent_draft_permits && @recent_draft_permits.any? %>
+            <div class="portal-permit-list permit-list">
+              <% @recent_draft_permits.first(5).each do |permit| %>
+                <div class="portal-permit-row permit-item">
+                  <div>
+                    <strong><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                    <div class="portal-permit-desc"><%= permit.Description %></div>
+                  </div>
+                  <div class="permit-item-actions">
+                    <%= link_to "Submit", change_status_permit_path(permit, Permit_Type: permit_dashboard_type(permit), submit: true), class: "btn btn-sm btn-success", data: { turbo: false } %>
+                    <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-outline-info ci_popup", data: { turbo: false } %>
+                    <%= link_to "Edit", edit_permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-outline-warning permit_popup", data: { turbo: false } %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+            <%= dashboard_view_all_link("draft applications", @draft_total, "draft", counts_by_type: @draft_by_type) %>
+          <% else %>
+            <div class="portal-empty">No draft applications</div>
+          <% end %>
+        </div>
+
+        <div class="portal-card portal-card--submitted status-card">
+          <div class="portal-card-head">
+            <h3>Submitted Applications</h3>
+            <div class="portal-card-count"><%= @submitted_total || 0 %></div>
+            <small>Awaiting review</small>
+          </div>
+          <% if @recent_submitted_permits && @recent_submitted_permits.any? %>
+            <div class="portal-permit-list permit-list">
+              <% @recent_submitted_permits.first(5).each do |permit| %>
+                <div class="portal-permit-row permit-item">
+                  <div>
+                    <strong><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                    <div class="portal-permit-desc"><%= permit.Description %></div>
+                  </div>
+                  <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-info ci_popup", data: { turbo: false } %>
+                </div>
+              <% end %>
+            </div>
+            <%= dashboard_view_all_link("submitted applications", @submitted_total, "submitted", counts_by_type: @submitted_by_type) %>
+          <% else %>
+            <div class="portal-empty">No submitted permits</div>
+          <% end %>
+        </div>
+
+        <div class="portal-card portal-card--review status-card">
+          <div class="portal-card-head">
+            <h3>Under Review</h3>
+            <div class="portal-card-count"><%= @under_review_total || 0 %></div>
+            <small>Being processed</small>
+          </div>
+          <% if @recent_under_review_permits && @recent_under_review_permits.any? %>
+            <div class="portal-permit-list permit-list">
+              <% @recent_under_review_permits.first(5).each do |permit| %>
+                <div class="portal-permit-row permit-item">
+                  <div>
+                    <strong><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                    <div class="portal-permit-desc"><%= permit.Description %></div>
+                  </div>
+                  <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-warning ci_popup", data: { turbo: false } %>
+                </div>
+              <% end %>
+            </div>
+            <%= dashboard_view_all_link("under review", @under_review_total, "under_review", counts_by_type: @under_review_by_type) %>
+          <% else %>
+            <div class="portal-empty">No permits under review</div>
+          <% end %>
+        </div>
+
+        <div class="portal-card portal-card--payment status-card">
+          <div class="portal-card-head">
+            <h3>Approved/Payment</h3>
+            <div class="portal-card-count"><%= @waiting_payment_total || 0 %></div>
+            <small>Ready for payment</small>
+          </div>
+          <% if @recent_waiting_payment_permits && @recent_waiting_payment_permits.any? %>
+            <div class="portal-permit-list permit-list">
+              <% @recent_waiting_payment_permits.first(5).each do |permit| %>
+                <div class="portal-permit-row permit-item">
+                  <div>
+                    <strong><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                    <div class="portal-permit-desc"><%= permit.Description %></div>
+                  </div>
+                  <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-success ci_popup", data: { turbo: false } %>
+                </div>
+              <% end %>
+            </div>
+            <%= dashboard_view_all_link("awaiting payment", @waiting_payment_total, "payment", counts_by_type: @payment_by_type) %>
+          <% else %>
+            <div class="portal-empty">No approved permits</div>
+          <% end %>
+        </div>
+
+        <div class="portal-card portal-card--open status-card">
+          <div class="portal-card-head">
+            <h3>Open Permits</h3>
+            <div class="portal-card-count"><%= @open_permits_total || 0 %></div>
+            <small>Active issued permits</small>
+          </div>
+          <% if @recent_open_permits && @recent_open_permits.any? %>
+            <div class="portal-permit-list permit-list">
+              <% @recent_open_permits.first(5).each do |permit| %>
+                <div class="portal-permit-row permit-item">
+                  <div>
+                    <strong><%= permit_dashboard_type(permit) %> #<%= permit.Permit %></strong>
+                    <div class="portal-permit-desc"><%= permit.Description %></div>
+                  </div>
+                  <%= link_to "View", permit_path(id: permit.id, Permit_Type: permit_dashboard_type(permit)), class: "btn btn-sm btn-info ci_popup", data: { turbo: false } %>
+                </div>
+              <% end %>
+            </div>
+            <%= dashboard_view_all_link("open permits", @open_permits_total, "open", counts_by_type: @open_by_type) %>
+          <% else %>
+            <div class="portal-empty">No open permits</div>
+          <% end %>
+        </div>
+
+        <%= render "dashboard/scheduled_inspections" %>
+      </div>
+    </div>
+
+    <div class="right-column">
+      <div class="portal-card quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="action-buttons">
+          <%= link_to assessors_path, class: "portal-action portal-action--primary action-btn" do %>
+            New Permit from Parcel
+          <% end %>
+          <% if can_start_permit_from_building? %>
+            <%= link_to permits_path(Permit_Type: "Building", start: new_trade_permit_type), class: "portal-action portal-action--primary action-btn" do %>
+              New Permit From Bldg Permit
+            <% end %>
+          <% end %>
+
+          <%= link_to dashboard_status_index_path("open"), class: "portal-action portal-action--success action-btn" do %>
+            View open permits
+          <% end %>
+        </div>
+      </div>
+
+      <div class="portal-card contractor-info">
+        <h2>Contractor Information</h2>
+        <dl class="portal-dl">
+          <dt>Name</dt>
+          <dd><%= @contractor.Name %></dd>
+          <dt>License</dt>
+          <dd><%= @contractor.LicenseNumber %> (<%= @contractor.LicenseClass %>)</dd>
+          <dt>Firm</dt>
+          <dd><%= @contractor.Firm %></dd>
+          <dt>Email</dt>
+          <dd><%= @contractor.Email %></dd>
+          <% if @contractor.Address.present? %>
+            <dt>Address</dt>
+            <dd><%= @contractor.Address %></dd>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>

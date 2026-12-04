@@ -1,0 +1,66 @@
+<table id="gradient-style"  summary="Permits"  >
+    
+      
+          <thead>
+	       <tr>
+                <th >             
+                	<%=plumbing_or_gas%>    
+                </th>
+               
+         
+ 	      <th style="font-size: 0.85em; font-weight: 600;">Permit</th>
+           <th style="font-size: 0.85em; font-weight: 600;">Parcel</th>
+
+           <th style="font-size: 0.85em; font-weight: 600;">Date</th>
+
+           <th style="font-size: 0.85em; font-weight: 600;">Street</th>
+
+           <th style="font-size: 0.85em; font-weight: 600;">Description</th>
+
+           <th style="font-size: 0.85em; font-weight: 600;">Owner</th>
+           
+          
+         </tr>
+	</thead>
+	
+			<tbody>
+          
+              <tr bgcolor="ivory">
+            	
+                	<td id="nav">
+                    <%= link_to   image_tag("show.png"), {:controller => 'permits', :action => 'show' , :id=> permit.id, :Permit_Type => permit_type}, :class => 'ci_popup', data: { turbo: false } %>
+                     <%= link_to_if(can?(:edit ,permit) && !current_contractor && !permit.approved_or_issued?,  image_tag("edit.png"), { :controller => 'permits', :id => permit.id, :action => 'edit', :Permit_Type => permit_type }, {:class => 'ci_popup', data: { turbo: false }})%>
+                      <% if can?(:delete ,permit) && !current_contractor %>
+                      <%= link_to image_tag("delete.png"), {:Permit_Type => permit_type,:controller => 'permits', :action => 'destroy' , :id=> permit.id},  data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+                      <% end %>
+                    <% if permit.approved_or_issued? %>
+                      <span style="color: #28a745; font-weight: bold; font-size: 10px;">✓</span>
+                    <% end %>
+                 </td>
+                 
+                        
+               <td><%=h permit.Permit %></td>
+
+                <td><%=h permit.Parcel %></td>
+                
+<%if permit.Entry_Date%>
+                <td  > <%=h permit.Entry_Date %></td>
+<%else%>
+                <td> </td>
+<%end%>
+                <td><%=h permit.Street_Name %> <%=h permit.Street_Number %></td>
+
+                 <td colspan="1" style="font-size: 0.75em; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2;"><%=h permit.Description %></td>
+
+                <td><%=h permit.Owner %></td>
+             
+    
+
+            </tr>
+			            </tbody>
+
+
+        
+
+
+        </table>

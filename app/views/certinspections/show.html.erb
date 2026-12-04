@@ -1,0 +1,69 @@
+
+
+
+<% if @certinspection %>
+<div class="page-type-header portal-heading">
+  <div class="portal-heading-row">
+    <div>
+      <h2>Certificate of Inspection Details</h2>
+      <p>Permit #<%= @certinspection.Permit || 'N/A' %></p>
+    </div>
+    <% if user_signed_in? && (current_user.admin? || current_user.has_role?('Clerk') || current_user.has_role?('Manager') || current_user.has_role?('Building') || current_user.has_role?('Inspector')) %>
+      <% if staff_enter_payment?(@certinspection) %>
+        <button type="button" class="btn btn-success btn-sm payment-modal-btn" data-permit-type="Certinspection" data-permit-id="<%= @certinspection.id %>">
+          💰 Enter Payment
+        </button>
+      <% elsif record_paid?(@certinspection) %>
+        <span class="badge bg-success">✓ Paid</span>
+        <% if (receipt_href = record_receipt_href(@certinspection)) %>
+          <%= link_to "View Receipt", receipt_href, class: "btn btn-outline-primary btn-sm receipt_popup", data: { turbo: false } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+<% end %>
+
+<% if @certinspection && user_signed_in? %>
+  <% notes = @certinspection.status_histories.where.not(change_reason: [nil, ""]).order(created_at: :desc) %>
+  <% if notes.any? %>
+    <div class="alert alert-secondary">
+      <strong>Close / deactivate notes</strong>
+      <% notes.each do |row| %>
+        <div><%= row.created_at.strftime("%m/%d/%Y") %>: <%= row.change_reason %></div>
+      <% end %>
+    </div>
+  <% end %>
+  <% if !@certinspection.inactive? && can?(:deactivate, @certinspection) %>
+    <div id="ci-deactivate" class="card mb-3">
+      <div class="card-body">
+        <h3 class="h6">Close / deactivate</h3>
+        <p class="text-muted mb-2">Use this when the business is gone or this certificate should not be renewed. A note is required.</p>
+        <%= form_tag deactivate_certinspection_path(@certinspection), method: :post, data: { turbo: false } do %>
+          <%= text_area_tag :notes, nil, class: "form-control mb-2", rows: 2, required: true, placeholder: "Why is this certificate closed?" %>
+          <%= submit_tag "Close / deactivate", class: "btn btn-warning btn-sm", data: { confirm: "Close this CI so it is not renewed?" } %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+
+
+<%#= render :partial => "layouts/header" %>
+<body>
+      <%= form_for( @certinspection) do |f| %>
+        <%= render :partial => 'form', :locals => {:f => f, :edit => true} %>
+
+      
+        <%end %>
+
+ 
+  
+
+<div id="inspections">
+  <%= render :partial => '/inspections/inspections',
+             :locals  => {:permit    => @certinspection, :inspection => @inspection ,:type => 'CI'} %>
+  </div>
+
+
+</body>

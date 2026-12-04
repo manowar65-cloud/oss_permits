@@ -1,0 +1,71 @@
+<%= form_with model: attachment, local: true, multipart: true, data: { turbo: false } do |f| %>
+  <% if attachment.errors.any? %>
+    <div class="error-messages">
+      <h3><%= pluralize(attachment.errors.count, "error") %> prohibited this attachment from being saved:</h3>
+      <ul>
+        <% attachment.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-section">
+    <div class="section-header">
+      <h3>File</h3>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :attachable_type, "Attached to" %>
+        <%= f.text_field :attachable_type, class: "form-input", disabled: true %>
+      </div>
+      <div class="form-group">
+        <%= f.label :attachable_id, "Id" %>
+        <%= f.text_field :attachable_id, class: "form-input", disabled: true %>
+      </div>
+    </div>
+    <%= f.hidden_field :attachable_type %>
+    <%= f.hidden_field :attachable_id %>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :name %>
+        <%= f.text_field :name, class: "form-input", disabled: local_assigns[:edit] %>
+      </div>
+      <div class="form-group">
+        <%= f.label :data_file_description, "Description" %>
+        <%= f.text_field :data_file_description, class: "form-input", disabled: local_assigns[:edit] %>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :content_type, "Type" %>
+        <%= f.text_field :content_type, class: "form-input", disabled: true %>
+      </div>
+      <div class="form-group">
+        <%= f.label :updated_by %>
+        <% attachment.updated_by = current_user&.name || current_contractor&.Name %>
+        <%= f.hidden_field :updated_by %>
+        <%= f.text_field :updated_by, class: "form-input", disabled: true %>
+      </div>
+      <div class="form-group">
+        <%= f.label :updated_at %>
+        <%= f.text_field :updated_at, class: "form-input", disabled: local_assigns[:edit] %>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :data, "Upload File" %>
+        <%= f.file_field :data, class: "form-input", accept: "image/*,application/pdf" %>
+      </div>
+    </div>
+  </div>
+
+  <% unless local_assigns[:edit] %>
+    <div class="form-actions">
+      <%= f.submit class: "btn btn-primary" %>
+    </div>
+  <% end %>
+<% end %>

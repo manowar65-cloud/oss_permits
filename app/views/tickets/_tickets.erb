@@ -1,0 +1,42 @@
+<% if tickets.any? %>
+  <table id="gradient-style">
+    <% if paginate %>
+      <tr>
+        <th colspan="8">
+          <div class="modern-pagination">
+            <%= pagy_nav(@pagy_tickets) if @pagy_tickets.pages > 1 %>
+          </div>
+        </th>
+      </tr>
+    <% end %>
+    <tr>
+      <th>Tickets</th>
+      <th>Permit</th>
+      <th>Entry Date</th>
+      <th>Issue</th>
+      <th>Owner</th>
+      <th>Notice Date</th>
+      <th>Due Date</th>
+    </tr>
+    <% tickets.each do |i| %>
+      <tr id="<%= i.object_id %>">
+        <td>
+          <div id="Menu">
+            <%= link_to 'Show', { id: i['id'], controller: 'tickets', action: 'show' }, class: 'inspection_popup' %>
+             <% if current_user.name == i.Inspector %>
+               <%= link_to 'Delete', { id: i['id'], controller: 'tickets', action: 'destroy' }, data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+             <% end %>
+          </div>
+        </td>
+        <td><%= h i['Permit'] %></td>
+        <td><%= h i.Entry_Date&.strftime("%-m/%-d/%Y") %></td>
+        <td><%= h i['Issue'] %></td>
+        <td width="25%"><%= h i['Owner'] %></td>
+        <td><%= h i.Date_of_Notice&.strftime("%-m/%-d/%Y") %></td>
+        <td><%= h i.Due_Date&.strftime("%-m/%-d/%Y") %></td>
+      </tr>
+    <% end %>
+  </table>
+<% else %>
+  <p>No tickets found.</p>
+<% end %>

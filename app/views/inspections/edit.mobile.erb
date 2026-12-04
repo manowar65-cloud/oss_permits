@@ -1,0 +1,20 @@
+<%if can?(:edit, @inspection)%>
+<%#= render :partial => "header" %>
+
+
+
+<%= form_for(@inspection) do |f| %>
+<%= render :partial => "form",:locals => {:f => f,:edit =>  false} %>
+
+
+
+  <% end %>
+ <%= button_to 'Cancel' , "/inspections/show/#{@inspection.id}",:form => { "data-ajax" => "false"} %>
+ 
+ 
+   <%#= render :partial => "calendar"  , :locals => {:height => 300}%>
+<%else%>
+<h2 id= "header-style"> You are not authorized to manage this section. <p>
+If this is in error please contact system administrator!
+</h2>
+<%end%>

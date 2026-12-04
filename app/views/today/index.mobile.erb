@@ -1,0 +1,61 @@
+<div style="text-align: center; margin: 20px 0;">
+  <h2>Today's Dashboard</h2>
+  <p>Welcome to PermitsOnline Mobile</p>
+</div>
+
+<% if user_signed_in? %>
+  <div style="margin: 20px 0;">
+    <h3>Quick Actions</h3>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <%= link_to "Today's Inspections", today_path, class: "mobile-btn", style: "display: block; text-align: center;" %>
+      <%= link_to "All Inspections", inspections_path, class: "mobile-btn", style: "display: block; text-align: center;" %>
+      <%= link_to "Permits", permits_path, class: "mobile-btn", style: "display: block; text-align: center;" %>
+      <%= link_to "Assessors", assessors_path, class: "mobile-btn", style: "display: block; text-align: center;" %>
+    </div>
+  </div>
+
+  <% if @pagy_inspections %>
+    <div style="margin: 20px 0;">
+      <h3>Today's Inspections (<%= @inspections.count %>)</h3>
+      <% if @inspections.any? %>
+        <div style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
+          <% @inspections.each do |inspection| %>
+            <div style="padding: 15px; border-bottom: 1px solid #eee;">
+              <div style="font-weight: bold;"><%= inspection.ApptStart&.strftime("%I:%M %p") %></div>
+              <div><%= inspection.Address %></div>
+              <div style="margin-top: 5px;">
+                <%= link_to "View Details", inspection_path(inspection), class: "mobile-btn", style: "font-size: 14px; padding: 6px 12px;" %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p>No inspections scheduled for today.</p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @pagy_tickets %>
+    <div style="margin: 20px 0;">
+      <h3>Overdue Tickets (<%= @tickets.count %>)</h3>
+      <% if @tickets.any? %>
+        <div style="border: 1px solid #ddd; border-radius: 8px; overflow: hidden;">
+          <% @tickets.each do |ticket| %>
+            <div style="padding: 15px; border-bottom: 1px solid #eee;">
+              <div style="font-weight: bold;"><%= ticket.subject %></div>
+              <div>Due: <%= ticket.due_date&.strftime("%m/%d/%Y") %></div>
+              <div style="margin-top: 5px;">
+                <%= link_to "View Ticket", ticket_path(ticket), class: "mobile-btn", style: "font-size: 14px; padding: 6px 12px;" %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% else %>
+  <div style="text-align: center; margin: 40px 0;">
+    <p>Please sign in to access the mobile dashboard.</p>
+    <%= link_to "Sign In", new_user_session_path, class: "mobile-btn", style: "font-size: 18px; padding: 12px 24px;" %>
+  </div>
+<% end %>

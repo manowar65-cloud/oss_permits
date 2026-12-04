@@ -1,0 +1,18 @@
+
+
+
+  <%= f.error_messages %>
+
+<table  id="newspaper-a">
+
+  <tr>
+   
+    <th align="center"> <%=f.text_field :Document, :size => 35, :disabled => edit ,:class=>"text"%></th>
+  
+
+  </tr>
+  <tr>
+       
+       <td colspan ="1" align="center">  <%=f.text_area :Body,:cols => 92, :rows => 27 , :disabled => edit,:class=>"text" %> </td>
+  </tr>
+</table>

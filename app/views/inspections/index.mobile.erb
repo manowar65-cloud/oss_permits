@@ -1,0 +1,49 @@
+
+
+
+
+<%= render :partial => "header" %>
+
+ <%#= page_entries_info @inspections %>
+ 
+        <%= form_tag inspections_path, :method => 'get' do %>
+     
+       <%= select_tag(  :search_by, options_for_select([['ApptDate',1],['Parcel',2], ['Address',3],['Permit',4], ['Description',5], ['Pass',6], ['Fail',7]], @selected.to_i))%> 
+            <%= text_field_tag :search, params[:search] %>
+         <%= submit_tag("Search") %> 
+         
+    <% end %>
+   
+           <%= will_paginate @inspections%> 
+   
+    
+   
+      <p align="center"> <%= h("Inspections")%></p>
+
+ <ul data-role="listview" data-inset="true" >
+ 	
+<% for inspection in @inspections %>
+<%if inspection.Fail%>
+ <li data-icon="delete">	
+ <%end%> 
+ <% zone = ActiveSupport::TimeZone.new("Eastern Time (US & Canada)")%>
+
+ <%if inspection.Pass%>
+ <li data-icon="check">	
+ 	<%else if !inspection.Fail%>
+ <li data-icon="info">
+ 	<%end%>	
+	<%end%>
+ 	
+ 	<%= link_to h(inspection.ApptStart.in_time_zone(zone).strftime('%Y-%m-%d %I:%M') + "  " + inspection.ApptLocation+ "  " +  inspection.InspectionType ) , inspection , 'data-ajax'=> "false"%>
+ 
+
+ </li>
+  
+
+
+<% end -%>
+</ul>
+
+
+

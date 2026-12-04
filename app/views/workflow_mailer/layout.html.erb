@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= yield(:title) %></title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .header {
+      background-color: #2c3e50;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      border-radius: 5px 5px 0 0;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .content {
+      background-color: #f9f9f9;
+      padding: 20px;
+      border: 1px solid #ddd;
+    }
+    .permit-info {
+      background-color: white;
+      padding: 15px;
+      border-radius: 5px;
+      margin: 15px 0;
+      border-left: 4px solid #3498db;
+    }
+    .permit-info table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .permit-info td {
+      padding: 8px 0;
+    }
+    .permit-info td:first-child {
+      font-weight: bold;
+      width: 40%;
+    }
+    .alert {
+      padding: 15px;
+      border-radius: 5px;
+      margin: 15px 0;
+    }
+    .alert-success {
+      background-color: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+    }
+    .alert-warning {
+      background-color: #fff3cd;
+      border: 1px solid #ffeeba;
+      color: #856404;
+    }
+    .alert-danger {
+      background-color: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+    }
+    .alert-info {
+      background-color: #d1ecf1;
+      border: 1px solid #bee5eb;
+      color: #0c5460;
+    }
+    .action-button {
+      display: inline-block;
+      background-color: #3498db;
+      color: white;
+      padding: 12px 25px;
+      text-decoration: none;
+      border-radius: 5px;
+      margin: 15px 0;
+    }
+    .action-button:hover {
+      background-color: #2980b9;
+    }
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+      font-size: 12px;
+      border-top: 1px solid #ddd;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 3px;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .status-submitted { background-color: #3498db; color: white; }
+    .status-approved { background-color: #27ae60; color: white; }
+    .status-rejected { background-color: #e74c3c; color: white; }
+    .status-issued { background-color: #27ae60; color: white; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1><%= yield(:title) %></h1>
+  </div>
+  <div class="content">
+    <%= yield %>
+  </div>
+  <div class="footer">
+    <p>This is an automated notification from the Permits Management System.</p>
+    <p>Please do not reply directly to this email. If you have questions, contact the Permits Department.</p>
+  </div>
+</body>
+</html>

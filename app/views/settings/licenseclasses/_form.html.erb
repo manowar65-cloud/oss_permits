@@ -1,0 +1,57 @@
+<% locked = @licenseclass.persisted? && @licenseclass.in_use? %>
+<%= form_with model: [:settings, @licenseclass], local: true do |f| %>
+  <% if @licenseclass.errors.any? %>
+    <div class="alert alert-danger">
+      <ul>
+        <% @licenseclass.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if locked %>
+    <p class="field-help">This class is on a contractor or permit. The code, trade, state, and slot cannot change. You can still update the title and description.</p>
+  <% end %>
+
+  <div class="form-section">
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :code, "Code" %>
+        <%= f.text_field :code, class: "form-input", required: true, disabled: locked, placeholder: "MP" %>
+        <% if locked %><%= f.hidden_field :code %><% end %>
+      </div>
+      <div class="form-group">
+        <%= f.label :Name, "Title" %>
+        <%= f.text_field :Name, class: "form-input", required: true, placeholder: "Master Plumber" %>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :trade, "Trade" %>
+        <%= f.select :trade, Licenseclass::TRADES, {}, class: "form-input", disabled: locked %>
+        <% if locked %><%= f.hidden_field :trade %><% end %>
+      </div>
+      <div class="form-group">
+        <%= f.label :state, "State" %>
+        <%= f.text_field :state, class: "form-input", disabled: locked, maxlength: 4 %>
+        <% if locked %><%= f.hidden_field :state %><% end %>
+      </div>
+      <div class="form-group">
+        <%= f.label :slot, "Slot" %>
+        <%= f.select :slot, Licenseclass::SLOTS, {}, class: "form-input", disabled: locked %>
+        <% if locked %><%= f.hidden_field :slot %><% end %>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex: 1;">
+        <%= f.label :description, "Description" %>
+        <%= f.text_area :description, class: "form-input", rows: 3 %>
+      </div>
+    </div>
+  </div>
+  <div class="form-actions">
+    <%= f.submit @licenseclass.persisted? ? "Update" : "Create", class: "btn btn-primary" %>
+    <%= link_to "Cancel", settings_licenseclasses_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>

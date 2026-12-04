@@ -1,0 +1,12 @@
+<div class="portal-page portal-form receipt-viewer">
+  <div class="portal-heading">
+    <h2>Receipt <%= @payment.payment_number %></h2>
+    <p><%= @payment.formatted_amount %> · <%= @payment.formatted_status %></p>
+  </div>
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary js-close-window">Close window</button>
+    <%= link_to "Back to permit", paymentable_record_path(@payment.paymentable), class: "btn btn-primary" %>
+    <%= link_to "Download PDF", receipt_payment_path(@payment, format: :pdf), class: "btn btn-secondary", data: { turbo: false } %>
+  </div>
+  <iframe class="receipt-frame" title="Receipt PDF" src="<%= receipt_payment_path(@payment, format: :pdf) %>"></iframe>
+</div>

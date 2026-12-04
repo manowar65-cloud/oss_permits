@@ -1,0 +1,90 @@
+<div class="portal-index">
+  <div class="permit-type-header portal-heading">
+    <div class="portal-heading-row">
+      <div>
+        <h2>
+          <% if @select_for_permit.present? %>
+            Select contractor
+            <% if @permit_trades.present? %>
+              <span class="portal-heading-meta">(<%= @permit_trades.join(", ") %>)</span>
+            <% end %>
+          <% else %>
+            Licensed Contractors
+          <% end %>
+        </h2>
+        <p>
+          <% if @select_for_permit.present? %>
+            Only contractors who can work this permit type are listed. Search, then Select.
+          <% else %>
+            Search by class, license number, name, or firm
+          <% end %>
+          <% if @pagy %>
+            <span>(<%= @pagy.count %>)</span>
+          <% end %>
+        </p>
+      </div>
+      <% if can?(:create, Contractor) %>
+        <%= link_to "Add Contractor", new_contractor_path, class: "btn btn-primary contractor_popup", data: { turbo: false } %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="portal-search">
+    <%= form_tag contractors_path, method: "get", class: "portal-search-form" do %>
+      <% if @select_for_permit.present? %>
+        <%= hidden_field_tag :select, @select_for_permit %>
+      <% end %>
+      <div class="portal-search-row">
+        <label class="portal-search-field">
+          <span>License Class</span>
+          <%= select_tag :LicenseClass,
+                options_for_select([["All classes", ""]] + @licenseclasses.map { |lc| [lc.label, lc.value] }, params[:LicenseClass]),
+                class: "form-input" %>
+        </label>
+        <label class="portal-search-field">
+          <span>Search by</span>
+          <%= select_tag :search_by,
+                options_for_select([["License number", "1"], ["Firm", "2"], ["Name", "3"], ["Email", "4"]], params[:search_by] || "1"),
+                class: "form-input" %>
+        </label>
+        <label class="portal-search-field portal-search-query">
+          <span>Find</span>
+          <%= text_field_tag :LicenseNumber, params[:LicenseNumber], placeholder: "Number, name, or firm", class: "form-input" %>
+        </label>
+        <%= submit_tag "Search", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+    <div class="modern-pagination">
+      <%== pagy_nav(@pagy) if @pagy && @pagy.pages > 1 %>
+    </div>
+  </div>
+
+  <% if @contractors.present? %>
+    <div class="table-wrap">
+      <table class="portal-table">
+        <thead>
+          <tr class="portal-thead">
+            <th>Class</th>
+            <th>Number</th>
+            <th>Name</th>
+            <th>Firm</th>
+            <th>Phone</th>
+            <th>City</th>
+            <th>Expires</th>
+            <% if @select_for_permit.present? %>
+              <th></th>
+            <% end %>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @contractors.each do |contractor| %>
+            <%= render "contractor_row", licensee: contractor %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <div class="portal-empty">No contractors found.</div>
+  <% end %>
+</div>

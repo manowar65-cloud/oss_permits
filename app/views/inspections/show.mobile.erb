@@ -1,0 +1,22 @@
+<% title "View" %>
+
+
+<%= form_for(@inspection) do |f| %>
+
+<%= render :partial => "form",:locals => {:f => f,:edit =>  true} %>
+
+  
+<% end %>
+
+<% if can?(:edit,@inspection) %>
+<%= button_to '   Edit   ',"/inspections/edit/#{@inspection.id}",:form => { "data-ajax" => "false"}%>
+
+<%end%>
+
+
+
+  <div id="attachments" style="display:none">
+  <%= render :partial => 'attachments/attachments',
+    :locals => {:attachment    => @attachment} %>
+  </div>
+

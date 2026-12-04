@@ -1,0 +1,165 @@
+
+
+  <%= f.error_messages if f %>
+
+
+	 <% if params[:Permit_Type] == "Plumbing/Gas"  %>
+		 <table id="newspaper-a">
+	     <tr><td >
+		  <% appsetting = Appsetting.first %>
+		  <% if appsetting&.logo&.attached? %>
+		    <%= image_tag appsetting.logo, size: "70x80", class: "floatLeft" %>
+		  <% else %>
+		    <%= image_tag 'mass_logo.jpg', size: "70x80", class: "floatLeft" %>
+		  <% end %>  </td>
+
+	 <td align="justify"> &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp    MASSACHUSETTS UNIFORM APPLICATION FOR PERMIT TO DO <%=@permit.Permit_Type.upcase%>
+	 <br> City of: <%=city_town%>  MA. &nbsp&nbsp Date:  <%=  f.text_field :Entry_Date, :size => 15 , :disabled => edit %>  Permit No. <%= f.text_field :Permit,:size => 10,:disabled => edit%>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp	 Parcel:  <%= f.text_field :Parcel, :size => 8 , :disabled => edit%>
+         <br> Building Location: <%=  f.text_field :Street_Number, :size => 5 , :disabled => edit %><%=  f.text_field :Street_Name, :size => 15 , :disabled => edit %> Unit:<%= f.text_field :Unit, :size => 3 , :disabled => edit%>
+        &nbsp Owner's Name: <%=  f.text_field :Owner, :size => 30 , :disabled => edit %>
+         <br>  Type of Occupancy: <%=  f.select :Occupancy_Type, [['Commercial'], ['Educational'], ['Industrial'], ['Institutional'], ['Residential']], {},{:disabled => edit} %>
+         &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp Temp Occupancy Checked: <%= f.check_box(:Temp_Co, {:disabled => true})%> &nbsp&nbsp Owner Tel: <%= f.text_field :Owner_Phone, :size => 12  , :disabled => edit%>
+	 <br>  Work Type:  <%=  f.select :Work_Type, [['New'], ['Alteration'], ['Renovation'], ['Replacement']], {},{:disabled => edit} %> 
+
+&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp		Final Occupancy Checked:  <%= f.check_box(:Final_Co, {:disabled => edit})%> &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp Plans Submitted:  <%= f.check_box(:Plans_Submitted , {:disabled => true})%>
+	</td>
+	 </tr> 
+		
+
+	</table>
+
+   <%end%>
+
+  
+	 <% if params[:Permit_Type] == "Building"  %>
+		 <table id="newspaper-a">
+	     <tr><td colspan="1" >
+		  <% appsetting = Appsetting.first %>
+		  <% if appsetting&.logo&.attached? %>
+		    <%= image_tag appsetting.logo, size: "70x80", class: "floatLeft" %>
+		  <% else %>
+		    <%= image_tag 'mass_logo.jpg', size: "70x80", class: "floatLeft" %>
+		  <% end %>
+	 &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp THE COMMONWEALTH OF MASSACHUSETTS
+
+	<br> &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp State Board of Building Regulations and Standards
+	<br>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp	Massachusetts State Building Code 780 CMR</td>
+      <td>Temp Co:  <%= f.check_box(:Temp_Co, {:disabled => true})%>
+     Final Co:   <%= f.check_box(:Final_Co , {:disabled => true})%>  </td>
+
+	 </tr> 
+	<tr>	
+	<td colspan="2" align="center">	APPLICATION TO CONSTRUCT, REPAIR, RENOVATE CHANGE THE USE OR OCCUPANCY OF, OR DEMOLISH ANY BUILDING</td>
+
+	 </tr>
+ 
+	<tr>
+	<th colspan="2" align="center">	This Section For Official Use Only</th>
+
+	 </tr>
+<tr>
+	<td  align="left">	Building Permit Number: <%= f.text_field :Permit,:size => 10,:disabled => edit%></td>
+        <td  align="right">	Date Applied: <%= f.text_field :Entry_Date,:size => 10,:disabled => edit%></td>
+	</tr>
+
+
+	<tr>
+	<td colspan="2" >	Building Commissioner/Inspector of Buildings Signature: &nbsp&nbsp  <%=current_user.name%></td>
+
+	 </tr>
+
+	</table>
+<table id="newspaper-a" >	
+  <th > SECTION 1 - SITE INFORMATION </th>
+</table>
+
+  <table id="newspaper-a" >
+
+  <tr>
+    <th  > Address </th>
+    <th  > Street Number </th>
+    <th  > Space/Lot </th>
+   <th >   Parcel </th>
+
+  </tr>
+  <tr >
+     <td>  <%= f.text_field :Street_Name, :size => 20 , :disabled => edit%> </td>
+    <td>  <%= f.text_field :Street_Number, :size => 6, :disabled => edit %> </td>
+    <td>  <%= f.text_field :Unit, :size => 6 , :disabled => edit%> </td>
+    <td > <%= f.text_field :Parcel, :size => 8 , :disabled => edit%>  </td>
+
+  </tr>
+
+  </table>
+   <%end%>
+
+
+
+
+	 <% if params[:Permit_Type] == "Electric"  %>
+ 	 <table id="newspaper-a">
+      <tr><td >
+ 	  <% appsetting = Appsetting.first %>
+	  <% if appsetting&.logo&.attached? %>
+	    <%= image_tag appsetting.logo, size: "70x80", class: "floatLeft" %>
+	  <% else %>
+	    <%= image_tag 'mass_logo.jpg', size: "70x80", class: "floatLeft" %>
+	  <% end %>
+ &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp 	COMMONWEALTH OF MASSACHUSETTS
+
+<br> &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp Department of Fire Services
+<br>&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp	Board of Fire Prevention Regulations</td>
+ <td>Official Use Only
+ <br> Permit No. <%= f.text_field :Permit,:size => 10,:disabled => edit%>
+<br>     Temp Co:  <%= f.check_box(:Temp_Co, {:disabled => true})%>
+     Final Co:   <%= f.check_box(:Final_Co , {:disabled => true})%> </td>
+ </tr>
+<tr>
+<td colspan="2" align="center">&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp	APPLICATION FOR PERMIT TO PERFORM ELECTRICAL WORK
+ <br> All work to be performed in accordance with the Massachusetts Electrical Code (MEC), 527 CMR 12.00</td>
+
+ </tr>	
+
+</table> 
+ <%end%>
+
+ <table id="newspaper-a" >
+  <tr>
+   <th > <%= f.label :Entry_Date , "Entry Date", :size => 45 %> </th>
+   <th > <%= f.label :Permit,"Permit", :size => 10 %> </th>
+   <th > <%=f.label :Parcel,"Parcel", :size => 10 %> </th>
+   <th>    <%= f.label :Temp_Co %> </th>
+   <th >  <%= f.label :Final_Co %> </th>
+ </tr>
+
+  <tr >
+     <td align="left">  <%=  f.text_field :Entry_Date, :size => 15 , :disabled => edit %> </td>
+   <td> <%= f.text_field :Permit,:size => 10,:disabled => edit%> </td>
+   <td > <%= f.text_field :Parcel, :size => 8 , :disabled => edit%>  </td>
+    <td>  <%= f.check_box(:Temp_Co, {:disabled => true})%> </td>
+     <td>   <%= f.check_box(:Final_Co , {:disabled => true})%>  </td>
+  </tr>
+
+  </table>
+  <table id="newspaper-a" >
+
+  <tr>
+    <th>  Owner </th>
+    <th>  Phone </th>
+    <th  > Address </th>
+    <th  > Street Number </th>
+    <th  > Space/Lot </th>
+
+   
+  </tr>
+  <tr >
+    <td  rowspan="1"> <%= f.text_field :Owner , :size => 30, :disabled => edit%> </td>
+    <td><%= f.text_field :Owner_Phone, :size => 12  , :disabled => edit%>    </td>
+    <td>  <%= f.text_field :Street_Name, :size => 20 , :disabled => edit%> </td>
+    <td>  <%= f.text_field :Street_Number, :size => 6, :disabled => edit %> </td>
+    <td>  <%= f.text_field :Unit, :size => 6 , :disabled => edit%> </td>
+   
+   
+  </tr>
+
+  </table>

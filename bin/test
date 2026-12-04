@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Unfiltered suite: bin/test
+# One file:        bin/test spec/requests/inspector_status_spec.rb
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+if command -v mise >/dev/null 2>&1; then
+  exec mise exec -- bundle exec rspec "$@"
+else
+  exec bundle exec rspec "$@"
+fi

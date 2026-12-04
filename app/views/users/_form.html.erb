@@ -1,0 +1,90 @@
+<%= f.error_messages if f.error_messages.present? %>
+
+<!-- Basic Information Section -->
+<div class="form-section">
+  <div class="section-header">
+    <h3>Basic Information</h3>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :name, "User Name" %>
+      <%= f.text_field :name, class: "form-input" %>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :title, "Type" %>
+      <%= f.select :title, [[],['Building'],['Electric'],['Plumbing'],['Homeowner'],['Building Inspector'],['Electric Inspector'],['Plumbing Inspector'],['Building Comissioner']], { prompt: "Select Type" }, { class: "form-input" } %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :email %>
+      <%= f.text_field :email, class: "form-input" %>
+    </div>
+  </div>
+</div>
+
+<!-- Password Section -->
+<div class="form-section">
+  <div class="section-header">
+    <h3>Password</h3>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :password %>
+      <%= f.password_field :password, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :password_confirmation %>
+      <%= f.password_field :password_confirmation, class: "form-input" %>
+    </div>
+  </div>
+</div>
+
+<% if can? :manage, @user %>
+<!-- Administrative Settings Section -->
+<div class="form-section">
+  <div class="section-header">
+    <h3>Administrative Settings</h3>
+  </div>
+
+   <% if current_user.present? && current_user.admin? %>
+   <div class="form-row">
+     <div class="form-group checkbox-group">
+       <%= f.label :admin do %>
+         <%= f.check_box :admin %>
+         <span>Administrator</span>
+       <% end %>
+     </div>
+   </div>
+   <% end %>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label>Roles</label>
+      <div class="checkbox-group" style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <% for r in Role.all
+           if @user.roles
+               on = @user.roles.include?(r.name)
+           else
+               on = false
+           end %>
+          <label style="display: flex; align-items: center; background: #f5f5f5; padding: 8px 15px; border-radius: 20px;">
+            <%= check_box_tag "user[roles][]", r.name, on, style: "margin-right: 8px;" %>
+            <%= r.name %>
+          </label>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+<% end %>
+
+<!-- Form Actions -->
+<div class="form-actions">
+  <%= f.submit "Submit", class: "btn btn-primary" %>
+</div>

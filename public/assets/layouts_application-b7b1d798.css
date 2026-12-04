@@ -1,0 +1,84 @@
+.sidebar table {
+  width: 100%;
+  color: #fff;
+}
+.sidebar .menu {
+  list-style: none;
+  padding: 0;
+}
+.sidebar .top {
+  border-bottom: 1px solid #666;
+}
+.sidebar .top_link {
+  color: #fff;
+  text-decoration: none;
+  display: block;
+  padding: 10px;
+}
+.sidebar .sub {
+  list-style: none;
+  padding: 0;
+  display: none;
+}
+.sidebar .top:hover .sub {
+  display: block;
+}
+.nav-links {
+  list-style: none;
+  display: flex;
+  margin: 0;
+  padding: 0;
+}
+.nav-links .nav-link {
+  position: relative;
+  margin: 0 10px;
+}
+.nav-links .top_link {
+  color: #fff;
+  text-decoration: none;
+  display: block;
+  padding: 10px;
+}
+.nav-links .sub {
+  list-style: none;
+  padding: 0;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: #333;
+  min-width: 200px;
+  display: none;
+  z-index: 1000;
+}
+.nav-links .top:hover .sub {
+  display: block;
+}
+.nav-links .sub li {
+  border-bottom: 1px solid #666;
+}
+.nav-links .sub a {
+  color: #fff;
+  text-decoration: none;
+  display: block;
+  padding: 10px;
+}
+.nav-links .sub a:hover {
+  background: #555;
+}
+.user-actions {
+  text-align: center;
+}
+.user-action.logout {
+  font-size: 12px;
+  padding: 5px 10px;
+  display: block;
+  margin: 0 auto;
+}
+.sidebar .sub li {
+  padding: 5px 10px;
+  border-bottom: 1px solid #666;
+}
+.sidebar .sub a {
+  color: #fff;
+  text-decoration: none;
+}

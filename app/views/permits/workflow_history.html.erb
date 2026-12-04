@@ -1,0 +1,64 @@
+<%# Workflow History View %>
+<div class="page-type-header" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 20px; margin: 20px 0; border-radius: 8px; border-left: 4px solid #007bff; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h2 style="margin: 0; color: #495057; font-weight: 600; font-size: 1.8rem;">
+        📋 Workflow History
+      </h2>
+      <p style="margin: 8px 0 0 0; color: #6c757d; font-size: 16px;">
+        Permit #<%= @permit.Permit %> - <%= @permit_type %> Type
+      </p>
+    </div>
+    <div>
+      <%= link_to '← Back to Permit', permit_path(@permit, Permit_Type: @permit_type), class: 'btn btn-outline-secondary' %>
+    </div>
+  </div>
+</div>
+
+<div class="workflow-history" style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+  <h3 style="margin-bottom: 20px; color: #495057;">Status Change History</h3>
+
+  <% if @workflow_history.any? %>
+    <div class="timeline">
+      <% @workflow_history.each do |history| %>
+        <div class="timeline-item" style="display: flex; align-items: flex-start; margin-bottom: 20px; padding-left: 30px; position: relative;">
+          <div class="timeline-marker" style="position: absolute; left: 0; top: 0; width: 12px; height: 12px; border-radius: 50%; background: <%= workflow_status_color(history.new_status) %>; border: 2px solid white; box-shadow: 0 0 0 2px #dee2e6;"></div>
+
+          <% if history != @workflow_history.first %>
+            <div class="timeline-line" style="position: absolute; left: 5px; top: -20px; width: 2px; height: 20px; background: #dee2e6;"></div>
+          <% end %>
+
+          <div class="timeline-content" style="flex: 1;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <h5 style="margin: 0; color: #495057;">
+                Status: <%= history.new_status.titleize %>
+                <% if history.old_status.present? %>
+                  <small style="color: #6c757d;">(from <%= history.old_status.titleize %>)</small>
+                <% end %>
+              </h5>
+              <small style="color: #6c757d;"><%= history.created_at.strftime('%B %d, %Y at %I:%M %p') %></small>
+            </div>
+
+            <% if history.changed_by %>
+              <p style="margin: 5px 0; color: #6c757d; font-size: 14px;">
+                Changed by: <%=  history.changed_by_name || 'System' %>
+              </p>
+            <% end %>
+
+            <% if history.change_reason.present? %>
+              <div style="background: #f8f9fa; padding: 10px; border-radius: 4px; margin-top: 8px;">
+                <strong>Reason:</strong> <%= history.change_reason %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div style="text-align: center; padding: 40px; color: #6c757d;">
+      <p>No workflow history available for this permit.</p>
+    </div>
+  <% end %>
+</div>
+
+<%= stylesheet_link_tag 'permits_show' %>

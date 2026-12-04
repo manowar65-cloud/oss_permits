@@ -1,0 +1,42 @@
+<% if cofos.present? %>
+  <table id="gradient-style">
+    <thead>
+      <tr>
+        <th></th>
+        <th></th>
+        <th></th>
+        <th>Permit</th>
+        <th>Type</th>
+        <th>CO Number</th>
+        <th>Entry Date</th>
+        <th>Temp</th>
+        <th>Final</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% cofos.each do |cofo| %>
+        <tr>
+          <td width="20" class="nav">
+            <%= link_to image_tag("show.png"), cofo, class: 'cofo_popup' %>
+          </td>
+          <td width="20" class="nav">
+            <%= link_to_if can?(:edit, cofo), image_tag("edit.png"), { id: cofo.id, controller: 'cofos', action: 'edit' }, class: 'cofo_popup' %>
+          </td>
+           <td width="20" class="nav">
+             <% if can?(:delete, cofo) %>
+             <%= link_to image_tag("delete.png"), cofo_path(cofo.id), data: { turbo_method: :delete, turbo_confirm: 'Are you sure?' } %>
+             <% end %>
+           </td>
+          <td><%= cofo.Permit %></td>
+          <td><%= cofo.Type %></td>
+          <td><%= cofo.CONumber %></td>
+           <td><%= cofo.Entry_Date&.strftime('%Y-%m-%d') %></td>
+          <td><%= cofo.Temp? ? "✓" : "" %></td> <!-- Checkmark for Temp -->
+          <td><%= cofo.Final? ? "✓" : "" %></td> <!-- Checkmark for Final -->
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No COFOs found.</p>
+<% end %>

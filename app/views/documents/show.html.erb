@@ -1,0 +1,15 @@
+
+<%#  Show Documents
+%>
+ <%#= render :partial => 'layouts/header' %>
+
+<% if @document %>
+  <%= form_for(@document) do |f| %>
+    <%= render :partial => 'form', :locals => {:f => f, :edit => can?(:read, @document)} %>
+  <% end %>
+<% else %>
+  <div class="error-message">
+    <h2>Document Not Found</h2>
+    <p>The requested document could not be found.</p>
+  </div>
+<% end %>

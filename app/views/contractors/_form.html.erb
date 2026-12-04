@@ -1,0 +1,136 @@
+<% if @contractor.errors.any? %>
+  <div class="error-messages">
+    <h2><%= pluralize(@contractor.errors.count, "error") %> prohibited this contractor from being saved:</h2>
+    <ul>
+      <% @contractor.errors.each do |error| %>
+        <li><%= error.full_message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<div class="form-section">
+  <h3>License</h3>
+  <p class="field-help">Lookup is class + number (example A 28939). A1 / C1 belong on the business row, not the individual class.</p>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :LicenseClass, "License Class" %>
+      <%= f.collection_select :LicenseClass, @licenseclasses, :value, :label, {}, { class: "form-input", disabled: disable, required: true } %>
+    </div>
+    <div class="form-group">
+      <%= f.label :LicenseNumber, "License number" %>
+      <%= f.text_field :LicenseNumber, class: "form-input", disabled: disable %>
+    </div>
+    <div class="form-group">
+      <%= f.label :LicenseType, "Trade" %>
+      <%= f.collection_select :LicenseType, @licensetypes, :Name, :Name, { include_blank: false }, { class: "form-input", disabled: disable } %>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :BusinessLicenseClass, "Business license" %>
+      <%= f.collection_select :BusinessLicenseClass, @business_licenseclasses || [], :value, :label, { include_blank: "None (individual)" }, { class: "form-input", disabled: disable } %>
+    </div>
+    <div class="form-group">
+      <%= f.label :BusinessLicenseNumber, "Business number (A1 / C1)" %>
+      <%= f.text_field :BusinessLicenseNumber, class: "form-input", disabled: disable %>
+    </div>
+    <div class="form-group">
+      <%= f.label :Expiration_Date, "Expires" %>
+      <%= f.text_field :Expiration_Date, class: "form-input", disabled: disable %>
+    </div>
+  </div>
+</div>
+
+<div class="form-section">
+  <h3>Contact</h3>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :Name %>
+      <%= f.text_field :Name, class: "form-input", disabled: disable %>
+    </div>
+    <div class="form-group">
+      <%= f.label :Firm %>
+      <%= f.text_field :Firm, class: "form-input", disabled: disable %>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group span-2">
+      <%= f.label :Address %>
+      <%= f.text_field :Address, class: "form-input", disabled: disable %>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :City %>
+      <%= f.text_field :City, class: "form-input", disabled: disable %>
+    </div>
+    <div class="form-group">
+      <%= f.label :State %>
+      <%= f.text_field :State, class: "form-input", disabled: disable %>
+    </div>
+    <div class="form-group">
+      <%= f.label :Zip %>
+      <%= f.text_field :Zip, class: "form-input", disabled: disable %>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :Phone %>
+      <%= f.phone_field :Phone, class: "form-input", disabled: disable %>
+    </div>
+    <div class="form-group">
+      <%= f.label :Email %>
+      <%= f.email_field :Email, class: "form-input", disabled: disable %>
+    </div>
+    <div class="form-group">
+      <%= f.label :Security_License, "Security license" %>
+      <%= f.text_field :Security_License, class: "form-input", disabled: disable %>
+    </div>
+  </div>
+</div>
+
+<div class="form-section">
+  <h3>Business</h3>
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :Type, "Structure" %>
+      <div class="radio-group">
+        <%= f.radio_button :Type, "Corporation", disabled: disable %>
+        <%= f.label :Type, "Corporation", value: "Corporation" %>
+        <%= f.radio_button :Type, "Partnership", disabled: disable %>
+        <%= f.label :Type, "Partnership", value: "Partnership" %>
+        <%= f.radio_button :Type, "Firm/Company", disabled: disable %>
+        <%= f.label :Type, "Firm/Company", value: "Firm/Company" %>
+        <%= f.radio_button :Type, "", disabled: disable %>
+        <%= f.label :Type, "None", value: "" %>
+      </div>
+    </div>
+    <div class="form-group">
+      <%= f.label :Certificate, "Certificate #" %>
+      <%= f.text_field :Certificate, class: "form-input", disabled: disable %>
+    </div>
+  </div>
+</div>
+
+<div class="form-section">
+  <h3>Access and flags</h3>
+  <div class="form-row">
+    <div class="form-group checkbox-group">
+      <%= f.label :Online_Access do %>
+        <%= f.check_box :Online_Access, disabled: disable %>
+        <span>Online access</span>
+      <% end %>
+    </div>
+    <div class="form-group checkbox-group">
+      <%= f.label :Flag do %>
+        <%= f.check_box :Flag, disabled: disable %>
+        <span>Flag</span>
+      <% end %>
+    </div>
+    <div class="form-group">
+      <%= f.label :Problem, "Flag note" %>
+      <%= f.text_field :Problem, class: "form-input", disabled: disable %>
+    </div>
+  </div>
+</div>

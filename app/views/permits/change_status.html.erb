@@ -1,0 +1,100 @@
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <div class="portal-heading-row">
+      <div>
+        <h2>
+          <% if @default_status == 'submitted' %>
+            Submit Permit Application
+          <% elsif @permit&.status == 3 && contractor_signed_in? %>
+            Respond to Request for Information
+          <% else %>
+            Change Permit Status
+          <% end %>
+        </h2>
+        <p>
+          <% if @default_status == 'submitted' %>
+            Submit your draft application for review
+          <% elsif @permit&.status == 3 && contractor_signed_in? %>
+            Provide the requested information to continue the permit process
+          <% else %>
+            Permit #<%= @permit&.Permit || 'Unknown' %> - <%= @permit_type || 'Unknown' %> Type
+          <% end %>
+        </p>
+      </div>
+      <%= link_to '← Back to Permit', permit_path(@permit, Permit_Type: @permit_type), class: 'btn btn-secondary', data: { turbo: false } %>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="section-header">
+      <h3>Current Status</h3>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <span class="badge badge-lg" style="background-color: <%= workflow_status_color(@permit&.status) %>; color: white; padding: 8px 12px; border-radius: 4px;">
+          <%= human_status_name(@permit&.status) %>
+        </span>
+        <p class="section-note">Last updated: <%= @permit.updated_at ? @permit.updated_at.strftime('%B %d, %Y at %I:%M %p') : 'Never' %></p>
+      </div>
+    </div>
+  </div>
+
+  <% if @permit&.status == 3 && contractor_signed_in? %>
+    <% request_info_history = @permit&.status_histories&.where(new_status: 'request_info')&.order(created_at: :desc)&.first %>
+    <% if request_info_history && request_info_history.change_reason.present? %>
+      <div class="form-section">
+        <div class="section-header">
+          <h3>Responding to Request for Additional Information</h3>
+        </div>
+        <p>
+          <strong>Original Request:</strong><br>
+          <%= request_info_history.change_reason %>
+        </p>
+        <p class="section-note">
+          Requested on <%= request_info_history.created_at.strftime('%B %d, %Y at %I:%M %p') %>
+          <% if request_info_history.changed_by %>
+            by <%= User.find_by(id: request_info_history.changed_by)&.name || 'System' %>
+          <% end %>
+        </p>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= form_with url: update_status_permit_path(@permit, Permit_Type: @permit_type), method: :patch, local: true, data: { turbo: false } do |f| %>
+    <div class="form-section">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="status">New Status</label>
+          <select name="status" id="status" class="form-input" required>
+            <option value="">Select new status...</option>
+            <% @available_transitions.each do |status| %>
+              <option value="<%= status %>" <%= 'selected' if @default_status == status %>>
+                <%= status.titleize %>
+              </option>
+            <% end %>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reason">
+            <% if @permit&.status == 3 && contractor_signed_in? %>
+              Response to Request for Information
+            <% else %>
+              Reason for Change
+            <% end %>
+          </label>
+          <textarea name="reason" id="reason" class="form-input" rows="4" placeholder="<%= @permit&.status == 3 && contractor_signed_in? ? 'Please provide the requested information or explain what you have done to address the request...' : 'Please provide a reason for this status change...' %>"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <%= link_to 'Cancel', permit_path(@permit, Permit_Type: @permit_type), class: 'btn btn-secondary', data: { turbo: false } %>
+      <%= f.submit (@default_status == 'submitted' ? 'Submit Application' : (@permit&.status == 3 && contractor_signed_in? ? 'Submit Response' : 'Update Status')), class: 'btn btn-primary' %>
+    </div>
+  <% end %>
+</div>
+
+<%= stylesheet_link_tag 'permits_show' %>

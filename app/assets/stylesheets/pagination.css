@@ -1,0 +1,54 @@
+/* Index pagination — navy chips so page numbers stay readable on thead. */
+.modern-pagination,
+div.modern-pagination,
+nav.pagy {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0.4rem !important;
+  margin: 12px 0 !important;
+  flex-wrap: wrap !important;
+}
+
+.modern-pagination a,
+.modern-pagination span,
+div.modern-pagination a,
+nav.pagy a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 2.1rem !important;
+  min-height: 2.1rem !important;
+  padding: 0.25rem 0.55rem !important;
+  border-radius: 6px !important;
+  font-size: 0.95rem !important;
+  font-weight: 650 !important;
+  text-decoration: none !important;
+  border: 1px solid #0f2744 !important;
+  background: #fff !important;
+  color: #0f2744 !important;
+}
+
+.modern-pagination a.current,
+.modern-pagination a[aria-current="page"],
+div.modern-pagination a.current,
+nav.pagy a.current,
+nav.pagy a[aria-current="page"] {
+  background: #0f2744 !important;
+  color: #fff !important;
+  border-color: #0f2744 !important;
+}
+
+.modern-pagination a:hover,
+div.modern-pagination a:hover,
+nav.pagy a:hover {
+  background: #e8eef4 !important;
+  color: #0f2744 !important;
+}
+
+.modern-pagination a.gap,
+nav.pagy a.gap {
+  background: transparent !important;
+  border: none !important;
+  color: #0f2744 !important;
+}

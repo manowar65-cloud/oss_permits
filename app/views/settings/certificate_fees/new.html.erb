@@ -1,0 +1,36 @@
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>New Certificate Fee</h2>
+    <p>Fee for certificate of occupancy or inspection</p>
+  </div>
+
+  <%= form_with model: [:settings, @certificate_fee], local: true do |f| %>
+    <div class="form-section">
+      <div class="form-row">
+        <div class="form-group">
+          <%= f.label :certificate_type %>
+          <%= f.select :certificate_type,
+              options_for_select([['Certificate of Occupancy', 'cofo'], ['Certificate of Inspection', 'certinspection']]),
+              {}, class: 'form-input', required: true %>
+        </div>
+        <div class="form-group">
+          <%= f.label :fee %>
+          <%= f.number_field :fee, class: 'form-input',
+              step: '0.01', min: '0', value: @certificate_fee.fee || 0, required: true %>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group checkbox-group">
+          <%= f.label :is_active do %>
+            <%= f.check_box :is_active, checked: @certificate_fee.is_active != false %>
+            <span>Active</span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <%= f.submit 'Save', class: 'btn btn-primary' %>
+      <%= link_to 'Cancel', settings_certificate_fees_path, class: 'btn btn-secondary' %>
+    </div>
+  <% end %>
+</div>

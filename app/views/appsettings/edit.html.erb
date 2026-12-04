@@ -1,0 +1,531 @@
+<div class="portal-page portal-form">
+  <div class="page-type-header portal-heading">
+    <h2>Application Settings</h2>
+    <p>Location, fees, and system defaults</p>
+  </div>
+<%=  form_with model: @permitsetting do |f|%>
+  <% if f.object.errors.any? %>
+    <div class="error-messages">
+      <h3>Please correct the following errors:</h3>
+      <ul>
+        <% f.object.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <!-- Location Settings Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>📍 Location Settings</h3>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group span-2">
+        <%= f.label :CityName, "City or Town Name" %>
+        <%= f.text_field :CityName, class: "form-input" %>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group span-2">
+        <%= f.label :address, "Default Address" %>
+        <%= f.text_field :address, class: "form-input" %>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :city, "City" %>
+        <%= f.text_field :city, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :state, "State" %>
+        <%= f.text_field :state, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :zip_code, "Zip Code" %>
+        <%= f.text_field :zip_code, class: "form-input" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Folder Settings Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>📁 Folder Settings</h3>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :TemplateFolder, "Template Folder" %>
+        <%= f.text_field :TemplateFolder, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :ViolationFolder, "Violation Folder" %>
+        <%= f.text_field :ViolationFolder, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :DocFolder, "Document Folder" %>
+        <%= f.text_field :DocFolder, class: "form-input" %>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :PlansFolder, "Plans Folder" %>
+        <%= f.text_field :PlansFolder, class: "form-input" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Settings Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>⚙️ System Settings</h3>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :PlanCommand, "Plan Viewer" %>
+        <%= f.text_field :PlanCommand, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :logo, "Logo" %>
+        <% if @permitsetting.logo.attached? %>
+          <%= image_tag @permitsetting.logo, size: "100x100" %><br>
+        <% end %>
+        <%= f.file_field :logo, class: "form-input" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Building Fees Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>🏗️ Building Fees</h3>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :BuildingCMultiplier, "Building Commercial Multiplier" %>
+        <%= f.text_field :BuildingCMultiplier, value: number_to_currency(f.object.BuildingCMultiplier, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :BuildingRMultiplier, "Building Residential Multiplier" %>
+        <%= f.text_field :BuildingRMultiplier, value: number_to_currency(f.object.BuildingRMultiplier, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :BuildingRMinimum, "Building Residential Minimum" %>
+        <%= f.text_field :BuildingRMinimum, value: number_to_currency(f.object.BuildingRMinimum, unit: ''), class: "form-input" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Electric Fees Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>⚡ Electric Fees</h3>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :ElectriCMinimum, "Electric Commercial Minimum" %>
+        <%= f.text_field :ElectricCMinimum, value: number_to_currency(f.object.ElectricCMinimum, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :ElectricMultiplier, "Electric Multiplier" %>
+        <%= f.text_field :ElectricMultiplier, value: number_to_currency(f.object.ElectricMultiplier, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :ElectricRMinimum, "Electric Residential Minimum" %>
+        <%= f.text_field :ElectricRMinimum, value: number_to_currency(f.object.ElectricRMinimum, unit: ''), class: "form-input" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plumbing Fees Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>🔧 Plumbing Fees</h3>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :PlumbingCMinimum, "Plumbing Commercial Minimum" %>
+        <%= f.text_field :PlumbingCMinimum, value: number_to_currency(f.object.PlumbingCMinimum, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :PlumbingMultiplier, "Plumbing Multiplier" %>
+        <%= f.text_field :PlumbingMultiplier, value: number_to_currency(f.object.PlumbingMultiplier, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :PlumbingRMinimum, "Plumbing Residential Minimum" %>
+        <%= f.text_field :PlumbingRMinimum, value: number_to_currency(f.object.PlumbingRMinimum, unit: ''), class: "form-input" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gas Fees Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>🔥 Gas Fees</h3>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :GasCMinimum, "Gas Commercial Minimum" %>
+        <%= f.text_field :GasCMinimum, value: number_to_currency(f.object.GasCMinimum, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :GasMultiplier, "Gas Multiplier" %>
+        <%= f.text_field :GasMultiplier, value: number_to_currency(f.object.GasMultiplier, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :GasRMinimum, "Gas Residential Minimum" %>
+        <%= f.text_field :GasRMinimum, value: number_to_currency(f.object.GasRMinimum, unit: ''), class: "form-input" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fire Fees Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>🚒 Fire Fees</h3>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :FireCMinimum, "Fire Commercial Minimum" %>
+        <%= f.text_field :FireCMinimum, value: number_to_currency(f.object.FireCMinimum, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :FireMultiplier, "Fire Multiplier" %>
+        <%= f.text_field :FireMultiplier, value: number_to_currency(f.object.FireMultiplier, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :FireRMinimum, "Fire Residential Minimum" %>
+        <%= f.text_field :FireRMinimum, value: number_to_currency(f.object.FireRMinimum, unit: ''), class: "form-input" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Utility Settings Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>📧 Utility Settings</h3>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :Util_Email, "Electric Utility Email" %>
+        <%= f.text_field :Util_Email, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :Util_Email_CC, "Electric Utility Email CC" %>
+        <%= f.text_field :Util_Email_CC, class: "form-input" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workflow Settings Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>⚡ Workflow Settings</h3>
+    </div>
+
+    <h4>Review Deadlines (Business Days)</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :ReviewDeadlineDaysBuilding, "Building Permits" %>
+        <%= f.number_field :ReviewDeadlineDaysBuilding, min: 1, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :ReviewDeadlineDaysElectric, "Electric Permits" %>
+        <%= f.number_field :ReviewDeadlineDaysElectric, min: 1, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :ReviewDeadlineDaysPlumbing, "Plumbing Permits" %>
+        <%= f.number_field :ReviewDeadlineDaysPlumbing, min: 1, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :ReviewDeadlineDaysGas, "Gas Permits" %>
+        <%= f.number_field :ReviewDeadlineDaysGas, min: 1, class: "form-input" %>
+      </div>
+    </div>
+
+    <h4>General Deadlines (Business Days)</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :InspectionDeadlineDays, "Inspection Deadline" %>
+        <%= f.number_field :InspectionDeadlineDays, min: 1, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :ApprovalDeadlineDays, "Approval Deadline" %>
+        <%= f.number_field :ApprovalDeadlineDays, min: 1, class: "form-input" %>
+      </div>
+    </div>
+
+    <h4>Auto-Approval Thresholds</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :AutoApprovalThresholdBuilding, "Building ($)" %>
+        <%= f.text_field :AutoApprovalThresholdBuilding, value: number_to_currency(f.object.AutoApprovalThresholdBuilding || 0, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :AutoApprovalThresholdElectric, "Electric ($)" %>
+        <%= f.text_field :AutoApprovalThresholdElectric, value: number_to_currency(f.object.AutoApprovalThresholdElectric || 0, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :AutoApprovalThresholdPlumbing, "Plumbing ($)" %>
+        <%= f.text_field :AutoApprovalThresholdPlumbing, value: number_to_currency(f.object.AutoApprovalThresholdPlumbing || 0, unit: ''), class: "form-input" %>
+      </div>
+    </div>
+
+    <h4>Notifications</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :EmailNotificationsEnabled, "Email Notifications" %>
+        <%= f.check_box :EmailNotificationsEnabled %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :SmsNotificationsEnabled, "SMS Notifications" %>
+        <%= f.check_box :SmsNotificationsEnabled %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :InAppNotificationsEnabled, "In-App Notifications" %>
+        <%= f.check_box :InAppNotificationsEnabled %>
+      </div>
+    </div>
+
+    <h4>Escalation</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :EscalationEnabled, "Enable Escalation" %>
+        <%= f.check_box :EscalationEnabled %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :EscalationThresholdHours, "Escalation Threshold (Hours)" %>
+        <%= f.number_field :EscalationThresholdHours, min: 1, class: "form-input" %>
+      </div>
+    </div>
+
+    <h4>Auto-Transitions</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :AutoTransitionEnabled, "Enable Auto-Transitions" %>
+        <%= f.check_box :AutoTransitionEnabled %>
+        <p class="field-help">Automatically transition permits through workflow stages</p>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :AutoTransitionDelayHours, "Transition Delay (Hours)" %>
+        <%= f.number_field :AutoTransitionDelayHours, min: 0, class: "form-input" %>
+        <p class="field-help">Hours to wait before auto-transitioning permits</p>
+      </div>
+    </div>
+
+    <h4>Reminders (Hours)</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :InspectionReminderHours, "Inspection Reminder" %>
+        <%= f.number_field :InspectionReminderHours, min: 1, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :ApprovalReminderHours, "Approval Reminder" %>
+        <%= f.number_field :ApprovalReminderHours, min: 1, class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :PaymentReminderHours, "Payment Reminder" %>
+        <%= f.number_field :PaymentReminderHours, min: 1, class: "form-input" %>
+      </div>
+    </div>
+
+    <h4>Permit Expiration Settings</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :PaymentExpirationDays, "Payment Expiration (Days)" %>
+        <%= f.number_field :PaymentExpirationDays, min: 1, class: "form-input" %>
+        <p class="field-help">Permits expire if payment is not received within this many days after approval</p>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :ActivityWindowDays, "Activity Window (Days)" %>
+        <%= f.number_field :ActivityWindowDays, min: 1, class: "form-input" %>
+        <p class="field-help">Issued permits expire if no activity within this many days</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Work Hours Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>🕐 Work Hours & Scheduling</h3>
+      <p class="section-note">Set default work hours and scheduling preferences for inspections</p>
+    </div>
+
+    <h4>Default Work Hours</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :work_start_hour, "Work Day Start (Hour, 0-23)" %>
+        <%= f.number_field :work_start_hour, min: 0, max: 23, class: "form-input" %>
+        <p class="field-help">Default: 9 (9:00 AM)</p>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :work_end_hour, "Work Day End (Hour, 0-23)" %>
+        <%= f.number_field :work_end_hour, min: 0, max: 23, class: "form-input" %>
+        <p class="field-help">Default: 17 (5:00 PM)</p>
+      </div>
+    </div>
+
+    <h4>Work Days</h4>
+    <div class="form-row">
+      <div class="form-group span-3">
+        <%= f.label :work_days, "Work Days (comma-separated, 1=Monday, 7=Sunday)" %>
+        <%= f.text_field :work_days, class: "form-input" %>
+        <p class="field-help">Default: 1,2,3,4,5 (Monday-Friday)</p>
+      </div>
+    </div>
+
+    <h4>Scheduling</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :slot_duration_minutes, "Default Appointment Duration (minutes)" %>
+        <%= f.number_field :slot_duration_minutes, min: 15, max: 240, step: 15, class: "form-input" %>
+        <p class="field-help">Default: 30 minutes</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Gateway Settings Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>💳 Payment Gateway Settings (Stripe)</h3>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :PaymentGatewayEnabled, "Enable Online Payments" %>
+        <%= f.check_box :PaymentGatewayEnabled %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :PaymentTestMode, "Test Mode" %>
+        <%= f.check_box :PaymentTestMode %>
+      </div>
+    </div>
+
+    <h4>Stripe API Keys</h4>
+    <p class="section-note">
+      Keys are not stored in this form. Set <code>STRIPE_PUBLISHABLE_KEY</code>,
+      <code>STRIPE_SECRET_KEY</code>, and <code>STRIPE_WEBHOOK_SECRET</code> in
+      the server environment (or Rails credentials).
+    </p>
+    <p>
+      Mode:
+      <strong>
+        <%= {
+          mock: "stripe-mock (local, no Stripe account)",
+          test: "Stripe test (free — no real charges)",
+          live: "Stripe live",
+          off: "not configured"
+        }[StripePaymentService.mode] %>
+      </strong>
+    </p>
+    <p>
+      Secret key: <strong><%= StripePaymentService.get_secret_key.present? ? "configured" : "missing" %></strong>
+      · Publishable key: <strong><%= StripePaymentService.get_publishable_key.present? ? "configured" : "missing" %></strong>
+      · Webhook secret: <strong><%= StripePaymentService.webhook_secret.present? ? "configured" : "missing" %></strong>
+    </p>
+    <p class="section-note">
+      Free test payments: <a href="https://dashboard.stripe.com/test/apikeys" target="_blank" rel="noopener">Stripe test API keys</a>
+      (<code>pk_test_</code> / <code>sk_test_</code>). Test card <code>4242 4242 4242 4242</code>.
+      Test keys override <code>STRIPE_MOCK_URL</code>. Restart Rails after changing <code>.env</code>.
+    </p>
+
+    <h4>Payment Limits</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :PaymentMinimumAmount, "Minimum Amount ($)" %>
+        <%= f.text_field :PaymentMinimumAmount, value: number_to_currency(f.object.PaymentMinimumAmount || 1, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :PaymentMaximumAmount, "Maximum Amount ($)" %>
+        <%= f.text_field :PaymentMaximumAmount, value: number_to_currency(f.object.PaymentMaximumAmount || 10000, unit: ''), class: "form-input" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Default Fees Section -->
+  <div class="form-section">
+    <div class="section-header">
+      <h3>💵 Default Fees</h3>
+      <p class="section-note">Configure default fees. These can be overridden in the detailed fee settings.</p>
+    </div>
+
+    <h4>Reinspection Fees</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :ReinspectionFee, "Default Reinspection Fee ($)" %>
+        <%= f.text_field :ReinspectionFee, value: number_to_currency(f.object.ReinspectionFee || 50, unit: ''), class: "form-input" %>
+      </div>
+    </div>
+
+    <h4>Certificate Fees</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <%= f.label :CofoFee, "Certificate of Occupancy Fee ($)" %>
+        <%= f.text_field :CofoFee, value: number_to_currency(f.object.CofoFee || 0, unit: ''), class: "form-input" %>
+      </div>
+
+      <div class="form-group">
+        <%= f.label :CertinspectionFee, "Certificate of Inspection Fee ($)" %>
+        <%= f.text_field :CertinspectionFee, value: number_to_currency(f.object.CertinspectionFee || 0, unit: ''), class: "form-input" %>
+      </div>
+    </div>
+
+    <p>
+      <%= link_to 'Manage Detailed Fee Settings', settings_violation_fees_path, class: 'btn btn-secondary' %>
+      <%= link_to 'License Classes', settings_licenseclasses_path, class: 'btn btn-secondary' %>
+    </p>
+  </div>
+
+  <!-- Form Actions -->
+  <div class="form-actions">
+    <%= f.submit "Save", class: "btn btn-primary" %>
+  </div>
+<% end %>
+<% unless @permitsetting.present? %>
+  <p>No settings found.</p>
+<% end %>
+</div>

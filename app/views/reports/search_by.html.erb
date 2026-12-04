@@ -1,0 +1,63 @@
+<%#
+# Search by options
+%>
+<option value="Please pick">  Please Pick</option>
+<%
+if params[:type] == "1"
+for column in Electric.content_columns
+ %>
+<option value="<%=column.name%>"> <%= column.name %> </option>
+<%end
+end
+%>
+
+<%
+if params[:type] == "2"
+for column in Building.content_columns
+ %>
+<option value="<%=column.name%>"> <%= column.name %> </option>
+<%end
+end
+%>
+<%
+if params[:type] == "3"
+for column in Plumbing.content_columns
+ %>
+<option value="<%=column.name%>"> <%= column.name %> </option>
+<%end
+end
+%>
+<%
+if params[:type] == "4"
+for column in Cofo.content_columns
+ %>
+<option value="<%=column.name%>"> <%= column.name %> </option>
+<%end
+end
+%>
+<%
+if params[:type] == "5"
+for column in Inspection.content_columns
+ %>
+<option value="<%=column.name%>"> <%= column.name %> </option>
+<%end
+end
+%>
+<%
+if params[:type] == "6"
+for column in Miscreceipt.content_columns
+ %>
+<option value="<%=column.name%>"> <%= column.name %> </option>
+<%end
+end
+%>
+
+<%if params[:type] == "7"%>
+ <option value = "Parcel"> Parcel </option>
+<%end %>
+
+<%if params[:type] == "8"%>
+ <% for column in Ticket.content_columns %>
+<option value="<%=column.name%>"> <%= column.name %> </option>
+<%end%>
+<%end %>
